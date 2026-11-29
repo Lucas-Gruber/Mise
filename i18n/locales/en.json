@@ -36,7 +36,8 @@
     "close": "Close",
     "search": "Search",
     "comingSoon": "This area is still in progress.",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "more": "More actions"
   },
   "pwa": {
     "offline": "You are offline. Saved content remains available.",
@@ -54,7 +55,44 @@
     "emptyTitle": "Your kitchen starts here"
   },
   "cookbooks": {
-    "emptyTitle": "No cookbooks yet"
+    "emptyTitle": "No cookbooks yet",
+    "emptyDescription": "Create your first cookbook – for example “Family recipes” or “Quick weeknight dinners”.",
+    "notFound": "Cookbook not found",
+    "deleted": "Cookbook deleted",
+    "deleteTitle": "Delete cookbook?",
+    "deleteDescription": "“{title}” will be deleted for all members. Its recipes are kept.",
+    "noRecipesTitle": "No recipes in this cookbook yet",
+    "noRecipesDescription": "You will soon be able to add recipes here.",
+    "memberCount": "{n} member | {n} members",
+    "roles": {
+      "owner": "Owner",
+      "editor": "Can edit",
+      "viewer": "Can view"
+    },
+    "form": {
+      "title": "Title",
+      "titlePlaceholder": "e.g. Family recipes",
+      "titleRequired": "Please enter a title.",
+      "subtitle": "Subtitle",
+      "description": "Description",
+      "cover": "Cover colour",
+      "created": "Cookbook created",
+      "updated": "Cookbook saved",
+      "editTitle": "Edit cookbook"
+    },
+    "members": {
+      "title": "Members",
+      "you": "you",
+      "add": "Share cookbook",
+      "addHint": "Enter the e-mail address or username of a person with an account on this server.",
+      "share": "Share",
+      "role": "Role",
+      "roleFor": "Role of {name}",
+      "remove": "Remove {name}",
+      "leave": "Leave cookbook",
+      "notFound": "No account with this e-mail address or username was found.",
+      "alreadyMember": "This person is already a member."
+    }
   },
   "recipes": {
     "emptyTitle": "No recipes yet"

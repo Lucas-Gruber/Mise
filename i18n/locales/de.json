@@ -36,7 +36,8 @@
     "close": "Schließen",
     "search": "Suchen",
     "comingSoon": "Dieser Bereich ist noch in Arbeit.",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "more": "Weitere Aktionen"
   },
   "pwa": {
     "offline": "Du bist offline. Gespeicherte Inhalte bleiben verfügbar.",
@@ -54,7 +55,44 @@
     "emptyTitle": "Hier entsteht deine Küche"
   },
   "cookbooks": {
-    "emptyTitle": "Noch keine Kochbücher"
+    "emptyTitle": "Noch keine Kochbücher",
+    "emptyDescription": "Lege dein erstes Kochbuch an – zum Beispiel „Familienrezepte“ oder „Schnelle Feierabendküche“.",
+    "notFound": "Kochbuch nicht gefunden",
+    "deleted": "Kochbuch gelöscht",
+    "deleteTitle": "Kochbuch löschen?",
+    "deleteDescription": "„{title}“ wird für alle Mitglieder gelöscht. Die enthaltenen Rezepte bleiben erhalten.",
+    "noRecipesTitle": "Noch keine Rezepte in diesem Kochbuch",
+    "noRecipesDescription": "Rezepte kannst du bald hier hinzufügen.",
+    "memberCount": "{n} Mitglied | {n} Mitglieder",
+    "roles": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiten",
+      "viewer": "Ansehen"
+    },
+    "form": {
+      "title": "Titel",
+      "titlePlaceholder": "z. B. Familienrezepte",
+      "titleRequired": "Bitte gib einen Titel ein.",
+      "subtitle": "Untertitel",
+      "description": "Beschreibung",
+      "cover": "Cover-Farbe",
+      "created": "Kochbuch erstellt",
+      "updated": "Kochbuch gespeichert",
+      "editTitle": "Kochbuch bearbeiten"
+    },
+    "members": {
+      "title": "Mitglieder",
+      "you": "du",
+      "add": "Kochbuch teilen",
+      "addHint": "Gib die E-Mail-Adresse oder den Benutzernamen einer Person mit Konto auf diesem Server ein.",
+      "share": "Teilen",
+      "role": "Rolle",
+      "roleFor": "Rolle von {name}",
+      "remove": "{name} entfernen",
+      "leave": "Kochbuch verlassen",
+      "notFound": "Kein Konto mit dieser E-Mail-Adresse oder diesem Benutzernamen gefunden.",
+      "alreadyMember": "Diese Person ist bereits Mitglied."
+    }
   },
   "recipes": {
     "emptyTitle": "Noch keine Rezepte"

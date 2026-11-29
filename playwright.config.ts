@@ -38,7 +38,7 @@ export default defineConfig({
         reuseExistingServer: false,
         env: {
           DATABASE_URL: databaseUrl,
-          MISE_REGISTRATION: 'invite',
+          MISE_REGISTRATION: 'open',
         },
         timeout: 300_000,
       },
