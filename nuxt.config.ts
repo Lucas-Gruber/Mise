@@ -40,6 +40,13 @@ export default defineNuxtConfig({
           content:
             'Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration',
         },
+        { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#F8F7F2' },
+        { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#171B18' },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
   },

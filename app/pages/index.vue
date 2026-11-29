@@ -6,7 +6,9 @@ const modes = ['system', 'light', 'dark'] as const
 <template>
   <main class="mx-auto max-w-2xl space-y-8 p-6">
     <header class="space-y-1">
-      <p class="font-serif text-4xl font-semibold tracking-tight text-highlighted">mise.</p>
+      <div class="flex items-center gap-3">
+        <BrandMiseMark :size="48" /><BrandMiseWordmark size="lg" />
+      </div>
       <p class="text-muted">Dein persönliches digitales Kochbuch</p>
     </header>
 
