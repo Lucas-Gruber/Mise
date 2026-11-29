@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "Mise",
+    "tagline": "Your personal digital cookbook",
+    "description": "Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "cookbooks": "Cookbooks",
+    "recipes": "Recipes",
+    "shopping": "Shopping list",
+    "profile": "Profile",
+    "create": "New",
+    "newRecipe": "New recipe",
+    "newCookbook": "New cookbook",
+    "importRecipe": "Import recipe"
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "system": "System language"
+  },
+  "common": {
+    "loading": "Loading …",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "close": "Close",
+    "search": "Search",
+    "comingSoon": "This area is still in progress."
+  },
+  "pwa": {
+    "offline": "You are offline. Saved content remains available.",
+    "updateAvailable": "A new version of Mise is available.",
+    "updateNow": "Update now",
+    "later": "Later",
+    "installTitle": "Install Mise",
+    "installIos": "In Safari, tap “Share” and then “Add to Home Screen”."
+  }
+}

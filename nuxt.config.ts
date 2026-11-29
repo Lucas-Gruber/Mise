@@ -2,7 +2,23 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
 
-  modules: ['@nuxt/ui', '@nuxt/eslint'],
+  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxtjs/i18n'],
+
+  i18n: {
+    // UI language is independent of a recipe's language.
+    strategy: 'no_prefix',
+    defaultLocale: 'de',
+    locales: [
+      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'mise-locale',
+      redirectOn: 'no prefix',
+      fallbackLocale: 'en',
+    },
+  },
 
   css: ['~/assets/css/main.css'],
 

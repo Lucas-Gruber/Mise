@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "Mise",
+    "tagline": "Dein persönliches digitales Kochbuch",
+    "description": "Persönliche Rezeptbibliothek mit gemeinsamen Kochbüchern, strukturierten Rezepten, PWA-Unterstützung und MCP-Integration"
+  },
+  "nav": {
+    "main": "Hauptnavigation",
+    "home": "Start",
+    "cookbooks": "Kochbücher",
+    "recipes": "Rezepte",
+    "shopping": "Einkaufsliste",
+    "profile": "Profil",
+    "create": "Neu",
+    "newRecipe": "Neues Rezept",
+    "newCookbook": "Neues Kochbuch",
+    "importRecipe": "Rezept importieren"
+  },
+  "theme": {
+    "label": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "language": {
+    "label": "Sprache",
+    "system": "Systemsprache"
+  },
+  "common": {
+    "loading": "Wird geladen …",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "back": "Zurück",
+    "close": "Schließen",
+    "search": "Suchen",
+    "comingSoon": "Dieser Bereich ist noch in Arbeit."
+  },
+  "pwa": {
+    "offline": "Du bist offline. Gespeicherte Inhalte bleiben verfügbar.",
+    "updateAvailable": "Eine neue Version von Mise ist verfügbar.",
+    "updateNow": "Jetzt aktualisieren",
+    "later": "Später",
+    "installTitle": "Mise installieren",
+    "installIos": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
+  }
+}
