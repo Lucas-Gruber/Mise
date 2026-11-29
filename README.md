@@ -42,3 +42,7 @@ pnpm dev
 | `pnpm icons`                                      | Regenerate all app icons from the brand mark                                                                                               |
 
 Health probes: `GET /api/health/live` and `GET /api/health/ready` (503 until startup and migrations have finished).
+
+## License
+
+Mise is source-available under the [PolyForm Strict License 1.0.0](LICENSE.md): noncommercial use only, no distribution and no modified or derived works. See [`NOTICE.md`](NOTICE.md) for a summary and third-party licenses.

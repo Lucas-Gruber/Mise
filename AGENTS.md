@@ -17,6 +17,7 @@ Die vollständige, verbindliche Produktspezifikation steht in **[`docs/MASTERPRO
 - Aussagekräftige Commit-Messages (Conventional Commits, z. B. `feat(recipes): …`, `fix(pwa): …`, `docs: …`, `chore: …`).
 - Keine Tags erstellen oder pushen und keine Releases veröffentlichen, sofern nicht ausdrücklich beauftragt.
 - Keine Secrets, Zugangsdaten oder `.env`-Dateien committen.
+- Lizenz: PolyForm Strict 1.0.0 (`LICENSE.md`). Neue Abhängigkeiten müssen eine damit verträgliche, permissive Lizenz haben (z. B. MIT, Apache-2.0, BSD, ISC, OFL für Schriften); keine Copyleft-Abhängigkeiten (GPL/AGPL) ohne Rücksprache.
 - Nur tatsächlich implementierte Funktionen dokumentieren; Status ehrlich in `docs/ROADMAP.md` pflegen.
 - Keine funktionslosen Buttons oder simulierten Features als „fertig“ ausgeben.
 
