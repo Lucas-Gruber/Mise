@@ -25,6 +25,10 @@ export default defineConfig({
         command: `pnpm build && PORT=${port} node .output/server/index.mjs`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
+        env: {
+          DATABASE_URL:
+            process.env.E2E_DATABASE_URL ?? 'postgres://mise:mise@localhost:5432/mise_e2e',
+        },
         timeout: 300_000,
       },
 })

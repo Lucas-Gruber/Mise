@@ -124,6 +124,21 @@ export default defineNuxtConfig({
     },
   },
 
+  nitro: {
+    hooks: {
+      // Ship SQL migrations with the server bundle (.output/server/migrations).
+      async compiled(nitro) {
+        const { cp } = await import('node:fs/promises')
+        const { join } = await import('node:path')
+        await cp(
+          join(nitro.options.rootDir, 'server/db/migrations'),
+          join(nitro.options.output.serverDir, 'migrations'),
+          { recursive: true },
+        )
+      },
+    },
+  },
+
   routeRules: {
     // The PWA precaches the static offline page under its clean URL.
     '/offline': { proxy: '/offline.html' },
