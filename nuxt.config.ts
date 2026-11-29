@@ -73,8 +73,18 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'de',
     locales: [
-      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      {
+        code: 'de',
+        language: 'de-DE',
+        name: 'Deutsch',
+        files: ['de.json', 'recipe.de.json', 'editor.de.json'],
+      },
+      {
+        code: 'en',
+        language: 'en-US',
+        name: 'English',
+        files: ['en.json', 'recipe.en.json', 'editor.en.json'],
+      },
     ],
     detectBrowserLanguage: {
       useCookie: true,
