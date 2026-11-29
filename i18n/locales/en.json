@@ -72,6 +72,33 @@
       "md": "Default",
       "lg": "Large",
       "xl": "Extra large"
+    },
+    "account": "Account",
+    "admin": "Administrator"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "welcomeBack": "Welcome back",
+    "identifier": "E-mail or username",
+    "email": "E-mail",
+    "password": "Password",
+    "displayName": "Name",
+    "passwordHint": "At least {min} characters",
+    "createAccount": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "setupTitle": "Set up Mise",
+    "setupDescription": "Create the first account. It becomes the administrator of this server.",
+    "setupSubmit": "Finish setup",
+    "errors": {
+      "generic": "That did not work. Please try again.",
+      "invalidCredentials": "E-mail/username or password is incorrect.",
+      "rateLimited": "Too many attempts. Please wait a moment.",
+      "taken": "An account with this e-mail or username already exists.",
+      "registrationClosed": "Registration on this server requires an invitation.",
+      "invalidInput": "Please check your input.",
+      "passwordTooShort": "The password must be at least {min} characters long."
     }
   }
 }

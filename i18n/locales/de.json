@@ -72,6 +72,33 @@
       "md": "Standard",
       "lg": "Groß",
       "xl": "Sehr groß"
+    },
+    "account": "Konto",
+    "admin": "Administrator"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "welcomeBack": "Willkommen zurück",
+    "identifier": "E-Mail oder Benutzername",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "displayName": "Name",
+    "passwordHint": "Mindestens {min} Zeichen",
+    "createAccount": "Konto erstellen",
+    "noAccount": "Noch kein Konto?",
+    "haveAccount": "Schon ein Konto?",
+    "setupTitle": "Mise einrichten",
+    "setupDescription": "Lege das erste Konto an. Es erhält Administratorrechte für diesen Server.",
+    "setupSubmit": "Einrichtung abschließen",
+    "errors": {
+      "generic": "Das hat nicht geklappt. Bitte versuche es erneut.",
+      "invalidCredentials": "E-Mail/Benutzername oder Passwort ist falsch.",
+      "rateLimited": "Zu viele Versuche. Bitte warte einen Moment.",
+      "taken": "Es gibt bereits ein Konto mit dieser E-Mail oder diesem Benutzernamen.",
+      "registrationClosed": "Die Registrierung ist auf diesem Server nur mit Einladung möglich.",
+      "invalidInput": "Bitte prüfe deine Eingaben.",
+      "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen lang sein."
     }
   }
 }

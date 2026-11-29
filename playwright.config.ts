@@ -1,7 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
+import { STORAGE_STATE } from './tests/e2e/fixtures'
 
 const port = Number(process.env.E2E_PORT ?? 3100)
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`
+const databaseUrl = process.env.E2E_DATABASE_URL ?? 'postgres://mise:mise@localhost:5432/mise_e2e'
+
+const launchOptions = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+  ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+  : {}
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -9,25 +15,30 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
-  use: {
-    baseURL,
-    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
-      : {},
-  },
+  use: { baseURL, launchOptions },
   projects: [
-    { name: 'iphone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    {
+      name: 'iphone',
+      use: { ...devices['iPhone 15'], browserName: 'chromium', storageState: STORAGE_STATE },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
+      dependencies: ['setup'],
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `pnpm build && PORT=${port} node .output/server/index.mjs`,
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
+        // Fresh database per run: the setup project creates the first (admin) account.
+        command: `node scripts/e2e-reset-db.mjs && pnpm build && PORT=${port} node .output/server/index.mjs`,
+        url: `${baseURL}/api/health/ready`,
+        reuseExistingServer: false,
         env: {
-          DATABASE_URL:
-            process.env.E2E_DATABASE_URL ?? 'postgres://mise:mise@localhost:5432/mise_e2e',
+          DATABASE_URL: databaseUrl,
+          MISE_REGISTRATION: 'invite',
         },
         timeout: 300_000,
       },

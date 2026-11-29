@@ -4,6 +4,17 @@ import { FONT_SIZES } from '~/composables/useAppearance'
 const { t, locale, locales, setLocale } = useI18n()
 const colorMode = useColorMode()
 const { fontSize, reducedMotion } = useAppearance()
+const { user, logout } = useAuth()
+const loggingOut = ref(false)
+
+async function onLogout() {
+  loggingOut.value = true
+  try {
+    await logout()
+  } finally {
+    loggingOut.value = false
+  }
+}
 
 useHead({ title: () => t('nav.profile') })
 
@@ -34,6 +45,45 @@ const currentLocale = computed({
 <template>
   <div>
     <AppPageHeader :title="t('nav.profile')" />
+
+    <section v-if="user" aria-labelledby="account-heading" class="mb-8">
+      <h2
+        id="account-heading"
+        class="px-1 pb-2 text-sm font-semibold tracking-wide text-muted uppercase"
+      >
+        {{ t('settings.account') }}
+      </h2>
+      <div class="divide-y divide-default rounded-lg border border-default bg-surface">
+        <div class="flex items-center gap-3 p-4">
+          <div
+            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-subtle font-semibold text-primary"
+            aria-hidden="true"
+          >
+            {{ user.displayName.slice(0, 1).toUpperCase() }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-medium text-highlighted">{{ user.displayName }}</p>
+            <p class="truncate text-sm text-toned">{{ user.email ?? user.username }}</p>
+          </div>
+          <UBadge v-if="user.role === 'admin'" color="neutral" variant="subtle">
+            {{ t('settings.admin') }}
+          </UBadge>
+        </div>
+        <div class="p-2">
+          <UButton
+            variant="ghost"
+            color="error"
+            block
+            icon="i-lucide-log-out"
+            :loading="loggingOut"
+            class="justify-start"
+            @click="onLogout"
+          >
+            {{ t('auth.signOut') }}
+          </UButton>
+        </div>
+      </div>
+    </section>
 
     <section aria-labelledby="appearance-heading" class="space-y-1">
       <h2
