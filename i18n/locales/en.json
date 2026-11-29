@@ -100,5 +100,10 @@
       "invalidInput": "Please check your input.",
       "passwordTooShort": "The password must be at least {min} characters long."
     }
+  },
+  "cookbook": {
+    "recipeCount": "{n} recipe | {n} recipes",
+    "shared": "Shared",
+    "coverAlt": "Cover of “{title}”"
   }
 }

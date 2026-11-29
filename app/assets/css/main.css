@@ -310,3 +310,137 @@ html[data-reduced-motion='true'] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ------------------------------------------------------------------ */
+/* Cookbook cover palettes                                             */
+/* Used by app/components/cookbook/CookbookCover.vue. Palette names    */
+/* are listed in app/utils/cookbook-palettes.ts. Ink and ink-soft on   */
+/* bg are checked for WCAG AA by tests/unit/cover-palettes.test.ts.    */
+/* ------------------------------------------------------------------ */
+:root {
+  --mise-cover-sage-bg: #526d52;
+  --mise-cover-sage-ink: #f6f4ec;
+  --mise-cover-sage-ink-soft: #e3eadc;
+  --mise-cover-sage-spine: #455e46;
+
+  --mise-cover-olive-bg: #605e32;
+  --mise-cover-olive-ink: #f7f3e4;
+  --mise-cover-olive-ink-soft: #e8e4cc;
+  --mise-cover-olive-spine: #504e28;
+
+  --mise-cover-terracotta-bg: #97522f;
+  --mise-cover-terracotta-ink: #fcf4ee;
+  --mise-cover-terracotta-ink-soft: #f6e2d6;
+  --mise-cover-terracotta-spine: #7f4426;
+
+  --mise-cover-linen-bg: #e9e3d3;
+  --mise-cover-linen-ink: #33372f;
+  --mise-cover-linen-ink-soft: #575b50;
+  --mise-cover-linen-spine: #d6ceba;
+
+  --mise-cover-plum-bg: #68405a;
+  --mise-cover-plum-ink: #f7eef3;
+  --mise-cover-plum-ink-soft: #e6d2de;
+  --mise-cover-plum-spine: #573449;
+
+  --mise-cover-ocean-bg: #3d5c6c;
+  --mise-cover-ocean-ink: #eef4f6;
+  --mise-cover-ocean-ink-soft: #d3e1e7;
+  --mise-cover-ocean-spine: #314d5b;
+
+  --mise-cover-mustard-bg: #d4a640;
+  --mise-cover-mustard-ink: #2a200d;
+  --mise-cover-mustard-ink-soft: #433416;
+  --mise-cover-mustard-spine: #b98c2e;
+
+  --mise-cover-charcoal-bg: #34373a;
+  --mise-cover-charcoal-ink: #ede9e0;
+  --mise-cover-charcoal-ink-soft: #c9c5bb;
+  --mise-cover-charcoal-spine: #282a2d;
+
+  --mise-cover-rose-bg: #e6c8bd;
+  --mise-cover-rose-ink: #4a2b25;
+  --mise-cover-rose-ink-soft: #6b4239;
+  --mise-cover-rose-spine: #d3b0a4;
+
+  --mise-cover-forest-bg: #2e4a3a;
+  --mise-cover-forest-ink: #e9efe6;
+  --mise-cover-forest-ink-soft: #c5d3c7;
+  --mise-cover-forest-spine: #233b2d;
+
+  /* Text on photo covers sits on the scrim; the scrim's darkest stop keeps it AA on any image. */
+  --mise-cover-image-ink: #fbfaf5;
+  --mise-cover-scrim: rgb(18 20 17 / 0.72);
+  --mise-cover-scrim-clear: rgb(18 20 17 / 0);
+
+  /* Book anatomy: page block, hinge shading, edges */
+  --mise-book-pages: #f4f0e6;
+  --mise-book-pages-line: #dcd6c6;
+  --mise-book-shade: rgb(0 0 0 / 0.22);
+  --mise-book-shade-soft: rgb(0 0 0 / 0.08);
+  --mise-book-highlight: rgb(255 255 255 / 0.2);
+  --mise-book-edge: rgb(0 0 0 / 0.08);
+}
+
+.dark {
+  --mise-cover-sage-bg: #465e47;
+  --mise-cover-sage-ink: #eef0e6;
+  --mise-cover-sage-ink-soft: #d6decf;
+  --mise-cover-sage-spine: #3a4f3b;
+
+  --mise-cover-olive-bg: #57552e;
+  --mise-cover-olive-ink: #efebd9;
+  --mise-cover-olive-ink-soft: #d6d1b4;
+  --mise-cover-olive-spine: #474624;
+
+  --mise-cover-terracotta-bg: #824730;
+  --mise-cover-terracotta-ink: #f8ebe3;
+  --mise-cover-terracotta-ink-soft: #eed4c6;
+  --mise-cover-terracotta-spine: #6c3a27;
+
+  --mise-cover-linen-bg: #cdc6b4;
+  --mise-cover-linen-ink: #2b2e27;
+  --mise-cover-linen-ink-soft: #4a4d43;
+  --mise-cover-linen-spine: #b5ad99;
+
+  --mise-cover-plum-bg: #573548;
+  --mise-cover-plum-ink: #f3e8ee;
+  --mise-cover-plum-ink-soft: #dcc3d1;
+  --mise-cover-plum-spine: #472b3b;
+
+  --mise-cover-ocean-bg: #334e5c;
+  --mise-cover-ocean-ink: #e8f0f3;
+  --mise-cover-ocean-ink-soft: #c6d6dd;
+  --mise-cover-ocean-spine: #283f4b;
+
+  --mise-cover-mustard-bg: #b88f36;
+  --mise-cover-mustard-ink: #1f180a;
+  --mise-cover-mustard-ink-soft: #33280f;
+  --mise-cover-mustard-spine: #9a7629;
+
+  --mise-cover-charcoal-bg: #2b2e31;
+  --mise-cover-charcoal-ink: #e4e0d6;
+  --mise-cover-charcoal-ink-soft: #bdb9ae;
+  --mise-cover-charcoal-spine: #222427;
+
+  --mise-cover-rose-bg: #c7a69a;
+  --mise-cover-rose-ink: #3a211c;
+  --mise-cover-rose-ink-soft: #55332c;
+  --mise-cover-rose-spine: #ae8d81;
+
+  --mise-cover-forest-bg: #263f31;
+  --mise-cover-forest-ink: #e3ebe0;
+  --mise-cover-forest-ink-soft: #bccbbe;
+  --mise-cover-forest-spine: #1d3226;
+
+  --mise-cover-image-ink: #f6f5ef;
+  --mise-cover-scrim: rgb(12 14 12 / 0.76);
+  --mise-cover-scrim-clear: rgb(12 14 12 / 0);
+
+  --mise-book-pages: #c9c4b5;
+  --mise-book-pages-line: #a29d8f;
+  --mise-book-shade: rgb(0 0 0 / 0.35);
+  --mise-book-shade-soft: rgb(0 0 0 / 0.14);
+  --mise-book-highlight: rgb(255 255 255 / 0.1);
+  --mise-book-edge: rgb(255 255 255 / 0.06);
+}
