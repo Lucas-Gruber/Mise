@@ -43,6 +43,15 @@ export default defineNuxtConfig({
         { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#F8F7F2' },
         { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#171B18' },
       ],
+      script: [
+        {
+          // Apply stored font size / reduced motion before first paint (no layout jump).
+          key: 'mise-appearance-boot',
+          tagPosition: 'head',
+          innerHTML:
+            "try{var a=JSON.parse(localStorage.getItem('mise-appearance')||'{}'),h=document.documentElement;if(['xs','sm','md','lg','xl'].indexOf(a.fontSize)>-1)h.dataset.fontSize=a.fontSize;if(a.reducedMotion===true)h.dataset.reducedMotion='true'}catch(e){}",
+        },
+      ],
       link: [
         { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
@@ -67,7 +76,9 @@ export default defineNuxtConfig({
   icon: {
     // Serve Lucide icons from the locally installed collection, no remote icon API.
     serverBundle: { collections: ['lucide'] },
-    clientBundle: { scan: true },
+    clientBundle: {
+      scan: { globInclude: ['app/**/*.{vue,ts}'], globExclude: ['node_modules', '.nuxt'] },
+    },
     provider: 'none',
   },
 

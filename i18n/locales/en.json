@@ -17,7 +17,7 @@
     "importRecipe": "Import recipe"
   },
   "theme": {
-    "label": "Appearance",
+    "label": "Theme",
     "system": "System",
     "light": "Light",
     "dark": "Dark"
@@ -35,7 +35,8 @@
     "back": "Back",
     "close": "Close",
     "search": "Search",
-    "comingSoon": "This area is still in progress."
+    "comingSoon": "This area is still in progress.",
+    "skipToContent": "Skip to content"
   },
   "pwa": {
     "offline": "You are offline. Saved content remains available.",
@@ -44,5 +45,30 @@
     "later": "Later",
     "installTitle": "Install Mise",
     "installIos": "In Safari, tap “Share” and then “Add to Home Screen”."
+  },
+  "home": {
+    "greeting": "Welcome",
+    "emptyTitle": "Your kitchen starts here"
+  },
+  "cookbooks": {
+    "emptyTitle": "No cookbooks yet"
+  },
+  "recipes": {
+    "emptyTitle": "No recipes yet"
+  },
+  "shopping": {
+    "emptyTitle": "Your shopping list is empty"
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "fontSize": "Font size",
+    "reducedMotion": "Reduce motion",
+    "fontSizes": {
+      "xs": "Extra small",
+      "sm": "Small",
+      "md": "Default",
+      "lg": "Large",
+      "xl": "Extra large"
+    }
   }
 }

@@ -17,7 +17,7 @@
     "importRecipe": "Rezept importieren"
   },
   "theme": {
-    "label": "Darstellung",
+    "label": "Farbschema",
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel"
@@ -35,7 +35,8 @@
     "back": "Zurück",
     "close": "Schließen",
     "search": "Suchen",
-    "comingSoon": "Dieser Bereich ist noch in Arbeit."
+    "comingSoon": "Dieser Bereich ist noch in Arbeit.",
+    "skipToContent": "Zum Inhalt springen"
   },
   "pwa": {
     "offline": "Du bist offline. Gespeicherte Inhalte bleiben verfügbar.",
@@ -44,5 +45,30 @@
     "later": "Später",
     "installTitle": "Mise installieren",
     "installIos": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
+  },
+  "home": {
+    "greeting": "Willkommen",
+    "emptyTitle": "Hier entsteht deine Küche"
+  },
+  "cookbooks": {
+    "emptyTitle": "Noch keine Kochbücher"
+  },
+  "recipes": {
+    "emptyTitle": "Noch keine Rezepte"
+  },
+  "shopping": {
+    "emptyTitle": "Deine Einkaufsliste ist leer"
+  },
+  "settings": {
+    "appearance": "Darstellung",
+    "fontSize": "Schriftgröße",
+    "reducedMotion": "Animationen reduzieren",
+    "fontSizes": {
+      "xs": "Sehr klein",
+      "sm": "Klein",
+      "md": "Standard",
+      "lg": "Groß",
+      "xl": "Sehr groß"
+    }
   }
 }
