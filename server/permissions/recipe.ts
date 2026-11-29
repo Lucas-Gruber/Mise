@@ -1,6 +1,6 @@
 import { and, eq, isNull, or, sql, type SQL } from 'drizzle-orm'
 import type { DbOrTx } from '../db/client'
-import { cookbookMembers, cookbookRecipes, cookbooks, recipes } from '../db/schema'
+import { recipes } from '../db/schema'
 import type { ActorContext } from './actor'
 import type { CookbookRole } from './cookbook'
 
@@ -31,19 +31,19 @@ export async function loadRecipeAccess(
       ownerId: recipes.ownerId,
       status: recipes.status,
       deletedAt: recipes.deletedAt,
+      // Raw SQL with fully qualified names: drizzle renders bare column names inside sql``.
       bestRank: sql<number | null>`(
-        select max(case ${cookbookMembers.role} when 'owner' then 3 when 'editor' then 2 else 1 end)
-        from ${cookbookRecipes}
-        join ${cookbooks} on ${cookbooks.id} = ${cookbookRecipes.cookbookId} and ${cookbooks.deletedAt} is null
-        join ${cookbookMembers} on ${cookbookMembers.cookbookId} = ${cookbooks.id}
-          and ${cookbookMembers.userId} = ${actor.userId}
-        where ${cookbookRecipes.recipeId} = ${recipes.id}
+        select max(case cm.role when 'owner' then 3 when 'editor' then 2 else 1 end)
+        from cookbook_recipes cr
+        join cookbooks c on c.id = cr.cookbook_id and c.deleted_at is null
+        join cookbook_members cm on cm.cookbook_id = c.id and cm.user_id = ${actor.userId}
+        where cr.recipe_id = "recipes"."id"
       )`,
       instanceVisible: sql<boolean>`exists(
-        select 1 from ${cookbookRecipes}
-        join ${cookbooks} on ${cookbooks.id} = ${cookbookRecipes.cookbookId}
-        where ${cookbookRecipes.recipeId} = ${recipes.id}
-          and ${cookbooks.deletedAt} is null and ${cookbooks.visibility} = 'instance'
+        select 1 from cookbook_recipes cr
+        join cookbooks c on c.id = cr.cookbook_id
+        where cr.recipe_id = "recipes"."id"
+          and c.deleted_at is null and c.visibility = 'instance'
       )`,
     })
     .from(recipes)
@@ -97,15 +97,14 @@ export function visibleRecipesSql(actor: ActorContext): SQL {
     or(
       eq(recipes.ownerId, actor.userId),
       sql`exists(
-        select 1 from ${cookbookRecipes}
-        join ${cookbooks} on ${cookbooks.id} = ${cookbookRecipes.cookbookId} and ${cookbooks.deletedAt} is null
-        left join ${cookbookMembers} on ${cookbookMembers.cookbookId} = ${cookbooks.id}
-          and ${cookbookMembers.userId} = ${actor.userId}
-        where ${cookbookRecipes.recipeId} = ${recipes.id}
+        select 1 from cookbook_recipes cr
+        join cookbooks c on c.id = cr.cookbook_id and c.deleted_at is null
+        left join cookbook_members cm on cm.cookbook_id = c.id and cm.user_id = ${actor.userId}
+        where cr.recipe_id = "recipes"."id"
           and (
-            ${cookbookMembers.role} in ('owner', 'editor')
-            or (${recipes.status} = 'published'
-                and (${cookbookMembers.role} = 'viewer' or ${cookbooks.visibility} = 'instance'))
+            cm.role in ('owner', 'editor')
+            or ("recipes"."status" = 'published'
+                and (cm.role = 'viewer' or c.visibility = 'instance'))
           )
       )`,
     ),
