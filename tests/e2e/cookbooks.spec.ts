@@ -40,7 +40,10 @@ test('create, open, edit and share a cookbook', async ({ page, baseURL, playwrig
   await expect(page.getByText('Omas Klassiker').first()).toBeVisible()
 
   // Share with a second account.
-  const other = await playwright.request.newContext({ baseURL })
+  const other = await playwright.request.newContext({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+  })
   const { email } = await registerUser(other, baseURL!, 'Bea')
   await page.getByRole('button', { name: 'Weitere Aktionen' }).click()
   await page.getByRole('menuitem', { name: 'Mitglieder' }).click()
