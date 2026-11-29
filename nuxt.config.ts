@@ -33,6 +33,14 @@ export default defineNuxtConfig({
     fonts: false,
   },
 
+  colorMode: {
+    // Light, Dark and System only. System is the default on first start.
+    preference: 'system',
+    fallback: 'light',
+    classSuffix: '',
+    storageKey: 'mise-color-mode',
+  },
+
   icon: {
     // Serve Lucide icons from the locally installed collection, no remote icon API.
     serverBundle: { collections: ['lucide'] },

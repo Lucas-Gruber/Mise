@@ -1,2 +1,312 @@
+/*
+ * Mise design system – global styles and semantic design tokens.
+ *
+ * All colours used by components come from the semantic tokens below
+ * (Nuxt UI `--ui-*` tokens plus Mise-specific `--mise-*` tokens).
+ * Components must not hard-code colour values.
+ * See docs/DESIGN.md for the rationale and contrast checks.
+ */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource-variable/lora/wght.css';
+@import '@fontsource-variable/lora/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+/* ------------------------------------------------------------------ */
+/* Palettes (raw scales – only referenced by semantic tokens / Nuxt UI) */
+/* ------------------------------------------------------------------ */
+@theme static {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Lora Variable', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Sage – primary */
+  --color-sage-50: #f2f5ef;
+  --color-sage-100: #e6ede2;
+  --color-sage-200: #ccdbc4;
+  --color-sage-300: #b5c9a5;
+  --color-sage-400: #a4bc91;
+  --color-sage-500: #7f9a72;
+  --color-sage-600: #4f6f52;
+  --color-sage-700: #405d43;
+  --color-sage-800: #344b37;
+  --color-sage-900: #2d3b2e;
+  --color-sage-950: #192419;
+
+  /* Terracotta – secondary accent */
+  --color-terracotta-50: #fbf3ee;
+  --color-terracotta-100: #f5e3d8;
+  --color-terracotta-200: #ecc6b0;
+  --color-terracotta-300: #e0ab8e;
+  --color-terracotta-400: #d49a7b;
+  --color-terracotta-500: #c3825f;
+  --color-terracotta-600: #b87553;
+  --color-terracotta-700: #9a5e41;
+  --color-terracotta-800: #7c4b35;
+  --color-terracotta-900: #5f3a2a;
+  --color-terracotta-950: #3a2219;
+
+  /* Linen / Olive – warm neutral */
+  --color-linen-50: #f8f7f2;
+  --color-linen-100: #f0efe8;
+  --color-linen-200: #e2e4da;
+  --color-linen-300: #c9cdc1;
+  --color-linen-400: #9da69b;
+  --color-linen-500: #6e7469;
+  --color-linen-600: #5d665b;
+  --color-linen-700: #384138;
+  --color-linen-800: #2a312b;
+  --color-linen-900: #222823;
+  --color-linen-950: #171b18;
+}
+
+/* ------------------------------------------------------------------ */
+/* Semantic tokens – Light (Warm Linen)                                */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+
+  --ui-radius: 0.375rem;
+
+  /* Brand */
+  --ui-primary: #4f6f52;
+  --mise-primary-hover: #405d43;
+  --mise-on-primary: #ffffff;
+  --mise-primary-subtle: #e6ede2;
+  --ui-secondary: #b87553;
+  /* Secondary used as text needs a darker shade to pass WCAG AA */
+  --mise-secondary-text: #96583a;
+
+  /* Surfaces */
+  --ui-bg: #f8f7f2;
+  --mise-surface: #ffffff;
+  --ui-bg-muted: #f0efe8;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #e2e4da;
+  --ui-bg-inverted: #242923;
+
+  /* Text */
+  --ui-text-highlighted: #242923;
+  --ui-text: #242923;
+  --ui-text-toned: #5d665b;
+  /* Spec value #777C72 fails 4.5:1 on the background; darkened slightly for AA */
+  --ui-text-muted: #6b7066;
+  --ui-text-dimmed: #777c72;
+  --ui-text-inverted: #ffffff;
+
+  /* Borders */
+  --ui-border: #e2e4da;
+  --ui-border-muted: #ebece4;
+  --ui-border-accented: #c9cdc1;
+  --ui-border-inverted: #242923;
+
+  /* Interaction states */
+  --mise-focus: #4f6f52;
+  --mise-selection: #ccdbc4;
+  --mise-hover: rgb(36 41 35 / 0.05);
+  --mise-disabled-bg: #f0efe8;
+  --mise-disabled-text: #9a9f94;
+
+  /* Status */
+  --ui-success: #3f7a4a;
+  --ui-info: #3f6a8a;
+  --ui-warning: #9a6512;
+  --ui-error: #b3423a;
+
+  /* Timer states */
+  --mise-timer-running: #4f6f52;
+  --mise-timer-paused: #9a6512;
+  --mise-timer-done: #b3423a;
+
+  /* Markdown alerts: accent (border/icon/title), background */
+  --mise-alert-note: #3f6a8a;
+  --mise-alert-note-bg: #eef3f7;
+  --mise-alert-tip: #3f7a4a;
+  --mise-alert-tip-bg: #edf4ec;
+  --mise-alert-important: #6e5a9a;
+  --mise-alert-important-bg: #f2eff7;
+  --mise-alert-warning: #8f5d10;
+  --mise-alert-warning-bg: #f8f1e3;
+  --mise-alert-caution: #a8413a;
+  --mise-alert-caution-bg: #f8ecea;
+
+  /* Elevation */
+  --mise-shadow-sm: 0 1px 2px rgb(36 41 35 / 0.06);
+  --mise-shadow-md: 0 2px 8px rgb(36 41 35 / 0.08), 0 1px 2px rgb(36 41 35 / 0.05);
+  --mise-shadow-book: 0 1px 1px rgb(36 41 35 / 0.08), 0 6px 14px -4px rgb(36 41 35 / 0.22);
+
+  /* Theme colour reported to the OS (status bar etc.) */
+  --mise-theme-color: #f8f7f2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Semantic tokens – Dark (Deep Olive)                                 */
+/* ------------------------------------------------------------------ */
+.dark {
+  color-scheme: dark;
+
+  --ui-primary: #a4bc91;
+  --mise-primary-hover: #b5c9a5;
+  --mise-on-primary: #192419;
+  --mise-primary-subtle: #2d3b2e;
+  --ui-secondary: #d49a7b;
+  --mise-secondary-text: #d49a7b;
+
+  --ui-bg: #171b18;
+  --mise-surface: #222823;
+  --ui-bg-muted: #2a312b;
+  --ui-bg-elevated: #303831;
+  --ui-bg-accented: #384138;
+  --ui-bg-inverted: #f1f1e9;
+
+  --ui-text-highlighted: #f1f1e9;
+  --ui-text: #f1f1e9;
+  --ui-text-toned: #c2c9be;
+  --ui-text-muted: #9da69b;
+  --ui-text-dimmed: #858e83;
+  --ui-text-inverted: #192419;
+
+  --ui-border: #384138;
+  --ui-border-muted: #2f362f;
+  --ui-border-accented: #4a544a;
+  --ui-border-inverted: #f1f1e9;
+
+  --mise-focus: #a4bc91;
+  --mise-selection: #3b4d3c;
+  --mise-hover: rgb(241 241 233 / 0.06);
+  --mise-disabled-bg: #2a312b;
+  --mise-disabled-text: #6f786d;
+
+  --ui-success: #8fc497;
+  --ui-info: #8fb4d1;
+  --ui-warning: #e0b066;
+  --ui-error: #e59289;
+
+  --mise-timer-running: #a4bc91;
+  --mise-timer-paused: #e0b066;
+  --mise-timer-done: #e59289;
+
+  --mise-alert-note: #8fb4d1;
+  --mise-alert-note-bg: #1f2a31;
+  --mise-alert-tip: #8fc497;
+  --mise-alert-tip-bg: #1f2c22;
+  --mise-alert-important: #b8a7dd;
+  --mise-alert-important-bg: #29253a;
+  --mise-alert-warning: #e0b066;
+  --mise-alert-warning-bg: #2f2817;
+  --mise-alert-caution: #e59289;
+  --mise-alert-caution-bg: #33201e;
+
+  --mise-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --mise-shadow-md: 0 2px 8px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+  --mise-shadow-book: 0 1px 1px rgb(0 0 0 / 0.35), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+
+  --mise-theme-color: #171b18;
+}
+
+/* Expose Mise tokens as Tailwind utilities (bg-surface, text-on-primary, …) */
+@theme inline {
+  --color-surface: var(--mise-surface);
+  --color-primary-hover: var(--mise-primary-hover);
+  --color-on-primary: var(--mise-on-primary);
+  --color-primary-subtle: var(--mise-primary-subtle);
+  --color-secondary-text: var(--mise-secondary-text);
+  --color-focus: var(--mise-focus);
+  --color-hover: var(--mise-hover);
+  --color-disabled: var(--mise-disabled-bg);
+  --color-disabled-text: var(--mise-disabled-text);
+  --color-alert-note: var(--mise-alert-note);
+  --color-alert-note-bg: var(--mise-alert-note-bg);
+  --color-alert-tip: var(--mise-alert-tip);
+  --color-alert-tip-bg: var(--mise-alert-tip-bg);
+  --color-alert-important: var(--mise-alert-important);
+  --color-alert-important-bg: var(--mise-alert-important-bg);
+  --color-alert-warning: var(--mise-alert-warning);
+  --color-alert-warning-bg: var(--mise-alert-warning-bg);
+  --color-alert-caution: var(--mise-alert-caution);
+  --color-alert-caution-bg: var(--mise-alert-caution-bg);
+  --color-timer-running: var(--mise-timer-running);
+  --color-timer-paused: var(--mise-timer-paused);
+  --color-timer-done: var(--mise-timer-done);
+  --shadow-soft: var(--mise-shadow-sm);
+  --shadow-raised: var(--mise-shadow-md);
+  --shadow-book: var(--mise-shadow-book);
+}
+
+/* ------------------------------------------------------------------ */
+/* Global base font size (user setting XS–XL, default MD = 14px)        */
+/* ------------------------------------------------------------------ */
+html {
+  font-size: 87.5%; /* 14px */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html[data-font-size='xs'] {
+  font-size: 75%; /* 12px */
+}
+html[data-font-size='sm'] {
+  font-size: 81.25%; /* 13px */
+}
+html[data-font-size='md'] {
+  font-size: 87.5%; /* 14px */
+}
+html[data-font-size='lg'] {
+  font-size: 100%; /* 16px */
+}
+html[data-font-size='xl'] {
+  font-size: 112.5%; /* 18px */
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--ui-bg);
+    color: var(--ui-text);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: var(--mise-selection);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mise-focus);
+    outline-offset: 2px;
+  }
+
+  /* iOS zooms into inputs below 16px – keep form controls at >= 16px on touch devices. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1rem) !important;
+    }
+  }
+
+  /* Numeric quantities line up nicely in ingredient lists */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
