@@ -1,0 +1,35 @@
+# Nuxt / build output
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Dependencies
+node_modules
+
+# Logs
+logs
+*.log
+
+# Misc
+.DS_Store
+.fleet
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Local env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Tests
+coverage
+test-results
+playwright-report
+blob-report
+
+# Local media storage
+/data

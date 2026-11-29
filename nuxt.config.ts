@@ -1,0 +1,46 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2026-11-01',
+
+  modules: ['@nuxt/ui', '@nuxt/eslint'],
+
+  css: ['~/assets/css/main.css'],
+
+  devtools: { enabled: true },
+
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'de' },
+      title: 'Mise',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        {
+          name: 'description',
+          content:
+            'Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration',
+        },
+      ],
+    },
+  },
+
+  ui: {
+    // Fonts are bundled locally (see assets/css/main.css); never load from external CDNs.
+    fonts: false,
+  },
+
+  icon: {
+    // Serve Lucide icons from the locally installed collection, no remote icon API.
+    serverBundle: { collections: ['lucide'] },
+    clientBundle: { scan: true },
+    provider: 'none',
+  },
+
+  eslint: {
+    config: { stylistic: false },
+  },
+})
