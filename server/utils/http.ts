@@ -2,7 +2,13 @@ import type { H3Event } from 'h3'
 import type { ZodType } from 'zod'
 import { ipPrefix } from '../domain/audit/audit'
 import type { RequestMeta } from '../domain/auth/auth.service'
-import { DomainError, HTTP_STATUS, validationError, type DomainIssue } from '../domain/errors'
+import {
+  DomainError,
+  HTTP_STATUS,
+  notFound,
+  validationError,
+  type DomainIssue,
+} from '../domain/errors'
 import { requireActor, type ActorContext } from '../permissions/actor'
 import { useMiseConfig } from '../config'
 
@@ -102,4 +108,13 @@ export function setSessionCookie(event: H3Event, token: string, expiresAt: Date)
 
 export function clearSessionCookie(event: H3Event) {
   deleteCookie(event, SESSION_COOKIE, { path: '/' })
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Route parameter that must be a UUID; anything else is treated as not found. */
+export function uuidParam(event: H3Event, name: string): string {
+  const value = getRouterParam(event, name)
+  if (!value || !UUID_RE.test(value)) throw toHttpError(notFound())
+  return value.toLowerCase()
 }
