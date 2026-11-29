@@ -17,6 +17,23 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Darstellungseinstellungen (Theme, Sprache, Schriftgröße, reduzierte Animationen) | ✅     | gerätelokal; Serverspeicherung folgt mit Benutzerkonten                                                                                                     |
 | PWA-Basis (Manifest, Service Worker, Offline-Fallback)                           | 🟡     | installierbar, Offline-Seiten-Cache, kontrollierter Update-Hinweis; Offline-Daten (IndexedDB), Install-Hinweis für iOS und Zustandswiederherstellung folgen |
 
-## Phase 2–6
+## Phase 2 – Benutzer und Inhalte
 
-Noch nicht begonnen: Auth & Benutzer, Kochbücher, Rezepte, Editor, REST-API, MCP-Server, Kochmodus, Timer, Einkaufsliste, Suche, Offline-Sync, Docker, Compose, Helm, CI/CD, Versionierung.
+| Bereich                                                       | Status | Anmerkung                                                                                           |
+| ------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
+| Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`                        |
+| Sessions, CSRF, Rate Limiting, Audit-Log                      | 🟡     | Rate Limiting aktuell im Prozessspeicher (pro Instanz); Valkey-Variante für mehrere Replikate offen |
+| Einladungen                                                   | ⬜     | Datenmodell vorhanden; bei `invite` ist Registrierung derzeit nur für den ersten Benutzer möglich   |
+| OIDC / SSO                                                    | ⬜     |                                                                                                     |
+| Kochbücher (Service, REST, UI mit Buch-Covern)                | ✅     | Bibliothek, Detailseite, Anlegen/Bearbeiten/Löschen                                                 |
+| Freigaben (Owner / Editor / Viewer)                           | ✅     | Mitglieder per E-Mail/Benutzername eines bestehenden Kontos                                         |
+| Kapitel in Kochbüchern                                        | ⬜     | Datenmodell vorhanden                                                                               |
+| Kochbuch-Cover-Bilder                                         | ⬜     | wartet auf Medienverwaltung; typografische Cover funktionieren                                      |
+| Rezeptmodell (kanonisches Dokument, Validierung)              | ✅     | Zod-Schema inkl. Varianten, Phasen, Teilmengen, Geräte, Alerts, Provenance                          |
+| Rezept-Service & REST-API                                     | ✅     | CRUD, Patch, Revisionen/Konflikte, Idempotenz, Duplikate, Suche, private Benutzerdaten              |
+| Berechtigungen (serverseitig, IDOR-Schutz)                    | ✅     | Matrix-Unit-Tests und Mehrbenutzer-Integrationstests                                                |
+| Rezeptbilder                                                  | ⬜     | Bild-URLs aus Importen werden noch nicht übernommen (Warnung im Ergebnis)                           |
+
+## Phase 3–6
+
+Noch nicht begonnen: Rezept-UI (Bibliothek, Detailansicht, Editor), Startseite mit Inhalten, Medien, MCP-Server, Kochmodus, Timer, Einkaufsliste, Offline-Sync, Docker, Compose, Helm, CI/CD, Versionierung, OpenAPI-Dokument.
