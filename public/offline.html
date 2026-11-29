@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Offline · Mise</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8f7f2;
+        --text: #242923;
+        --muted: #5d665b;
+        --primary: #4f6f52;
+        --on-primary: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171b18;
+          --text: #f1f1e9;
+          --muted: #c2c9be;
+          --primary: #a4bc91;
+          --on-primary: #192419;
+        }
+      }
+      html.dark {
+        --bg: #171b18;
+        --text: #f1f1e9;
+        --muted: #c2c9be;
+        --primary: #a4bc91;
+        --on-primary: #192419;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem
+          max(1.5rem, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+      img {
+        width: 64px;
+        height: 64px;
+      }
+      h1 {
+        font-family: ui-serif, Georgia, serif;
+        font-size: 1.75rem;
+        margin: 1.25rem 0 0.5rem;
+      }
+      p {
+        color: var(--muted);
+        max-width: 22rem;
+        margin: 0 auto 1.5rem;
+        line-height: 1.5;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+    </style>
+    <script>
+      try {
+        var m = localStorage.getItem('mise-color-mode')
+        if (
+          m === 'dark' ||
+          ((!m || m === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
+        )
+          document.documentElement.classList.add('dark')
+        if (!navigator.language.toLowerCase().startsWith('de')) {
+          document.documentElement.lang = 'en'
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <main>
+      <img src="/favicon.svg" alt="Mise" />
+      <h1 data-de="Du bist offline" data-en="You are offline">Du bist offline</h1>
+      <p
+        data-de="Diese Seite wurde noch nicht auf diesem Gerät gespeichert. Bereits geöffnete Inhalte bleiben verfügbar."
+        data-en="This page has not been saved on this device yet. Content you opened before remains available."
+      >
+        Diese Seite wurde noch nicht auf diesem Gerät gespeichert. Bereits geöffnete Inhalte bleiben
+        verfügbar.
+      </p>
+      <button
+        type="button"
+        onclick="location.reload()"
+        data-de="Erneut versuchen"
+        data-en="Try again"
+      >
+        Erneut versuchen
+      </button>
+    </main>
+    <script>
+      if (document.documentElement.lang === 'en') {
+        document.querySelectorAll('[data-en]').forEach(function (el) {
+          el.textContent = el.getAttribute('data-en')
+        })
+      }
+    </script>
+  </body>
+</html>

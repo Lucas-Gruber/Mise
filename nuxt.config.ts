@@ -2,7 +2,71 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
 
-  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxtjs/i18n'],
+  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
+
+  pwa: {
+    // Updates are only applied after explicit user confirmation (see usePwaUpdate).
+    registerType: 'prompt',
+    injectRegister: false,
+    manifest: {
+      id: '/',
+      name: 'Mise',
+      short_name: 'Mise',
+      description:
+        'Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration',
+      lang: 'de',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#F8F7F2',
+      theme_color: '#F8F7F2',
+      categories: ['food', 'lifestyle'],
+      icons: [
+        { src: '/icons/pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+        { src: '/icons/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icons/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        {
+          src: '/icons/maskable-192x192.png',
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+        {
+          src: '/icons/maskable-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+      ],
+    },
+    generateSW: {
+      // SSR app: no app-shell fallback. The generated NavigationRoute is disabled via the deny
+      // list, so navigations are handled by the network-first rule below and fall back to the
+      // cached page or the static offline page (precached as "offline" due to clean URLs).
+      navigateFallback: '/offline',
+      navigateFallbackDenylist: [/./],
+      globPatterns: ['**/*.{js,css,woff2,svg,png,ico}', 'offline.html'],
+      cleanupOutdatedCaches: true,
+      runtimeCaching: [
+        {
+          urlPattern: ({ request, url }) =>
+            request.mode === 'navigate' &&
+            !url.pathname.startsWith('/api/') &&
+            !url.pathname.startsWith('/mcp'),
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'mise-pages',
+            networkTimeoutSeconds: 4,
+            expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            precacheFallback: { fallbackURL: 'offline' },
+          },
+        },
+      ],
+    },
+    client: { installPrompt: false, periodicSyncForUpdates: 60 * 60 },
+    devOptions: { enabled: false },
+  },
 
   i18n: {
     // UI language is independent of a recipe's language.
@@ -58,6 +122,11 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
+  },
+
+  routeRules: {
+    // The PWA precaches the static offline page under its clean URL.
+    '/offline': { proxy: '/offline.html' },
   },
 
   ui: {

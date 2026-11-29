@@ -44,7 +44,10 @@
     "updateNow": "Update now",
     "later": "Later",
     "installTitle": "Install Mise",
-    "installIos": "In Safari, tap “Share” and then “Add to Home Screen”."
+    "installIos": "In Safari, tap “Share” and then “Add to Home Screen”.",
+    "updateHint": "Update whenever it suits you – nothing will be lost.",
+    "updateBlocked": "The following will be saved before updating:",
+    "updateAnyway": "Save and update"
   },
   "home": {
     "greeting": "Welcome",

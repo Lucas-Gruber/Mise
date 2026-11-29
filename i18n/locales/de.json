@@ -44,7 +44,10 @@
     "updateNow": "Jetzt aktualisieren",
     "later": "Später",
     "installTitle": "Mise installieren",
-    "installIos": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
+    "installIos": "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
+    "updateHint": "Aktualisiere, wenn es gerade passt – nichts geht verloren.",
+    "updateBlocked": "Vor dem Aktualisieren wird Folgendes gesichert:",
+    "updateAnyway": "Sichern und aktualisieren"
   },
   "home": {
     "greeting": "Willkommen",
