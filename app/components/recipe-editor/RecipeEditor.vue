@@ -133,6 +133,7 @@ const restoredAt = computed(() =>
           <RecipeEditorBasics class="order-1" />
           <RecipeEditorIngredients class="order-3" />
           <RecipeEditorSteps class="order-4" />
+          <RecipeEditorGallery class="order-4" />
           <RecipeEditorSection
             id="editor-alerts"
             :title="t('editor.sections.alerts')"

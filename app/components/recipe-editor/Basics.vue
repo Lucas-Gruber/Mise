@@ -7,6 +7,7 @@ const { draft } = editor
 <template>
   <RecipeEditorSection id="editor-basics" :title="t('editor.sections.basics')">
     <div class="space-y-4 rounded-xl bg-surface p-4 shadow-soft ring-1 ring-default">
+      <RecipeEditorCoverImage />
       <UFormField
         :label="t('editor.fields.title')"
         :error="editor.errorFor('recipe', 'title')"

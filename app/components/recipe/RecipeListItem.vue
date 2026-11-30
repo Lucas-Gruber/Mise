@@ -18,6 +18,11 @@ const meta = computed(() => {
   }
   return parts.join(' · ')
 })
+const imageFailed = ref(false)
+watch(
+  () => props.recipe.coverMediaId,
+  () => (imageFailed.value = false),
+)
 const initial = computed(() => props.recipe.title.trim().slice(0, 1).toUpperCase())
 </script>
 
@@ -28,12 +33,15 @@ const initial = computed(() => props.recipe.title.trim().slice(0, 1).toUpperCase
   >
     <span class="relative size-16 shrink-0 overflow-hidden rounded-md bg-primary-subtle">
       <img
-        v-if="recipe.coverMediaId"
+        v-if="recipe.coverMediaId && !imageFailed"
         :src="mediaUrl(recipe.coverMediaId, 'w320') ?? undefined"
+        :srcset="mediaSrcset(recipe.coverMediaId)"
+        sizes="4rem"
         alt=""
         loading="lazy"
         decoding="async"
         class="size-full object-cover"
+        @error="imageFailed = true"
       />
       <span
         v-else

@@ -233,6 +233,11 @@ const menuItems = computed(() => {
   ]
 })
 const cover = computed(() => recipe.value?.images.find((i) => i.role === 'cover') ?? null)
+const gallery = computed(() =>
+  (recipe.value?.images ?? [])
+    .filter((i) => i.role !== 'cover')
+    .flatMap((i) => (i.mediaId ? [{ mediaId: i.mediaId, alt: i.alt, caption: i.caption }] : [])),
+)
 </script>
 
 <template>
@@ -269,13 +274,20 @@ const cover = computed(() => recipe.value?.images.find((i) => i.role === 'cover'
       </div>
     </div>
 
-    <img
-      v-if="cover?.mediaId"
-      :src="mediaUrl(cover.mediaId) ?? undefined"
-      :alt="cover.alt ?? ''"
-      class="mb-6 aspect-[4/3] w-full rounded-lg object-cover sm:aspect-[16/9]"
-      decoding="async"
-    />
+    <figure v-if="cover?.mediaId" class="mise-hero -mx-4 mb-6 sm:mx-0 sm:mb-8">
+      <MediaResponsiveImage
+        :media-id="cover.mediaId"
+        :alt="cover.alt ?? ''"
+        :aspect="null"
+        eager
+        sizes="(min-width: 1024px) 60rem, (min-width: 640px) calc(100vw - 3rem), 100vw"
+        class="aspect-[4/3] sm:aspect-[16/9] sm:rounded-2xl sm:shadow-raised sm:ring-1 sm:ring-default"
+        data-testid="recipe-hero"
+      />
+      <figcaption v-if="cover.caption" class="mt-2 px-4 text-sm text-muted sm:px-0">
+        {{ cover.caption }}
+      </figcaption>
+    </figure>
 
     <header class="mb-6 max-w-3xl">
       <div v-if="recipe.status === 'draft'" class="mb-2">
@@ -425,6 +437,13 @@ const cover = computed(() => recipe.value?.images.find((i) => i.role === 'cover'
         <p v-else class="text-toned">{{ t('recipe.noSteps') }}</p>
       </section>
     </div>
+
+    <section v-if="gallery.length" aria-labelledby="gallery-heading" class="mt-12">
+      <h2 id="gallery-heading" class="mb-4 font-serif text-2xl font-semibold text-highlighted">
+        {{ t('media.galleryHeading') }}
+      </h2>
+      <MediaImageGallery :images="gallery" :title="recipe.title" />
+    </section>
 
     <div class="mt-12 grid gap-8 border-t border-default pt-8 md:grid-cols-2">
       <section aria-labelledby="note-heading">

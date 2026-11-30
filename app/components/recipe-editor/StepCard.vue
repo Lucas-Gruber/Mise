@@ -42,6 +42,8 @@ const summary = computed(() => {
   }
   if (s.timers.length)
     chips.push(t('editor.settings.timerCount', { n: s.timers.length }, s.timers.length))
+  const images = Array.isArray(step.value.extra.images) ? step.value.extra.images.length : 0
+  if (images) chips.push(t('media.imageCount', { n: images }, images))
   return chips
 })
 
@@ -147,6 +149,7 @@ const hasOverrides = computed(
         </button>
         <div v-if="settingsOpen" :id="settingsId" class="pt-3 pb-1">
           <RecipeEditorStepSettings v-model="step.settings" :step-id="step.id" />
+          <RecipeEditorStepImages v-model="step" :number="props.number" class="mt-4" />
         </div>
       </div>
     </div>

@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import type { ViewSection } from '~/utils/recipe-view'
+import type { ViewSection, ViewStep } from '~/utils/recipe-view'
+import type { MediaImageRef } from '~/utils/media'
 
 defineProps<{ sections: ViewSection[] }>()
 const done = defineModel<string[]>('done', { default: () => [] })
 const { t } = useI18n()
+
+function stepImages(step: ViewStep): MediaImageRef[] {
+  return step.images.flatMap((i) =>
+    i.mediaId ? [{ mediaId: i.mediaId, alt: i.alt, caption: i.caption }] : [],
+  )
+}
 
 function toggle(id: string) {
   done.value = done.value.includes(id) ? done.value.filter((x) => x !== id) : [...done.value, id]
@@ -68,6 +75,13 @@ function toggle(id: string) {
 
             <AppMarkdown :source="step.body" class="leading-relaxed text-default" />
             <RecipeStepSettings :settings="step.settings" />
+
+            <MediaImageGallery
+              v-if="step.images.some((i) => i.mediaId)"
+              variant="inline"
+              :images="stepImages(step)"
+              :title="step.title || t('media.stepTitle', { n: step.number })"
+            />
 
             <div v-if="step.alerts?.length" class="space-y-3">
               <RecipeAlert
