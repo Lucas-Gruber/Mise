@@ -28,7 +28,7 @@ server/
   permissions/         # actor.ts, scopes.ts, recipe.ts, cookbook.ts, shopping.ts, media.ts, admin.ts
   domain/              # einzige Business-Logik (recipes, cookbooks, shopping, users, preferences, equipment,
                        # categories, media, auth, tokens, oauth, audit, idempotency)
-  storage/             # StorageDriver-Interface, local.ts, s3.ts, keys.ts, images.ts (sharp)
+  storage/             # StorageDriver-Interface + Schlüssel (driver.ts), local.ts, s3.ts (aws4fetch)
   api/v1/              # Nitro-Routen (REST)
   routes/              # /mcp (Streamable HTTP), /oauth/*, /.well-known/*
   mcp/                 # MCP-Server-Factory, ein Tool pro Datei, Auth, Fehlerabbildung
@@ -126,9 +126,9 @@ Kindtabellen (alle mit `recipe_id` cascade, `unique(id, recipe_id)` als Ziel zus
 
 ### Medien
 
-- **media_objects**: uploaded_by, kind, status, storage_key (nur in `storage/keys.ts` erzeugt), mime_type, Größe, Maße, sha256, thumbhash, renditions (JSONB), source_url.
-- Es werden **keine öffentlichen URLs** gespeichert. Auslieferung über `/api/v1/media/{id}/{rendition}`: Local Storage streamt, S3 leitet auf eine kurzlebige signierte URL um (oder proxyt, konfigurierbar). `Cache-Control: private`.
-- Duplizierte Rezepte teilen sich `media_id`. Ein GC-Job entfernt nicht referenzierte Medien nach 24 h.
+- **media_objects**: uploaded_by, kind, status, storage_key (nur in `storage/driver.ts` erzeugt und validiert), mime_type, Größe, Maße, sha256, thumbhash, renditions (JSONB), source_url.
+- Es werden **keine öffentlichen URLs** gespeichert. Auslieferung über `/api/v1/media/{id}/{rendition}`: Standard ist Streamen durch Mise (lokal und S3); mit `MISE_S3_REDIRECT=true` leitet S3 auf eine kurzlebige signierte URL um. `Cache-Control: private`. Verarbeitung in `server/domain/media/` (sharp: Autorotation, Metadaten entfernt, WebP-Varianten w320/w640/w1280/full ≤ 2048 px), Remote-Import mit SSRF-Schutz in `remote-fetch.ts`.
+- Duplizierte Rezepte teilen sich `media_id`. Ein GC-Job (Nitro-Plugin `server/plugins/02.media-gc.ts`, alle 6 h) entfernt nicht referenzierte Medien nach 24 h; erst die Zeile (mit erneuter Referenzprüfung), dann die Dateien.
 
 ### Herkunft von Angaben (Provenance)
 

@@ -19,20 +19,20 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 2 – Benutzer und Inhalte
 
-| Bereich                                                       | Status | Anmerkung                                                                                           |
-| ------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
-| Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`                        |
-| Sessions, CSRF, Rate Limiting, Audit-Log                      | 🟡     | Rate Limiting aktuell im Prozessspeicher (pro Instanz); Valkey-Variante für mehrere Replikate offen |
-| Einladungen                                                   | ⬜     | Datenmodell vorhanden; bei `invite` ist Registrierung derzeit nur für den ersten Benutzer möglich   |
-| OIDC / SSO                                                    | ⬜     |                                                                                                     |
-| Kochbücher (Service, REST, UI mit Buch-Covern)                | ✅     | Bibliothek, Detailseite, Anlegen/Bearbeiten/Löschen                                                 |
-| Freigaben (Owner / Editor / Viewer)                           | ✅     | Mitglieder per E-Mail/Benutzername eines bestehenden Kontos                                         |
-| Kapitel in Kochbüchern                                        | ⬜     | Datenmodell vorhanden                                                                               |
-| Kochbuch-Cover-Bilder                                         | ⬜     | wartet auf Medienverwaltung; typografische Cover funktionieren                                      |
-| Rezeptmodell (kanonisches Dokument, Validierung)              | ✅     | Zod-Schema inkl. Varianten, Phasen, Teilmengen, Geräte, Alerts, Provenance                          |
-| Rezept-Service & REST-API                                     | ✅     | CRUD, Patch, Revisionen/Konflikte, Idempotenz, Duplikate, Suche, private Benutzerdaten              |
-| Berechtigungen (serverseitig, IDOR-Schutz)                    | ✅     | Matrix-Unit-Tests und Mehrbenutzer-Integrationstests                                                |
-| Rezeptbilder                                                  | ⬜     | Bild-URLs aus Importen werden noch nicht übernommen (Warnung im Ergebnis)                           |
+| Bereich                                                       | Status | Anmerkung                                                                                                   |
+| ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`                                |
+| Sessions, CSRF, Rate Limiting, Audit-Log                      | 🟡     | Rate Limiting aktuell im Prozessspeicher (pro Instanz); Valkey-Variante für mehrere Replikate offen         |
+| Einladungen                                                   | ⬜     | Datenmodell vorhanden; bei `invite` ist Registrierung derzeit nur für den ersten Benutzer möglich           |
+| OIDC / SSO                                                    | ⬜     |                                                                                                             |
+| Kochbücher (Service, REST, UI mit Buch-Covern)                | ✅     | Bibliothek, Detailseite, Anlegen/Bearbeiten/Löschen                                                         |
+| Freigaben (Owner / Editor / Viewer)                           | ✅     | Mitglieder per E-Mail/Benutzername eines bestehenden Kontos                                                 |
+| Kapitel in Kochbüchern                                        | ⬜     | Datenmodell vorhanden                                                                                       |
+| Kochbuch-Cover-Bilder                                         | ✅     | Foto-Cover (Hochladen, Ersetzen, Entfernen) oder typografisches Cover mit Farbpalette                       |
+| Rezeptmodell (kanonisches Dokument, Validierung)              | ✅     | Zod-Schema inkl. Varianten, Phasen, Teilmengen, Geräte, Alerts, Provenance                                  |
+| Rezept-Service & REST-API                                     | ✅     | CRUD, Patch, Revisionen/Konflikte, Idempotenz, Duplikate, Suche, private Benutzerdaten                      |
+| Berechtigungen (serverseitig, IDOR-Schutz)                    | ✅     | Matrix-Unit-Tests und Mehrbenutzer-Integrationstests                                                        |
+| Rezeptbilder                                                  | ✅     | Titelbild, Galerie, Schrittbilder; Bild-URLs aus REST-/MCP-Importen werden heruntergeladen (SSRF-geschützt) |
 
 ## Phase 3 – Kernerlebnis
 
@@ -43,16 +43,16 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                                       |
 | Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                        |
 | Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten; Schritt-Overrides pro Variante, Utensilien, Nährwerte und Kategorien noch nicht in der UI editierbar (bleiben beim Speichern erhalten) |
-| Bilder / Medien                              | ⬜     |                                                                                                                                                                                                       |
+| Bilder / Medien                              | ✅     | Upload mit Fortschritt, Verkleinerung/HEIC-Umwandlung auf dem Gerät, responsive Bilder, Vollbildansicht, Bilder im Kochmodus, Offline-Cache besuchter Bilder; Avatare noch ohne Oberfläche            |
 
 ## Phase 4 – Integrationen
 
-| Bereich                                     | Status | Anmerkung                                                           |
-| ------------------------------------------- | ------ | ------------------------------------------------------------------- |
-| REST-API                                    | 🟡     | Endpunkte vorhanden; OpenAPI-Dokument fehlt noch                    |
-| MCP-Server (Streamable HTTP)                | ✅     | 18 Tools; `add_recipe_to_shopping_list` folgt mit der Einkaufsliste |
-| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                            |
-| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                  |
+| Bereich                                     | Status | Anmerkung                                                                      |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
+| REST-API                                    | 🟡     | Endpunkte vorhanden; OpenAPI-Dokument fehlt noch                               |
+| MCP-Server (Streamable HTTP)                | ✅     | 19 Tools inkl. `add_recipe_to_shopping_list`; Bilder per URL im Rezeptdokument |
+| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                                       |
+| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                             |
 
 ## Phase 5 – Alltagstauglichkeit
 
@@ -67,15 +67,15 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 6 – Produktion
 
-| Bereich                                       | Status | Anmerkung                                                                              |
-| --------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
-| Docker-Image                                  | ✅     | Multi-Stage, Non-Root, Healthcheck, amd64/arm64 im Release                             |
-| Docker Compose                                | ✅     | eingebautes oder externes PostgreSQL                                                   |
-| Helm-Chart + Rancher `questions.yml`          | ✅     | gelintet und gerendert; noch nicht in einem echten Cluster in CI installiert           |
-| CI/CD, Releases (GHCR, OCI-Chart, Helm-Index) | 🟡     | Workflows geschrieben und mit actionlint geprüft; erster echter Release-Lauf steht aus |
-| Versionierung (`pnpm release:version`)        | ✅     |                                                                                        |
-| Valkey                                        | ⬜     | Rate Limits zählen derzeit pro Instanz                                                 |
-| Medien (Local Storage / S3)                   | ⬜     |                                                                                        |
-| OIDC / SSO                                    | ⬜     |                                                                                        |
-| OpenAPI-Dokument                              | ⬜     |                                                                                        |
-| Admin-CLI (Passwort zurücksetzen)             | ⬜     |                                                                                        |
+| Bereich                                       | Status | Anmerkung                                                                                                                                                                              |
+| --------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker-Image                                  | ✅     | Multi-Stage, Non-Root, Healthcheck, amd64/arm64 im Release                                                                                                                             |
+| Docker Compose                                | ✅     | eingebautes oder externes PostgreSQL                                                                                                                                                   |
+| Helm-Chart + Rancher `questions.yml`          | ✅     | gelintet und gerendert; noch nicht in einem echten Cluster in CI installiert                                                                                                           |
+| CI/CD, Releases (GHCR, OCI-Chart, Helm-Index) | 🟡     | Workflows geschrieben und mit actionlint geprüft; erster echter Release-Lauf steht aus                                                                                                 |
+| Versionierung (`pnpm release:version`)        | ✅     |                                                                                                                                                                                        |
+| Valkey                                        | ⬜     | Rate Limits zählen derzeit pro Instanz                                                                                                                                                 |
+| Medien (Local Storage / S3)                   | ✅     | WebP-Varianten ohne Metadaten, Berechtigungsprüfung je Bild, Aufräumen ungenutzter Uploads; Helm: PVC oder S3; S3 nur gegen Unit-Tests der Signatur geprüft, nicht gegen echten Bucket |
+| OIDC / SSO                                    | ⬜     |                                                                                                                                                                                        |
+| OpenAPI-Dokument                              | ⬜     |                                                                                                                                                                                        |
+| Admin-CLI (Passwort zurücksetzen)             | ⬜     |                                                                                                                                                                                        |
