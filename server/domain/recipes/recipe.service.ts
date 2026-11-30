@@ -43,6 +43,7 @@ import {
   type DomainIssue,
 } from '../errors'
 import { withIdempotency } from '../idempotency/idempotency'
+import { importMediaFromUrl } from '../media/media.service'
 import { existingChildIds, loadRecipeDocument } from './recipe.read'
 import {
   IdMapper,
@@ -170,6 +171,89 @@ async function resolveCategories(
   return { ids: [...ids], extraTags }
 }
 
+/** At most this many image URLs are downloaded per write (each counts against the rate limit). */
+const MAX_URL_IMPORTS = 20
+
+/**
+ * Downloads images given as `url` (typical for imports via MCP/REST) and replaces them by
+ * `mediaId`. Runs before the transaction; failed downloads are dropped with a warning.
+ */
+async function importImageUrls(
+  actor: ActorContext,
+  doc: RecipeDocumentInput,
+  warnings: DomainIssue[],
+): Promise<RecipeDocumentInput> {
+  const imported = new Map<string, string | null>()
+  let budget = MAX_URL_IMPORTS
+  async function resolve<T extends { mediaId?: string; url?: string }>(
+    img: T,
+    kind: 'recipe_image' | 'step_image',
+    path: (string | number)[],
+  ): Promise<T | null> {
+    if (img.mediaId || !img.url) return img
+    if (!imported.has(img.url)) {
+      if (budget-- <= 0) {
+        imported.set(img.url, null)
+      } else {
+        try {
+          imported.set(img.url, (await importMediaFromUrl(actor, { url: img.url, kind })).id)
+        } catch (error) {
+          imported.set(img.url, null)
+          warnings.push({
+            path,
+            code: 'image_url_not_imported',
+            message: `Image could not be imported: ${error instanceof Error ? error.message : 'unknown error'}`,
+          })
+          return null
+        }
+      }
+    }
+    const mediaId = imported.get(img.url)
+    if (!mediaId) {
+      warnings.push({ path, code: 'image_url_not_imported', message: 'Image was not imported' })
+      return null
+    }
+    return { ...img, mediaId, url: undefined }
+  }
+  const keep = <T>(xs: (T | null)[]) => xs.filter((x): x is T => x !== null)
+  const stepImages = async (step: Step, base: (string | number)[]): Promise<Step> =>
+    step.images
+      ? {
+          ...step,
+          images: keep(
+            await Promise.all(
+              step.images.map((img, j) => resolve(img, 'step_image', [...base, 'images', j])),
+            ),
+          ),
+        }
+      : step
+  const needsImport = (imgs?: { mediaId?: string; url?: string }[]) =>
+    imgs?.some((i) => !i.mediaId && i.url)
+  if (!needsImport(doc.images) && !stepsOf(doc).some(({ step }) => needsImport(step.images))) {
+    return doc
+  }
+
+  const images = doc.images
+    ? keep(
+        await Promise.all(doc.images.map((img, i) => resolve(img, 'recipe_image', ['images', i]))),
+      )
+    : undefined
+  const steps = doc.steps
+    ? await Promise.all(doc.steps.map((st, i) => stepImages(st, ['steps', i])))
+    : undefined
+  const phases = doc.phases
+    ? await Promise.all(
+        doc.phases.map(async (ph, p) => ({
+          ...ph,
+          steps: await Promise.all(
+            ph.steps.map((st, i) => stepImages(st, ['phases', p, 'steps', i])),
+          ),
+        })),
+      )
+    : undefined
+  return { ...doc, images, steps, phases }
+}
+
 /** Only media uploaded by the actor or already attached to this recipe may be referenced. */
 async function resolveImages(
   tx: Tx,
@@ -223,7 +307,7 @@ async function resolveImages(
         code: img.mediaId ? 'media_not_accessible' : 'image_url_not_imported',
         message: img.mediaId
           ? 'Image is not accessible and was skipped'
-          : 'Importing images from URLs is not supported yet; upload the image instead',
+          : 'The image URL could not be imported and was skipped',
       })
     }
   }
@@ -372,9 +456,10 @@ export async function createRecipe(
         })
       }
 
+      const prepared = await importImageUrls(actor, input, warnings)
       const recipeId = await withTx(async (tx) => {
         const cats = await resolveCategories(tx, actor, input.categories, warnings)
-        const { recipeImages, doc } = await resolveImages(tx, actor, null, input, warnings)
+        const { recipeImages, doc } = await resolveImages(tx, actor, null, prepared, warnings)
         const withTags = { ...doc, tags: [...(doc.tags ?? []), ...cats.extraTags] }
         const prov = prepareProvenance(withTags, channel, options.markReviewed)
         const [row] = await tx
@@ -448,6 +533,8 @@ export async function updateRecipe(
     options.idempotencyKey,
     { input, options },
     async () => {
+      await requireRecipe(useDb(), actor, recipeId, canEditRecipe)
+      const prepared = await importImageUrls(actor, input, warnings)
       const revision = await withTx(async (tx) => {
         await requireRecipe(tx, actor, recipeId, canEditRecipe)
         const [current] = await tx
@@ -465,7 +552,7 @@ export async function updateRecipe(
           })
         }
         const cats = await resolveCategories(tx, actor, input.categories, warnings)
-        const { recipeImages, doc } = await resolveImages(tx, actor, recipeId, input, warnings)
+        const { recipeImages, doc } = await resolveImages(tx, actor, recipeId, prepared, warnings)
         const withTags = { ...doc, tags: [...(doc.tags ?? []), ...cats.extraTags] }
         const prov = prepareProvenance(withTags, channel, options.markReviewed)
         const next = current.revision + 1

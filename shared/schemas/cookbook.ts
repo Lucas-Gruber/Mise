@@ -16,6 +16,8 @@ export const CookbookInput = z.object({
   subtitle: z.string().trim().max(160).nullish(),
   description: z.string().max(5000).nullish(),
   coverStyle: CoverStyle.nullish(),
+  /** Uploaded image (POST /api/v1/media, kind cookbook_cover); null removes it. */
+  coverMediaId: z.string().uuid().nullish(),
   language: z.string().max(20).nullish(),
 })
 export type CookbookInput = z.infer<typeof CookbookInput>

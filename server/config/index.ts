@@ -44,6 +44,8 @@ const ConfigSchema = z.object({
   s3ForcePathStyle: boolish.default(false),
   /** Serve S3 media via short-lived presigned redirects instead of streaming through Mise. */
   s3Redirect: boolish.default(false),
+  /** Allow importing images from private/loopback addresses (only for trusted internal hosts). */
+  mediaImportAllowPrivate: boolish.default(false),
 })
 
 /**
@@ -95,6 +97,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
     s3SecretAccessKey: env.MISE_S3_SECRET_ACCESS_KEY || undefined,
     s3ForcePathStyle: env.MISE_S3_FORCE_PATH_STYLE || undefined,
     s3Redirect: env.MISE_S3_REDIRECT || undefined,
+    mediaImportAllowPrivate: env.MISE_MEDIA_IMPORT_ALLOW_PRIVATE || undefined,
   })
   if (parsed.success && parsed.data.storage === 's3') {
     const missing = (

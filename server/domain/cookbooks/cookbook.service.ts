@@ -22,7 +22,17 @@ import {
   type CookbookAccess,
 } from '../../permissions/cookbook'
 import { recordAudit } from '../audit/audit'
-import { conflict, DomainError, forbidden, notFound } from '../errors'
+import { conflict, DomainError, forbidden, notFound, validationError } from '../errors'
+import { canAttachMedia } from '../media/media.service'
+
+const coverNotAccessible = () =>
+  validationError([
+    {
+      path: ['coverMediaId'],
+      code: 'media_not_accessible',
+      message: 'Upload the cover image first (POST /api/v1/media, kind cookbook_cover)',
+    },
+  ])
 
 /** Not visible → 404 (no existence leak). Visible but not permitted → 403. */
 async function requireCookbook(
@@ -126,6 +136,9 @@ export async function createCookbook(
 ): Promise<CookbookDetail> {
   requireScope(actor, 'cookbooks:write')
   const id = await withTx(async (tx) => {
+    if (input.coverMediaId && !(await canAttachMedia(tx, actor, input.coverMediaId))) {
+      throw coverNotAccessible()
+    }
     const [created] = await tx
       .insert(cookbooks)
       .values({
@@ -134,6 +147,7 @@ export async function createCookbook(
         subtitle: input.subtitle ?? null,
         description: input.description ?? null,
         coverStyle: input.coverStyle ?? null,
+        coverMediaId: input.coverMediaId ?? null,
         language: input.language ?? null,
       })
       .returning({ id: cookbooks.id })
@@ -173,6 +187,18 @@ export async function updateCookbook(
   if (patch.description !== undefined) values.description = patch.description ?? null
   if (patch.coverStyle !== undefined) values.coverStyle = patch.coverStyle ?? null
   if (patch.language !== undefined) values.language = patch.language ?? null
+  if (patch.coverMediaId !== undefined) {
+    if (patch.coverMediaId) {
+      const [current] = await useDb()
+        .select({ coverMediaId: cookbooks.coverMediaId })
+        .from(cookbooks)
+        .where(eq(cookbooks.id, cookbookId))
+      if (!(await canAttachMedia(useDb(), actor, patch.coverMediaId, current?.coverMediaId))) {
+        throw coverNotAccessible()
+      }
+    }
+    values.coverMediaId = patch.coverMediaId ?? null
+  }
   if (patch.visibility !== undefined) values.visibility = patch.visibility
   if (Object.keys(values).length) {
     await useDb()
