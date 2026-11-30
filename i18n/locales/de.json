@@ -167,8 +167,10 @@
       "taken": "Es gibt bereits ein Konto mit dieser E-Mail oder diesem Benutzernamen.",
       "registrationClosed": "Die Registrierung ist auf diesem Server nur mit Einladung möglich.",
       "invalidInput": "Bitte prüfe deine Eingaben.",
-      "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen lang sein."
-    }
+      "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen lang sein.",
+      "invitationInvalid": "Diese Einladung ist ungültig oder abgelaufen."
+    },
+    "invited": "Du wurdest zu Mise eingeladen."
   },
   "cookbook": {
     "recipeCount": "{n} Rezept | {n} Rezepte",
@@ -214,5 +216,18 @@
     "accessRead": "Nur lesen",
     "create": "Token erstellen",
     "copyOnce": "Kopiere den Token jetzt – er wird nur einmal angezeigt."
+  },
+  "invitations": {
+    "title": "Einladungen",
+    "hint": "Lade Personen ein, ein Konto auf diesem Server anzulegen.",
+    "create": "Person einladen",
+    "anyone": "Beliebige E-Mail-Adresse",
+    "validUntil": "gültig bis {date}",
+    "linkHint": "Schicke diesen Link an die Person. Er funktioniert einmal und ist 7 Tage gültig.",
+    "email": "E-Mail-Adresse",
+    "emailHint": "Optional – dann kann nur diese Adresse den Link nutzen.",
+    "role": "Rolle",
+    "roleUser": "Benutzer",
+    "createLink": "Einladungslink erstellen"
   }
 }

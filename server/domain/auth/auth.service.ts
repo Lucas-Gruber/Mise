@@ -5,6 +5,7 @@ import { useDb, withTx } from '../../db/client'
 import { passwordCredentials, userPreferences, users } from '../../db/schema'
 import { recordAudit } from '../audit/audit'
 import { conflict, DomainError } from '../errors'
+import { recordRedemption, redeemInvitation } from './invitations'
 import { burnPasswordCheck, hashPassword, verifyPassword } from './passwords'
 import { createSession, revokeAllSessions } from './sessions'
 
@@ -44,8 +45,10 @@ export async function register(input: RegisterInput, meta: RequestMeta) {
       .from(sql`(select 1) as _`)
     const firstUser = !existing?.any
 
-    if (!firstUser && config.registration !== 'open') {
-      // Invitation-based registration is handled by the invitation flow.
+    // Invitations work in "open" and "invite" mode; "closed" disables registration entirely.
+    const useInvitation =
+      !firstUser && Boolean(input.invitationToken) && config.registration !== 'closed'
+    if (!firstUser && !useInvitation && config.registration !== 'open') {
       throw new DomainError(
         'REGISTRATION_CLOSED',
         config.registration === 'invite'
@@ -66,17 +69,22 @@ export async function register(input: RegisterInput, meta: RequestMeta) {
       .limit(1)
     if (clash) throw conflict('An account with this e-mail or username already exists', 'taken')
 
+    const invitation = useInvitation
+      ? await redeemInvitation(tx, input.invitationToken!, email)
+      : null
+
     const [created] = await tx
       .insert(users)
       .values({
         email,
         username,
         displayName: input.displayName.trim(),
-        role: firstUser ? 'admin' : 'user',
+        role: firstUser ? 'admin' : (invitation?.role ?? 'user'),
       })
       .returning({ id: users.id, role: users.role, displayName: users.displayName })
     await tx.insert(passwordCredentials).values({ userId: created!.id, passwordHash })
     await tx.insert(userPreferences).values({ userId: created!.id })
+    if (invitation) await recordRedemption(tx, invitation.id, created!.id)
     return created!
   })
 

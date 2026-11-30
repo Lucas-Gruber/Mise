@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { PASSWORD_MIN } from '#shared/schemas/auth'
 
-const props = defineProps<{ submitLabel: string }>()
+const props = defineProps<{
+  submitLabel: string
+  invitationToken?: string
+  email?: string | null
+}>()
 
 const { t } = useI18n()
 const { register } = useAuth()
 
-const form = reactive({ displayName: '', email: '', password: '' })
+const form = reactive({ displayName: '', email: props.email ?? '', password: '' })
 const error = ref<string | null>(null)
 const pending = ref(false)
 // Submitting before hydration would bypass client-side handling.
@@ -24,7 +28,10 @@ async function submit() {
   }
   pending.value = true
   try {
-    await register({ ...form })
+    await register({
+      ...form,
+      ...(props.invitationToken ? { invitationToken: props.invitationToken } : {}),
+    })
     await navigateTo('/')
   } catch (e) {
     const code = apiErrorCode(e)

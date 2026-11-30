@@ -167,8 +167,10 @@
       "taken": "An account with this e-mail or username already exists.",
       "registrationClosed": "Registration on this server requires an invitation.",
       "invalidInput": "Please check your input.",
-      "passwordTooShort": "The password must be at least {min} characters long."
-    }
+      "passwordTooShort": "The password must be at least {min} characters long.",
+      "invitationInvalid": "This invitation is invalid or has expired."
+    },
+    "invited": "You have been invited to Mise."
   },
   "cookbook": {
     "recipeCount": "{n} recipe | {n} recipes",
@@ -214,5 +216,18 @@
     "accessRead": "Read only",
     "create": "Create token",
     "copyOnce": "Copy the token now – it is shown only once."
+  },
+  "invitations": {
+    "title": "Invitations",
+    "hint": "Invite people to create an account on this server.",
+    "create": "Invite someone",
+    "anyone": "Any e-mail address",
+    "validUntil": "valid until {date}",
+    "linkHint": "Send this link to the person. It works once and is valid for 7 days.",
+    "email": "E-mail address",
+    "emailHint": "Optional – then only this address can use the link.",
+    "role": "Role",
+    "roleUser": "User",
+    "createLink": "Create invitation link"
   }
 }

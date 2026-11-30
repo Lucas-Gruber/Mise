@@ -142,6 +142,7 @@ const currentLocale = computed({
         </div>
       </div>
     </section>
+    <ProfileInvitations v-if="user?.role === 'admin'" />
     <ProfileIntegrations />
   </div>
 </template>
