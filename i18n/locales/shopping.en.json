@@ -26,6 +26,20 @@
       "frozen": "Frozen",
       "drinks": "Drinks",
       "other": "Other"
-    }
+    },
+    "addRecipes": "Add recipes",
+    "addRecipesHint": "Choose recipes and the amount you need. Equal ingredients are added up.",
+    "selectedRecipes": "Selected recipes",
+    "searchRecipes": "Search recipes",
+    "noRecipesFound": "No recipes found.",
+    "servings": "serving | servings",
+    "pieces": "piece | pieces",
+    "yieldCustom": "× amount",
+    "notScalable": "fixed amount",
+    "amountFor": "Amount for {title}",
+    "removeRecipe": "Remove {title}",
+    "addSelected": "Add {n} recipe | Add {n} recipes",
+    "recipesAdded": "{n} recipe added | {n} recipes added",
+    "recipesAddedDetail": "{added} new, {merged} added up"
   }
 }

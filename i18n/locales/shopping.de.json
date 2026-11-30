@@ -26,6 +26,20 @@
       "frozen": "Tiefkühl",
       "drinks": "Getränke",
       "other": "Sonstiges"
-    }
+    },
+    "addRecipes": "Rezepte hinzufügen",
+    "addRecipesHint": "Wähle Rezepte und die gewünschte Menge. Gleiche Zutaten werden zusammengerechnet.",
+    "selectedRecipes": "Ausgewählte Rezepte",
+    "searchRecipes": "Rezepte suchen",
+    "noRecipesFound": "Keine Rezepte gefunden.",
+    "servings": "Portion | Portionen",
+    "pieces": "Stück | Stück",
+    "yieldCustom": "× Menge",
+    "notScalable": "feste Menge",
+    "amountFor": "Menge für {title}",
+    "removeRecipe": "{title} entfernen",
+    "addSelected": "{n} Rezept hinzufügen | {n} Rezepte hinzufügen",
+    "recipesAdded": "{n} Rezept übernommen | {n} Rezepte übernommen",
+    "recipesAddedDetail": "{added} neu, {merged} zusammengerechnet"
   }
 }

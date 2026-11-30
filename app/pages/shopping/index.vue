@@ -31,7 +31,9 @@ watch(listId, (id) => {
   }
 })
 
-const { items, list, pending, online, add, toggle, remove, clearChecked } = useShoppingList(listId)
+const { items, list, pending, online, add, toggle, remove, clearChecked, sync } =
+  useShoppingList(listId)
+const addRecipesOpen = ref(false)
 
 const input = ref('')
 const inputEl = useTemplateRef<{ inputRef?: HTMLInputElement }>('input')
@@ -106,7 +108,25 @@ const listOptions = computed(() => lists.value.items.map((l) => ({ value: l.id, 
         autocomplete="off"
         class="w-full"
       />
+      <UButton
+        v-if="listId"
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        icon="i-lucide-list-plus"
+        class="mt-2 -ml-2"
+        :disabled="!online"
+        @click="addRecipesOpen = true"
+      >
+        {{ t('shoppingList.addRecipes') }}
+      </UButton>
     </form>
+    <ShoppingAddRecipesSheet
+      v-if="listId"
+      v-model:open="addRecipesOpen"
+      :list-id="listId"
+      @added="sync()"
+    />
 
     <div v-if="groups.length" class="space-y-6">
       <section
