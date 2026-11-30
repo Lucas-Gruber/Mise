@@ -1,0 +1,56 @@
+# Mise Helm chart
+
+Deploys [Mise](https://github.com/Lucas-Gruber/Mise) – personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration.
+
+Chart version and app version are released together; the chart deploys exactly the image of its `appVersion` unless `image.tag` is set.
+
+## Install
+
+```bash
+# OCI registry (published with every release)
+helm install mise oci://ghcr.io/lucas-gruber/charts/mise --version <version> \
+  --namespace mise --create-namespace -f my-values.yaml
+
+# downloaded release asset
+helm install mise ./mise-<version>.tgz -f my-values.yaml
+```
+
+Rancher: add the chart repository (see `docs/RELEASE.md`) under *Apps → Repositories*; the form is driven by `questions.yml`.
+
+## What is supported today
+
+| Area | Status |
+| --- | --- |
+| Built-in PostgreSQL (chart-managed StatefulSet, official `postgres` image) | ✅ |
+| External PostgreSQL / CloudNativePG (host + secret, or full URL from a secret) | ✅ |
+| Migrations at startup (advisory-locked) or as pre-install/pre-upgrade Job | ✅ |
+| Ingress + TLS, HPA, PDB, NetworkPolicy, probes, hardened security contexts | ✅ |
+| Rancher `questions.yml`, `values.schema.json`, validation of invalid combinations | ✅ |
+| Valkey (built-in/external) | ⬜ not implemented in Mise yet – no Valkey values are exposed |
+| Media storage (local PVC / S3) | ⬜ not implemented in Mise yet |
+| OIDC single sign-on | ⬜ not implemented in Mise yet |
+
+The built-in PostgreSQL is a small chart-managed component instead of a third-party subchart, so no external chart dependency (and no `Chart.lock`) is required. For production with high availability, use an external PostgreSQL cluster (e.g. CloudNativePG).
+
+## Important values
+
+| Value | Default | Description |
+| --- | --- | --- |
+| `mise.publicUrl` | `""` | Public HTTPS URL – required for correct OAuth/MCP metadata behind an ingress |
+| `mise.auth.registration` | `invite` | `open` · `invite` · `closed` (first account always becomes admin) |
+| `mise.migrations.mode` | `startup` | `startup` or `job` (job requires `postgresql.mode=external`) |
+| `postgresql.mode` | `builtin` | `builtin` or `external` |
+| `postgresql.builtin.auth.existingSecret` | `""` | Otherwise a password is generated and kept across upgrades |
+| `postgresql.external.host` / `existingSecret` / `passwordKey` | | Connection parts; the password is URL-encoded safely |
+| `postgresql.external.urlKey` | `""` | Key with a complete URL in `existingSecret` (e.g. CloudNativePG `uri`) |
+| `postgresql.external.migrationUrlKey` | `""` | Direct connection for migrations when the URL points to PgBouncer |
+| `replicaCount`, `autoscaling.*`, `podDisruptionBudget.*` | | Scaling |
+
+See `values.yaml` for all options and `examples/` for complete setups:
+`standalone.yaml`, `external-postgresql.yaml`, `cloudnativepg.yaml`, `ingress-tls.yaml`, `high-availability.yaml`.
+
+## Notes
+
+- **Several replicas** work with any PostgreSQL mode. Login and MCP rate limits are currently counted per replica (a shared Valkey-based limiter is planned).
+- **Secrets in Rancher:** password fields in the Rancher form are stored in the release values; prefer existing Kubernetes secrets for production.
+- **Validation:** `pnpm chart:check` (repository root) lints the chart, renders every example and the Rancher defaults, verifies that every `questions.yml` variable exists in `values.yaml`, and checks that invalid combinations are rejected. The chart has been rendered and linted, but not yet installed into a live cluster in CI.

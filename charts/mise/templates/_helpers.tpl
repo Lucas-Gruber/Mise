@@ -1,0 +1,112 @@
+{{- define "mise.name" -}}
+{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{- define "mise.fullname" -}}
+{{- if .Values.fullnameOverride -}}
+{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- $name := default .Chart.Name .Values.nameOverride -}}
+{{- if contains $name .Release.Name -}}
+{{- .Release.Name | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "mise.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "mise.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end -}}
+
+{{- define "mise.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "mise.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
+{{- define "mise.serviceAccountName" -}}
+{{- if .Values.serviceAccount.create -}}
+{{- default (include "mise.fullname" .) .Values.serviceAccount.name -}}
+{{- else -}}
+{{- default "default" .Values.serviceAccount.name -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "mise.image" -}}
+{{- printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) -}}
+{{- end -}}
+
+{{- define "mise.postgresql.fullname" -}}
+{{- printf "%s-postgresql" (include "mise.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* Secret + key holding the database password (builtin or external). */}}
+{{- define "mise.db.passwordSecret" -}}
+{{- if eq .Values.postgresql.mode "builtin" -}}
+{{- .Values.postgresql.builtin.auth.existingSecret | default (include "mise.postgresql.fullname" .) -}}
+{{- else -}}
+{{- .Values.postgresql.external.existingSecret | default (printf "%s-db" (include "mise.fullname" .)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "mise.db.passwordKey" -}}
+{{- if eq .Values.postgresql.mode "builtin" -}}
+{{- if .Values.postgresql.builtin.auth.existingSecret -}}{{ .Values.postgresql.builtin.auth.secretKey }}{{- else -}}password{{- end -}}
+{{- else -}}
+{{- if .Values.postgresql.external.existingSecret -}}{{ .Values.postgresql.external.passwordKey }}{{- else -}}password{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/* Database connection environment for app and migration job. */}}
+{{- define "mise.db.env" -}}
+{{- $pg := .Values.postgresql -}}
+{{- if eq $pg.mode "builtin" }}
+- name: DATABASE_HOST
+  value: {{ include "mise.postgresql.fullname" . | quote }}
+- name: DATABASE_PORT
+  value: "5432"
+- name: DATABASE_NAME
+  value: {{ $pg.builtin.auth.database | quote }}
+- name: DATABASE_USER
+  value: {{ $pg.builtin.auth.username | quote }}
+- name: DATABASE_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "mise.db.passwordSecret" . }}
+      key: {{ include "mise.db.passwordKey" . }}
+- name: DATABASE_SSLMODE
+  value: disable
+{{- else if $pg.external.urlKey }}
+- name: DATABASE_URL
+  valueFrom:
+    secretKeyRef:
+      name: {{ $pg.external.existingSecret }}
+      key: {{ $pg.external.urlKey }}
+{{- else }}
+- name: DATABASE_HOST
+  value: {{ $pg.external.host | quote }}
+- name: DATABASE_PORT
+  value: {{ $pg.external.port | quote }}
+- name: DATABASE_NAME
+  value: {{ $pg.external.database | quote }}
+- name: DATABASE_USER
+  value: {{ $pg.external.username | quote }}
+- name: DATABASE_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "mise.db.passwordSecret" . }}
+      key: {{ include "mise.db.passwordKey" . }}
+- name: DATABASE_SSLMODE
+  value: {{ $pg.external.sslMode | quote }}
+{{- end }}
+{{- if and (eq $pg.mode "external") $pg.external.migrationUrlKey }}
+- name: DATABASE_MIGRATION_URL
+  valueFrom:
+    secretKeyRef:
+      name: {{ $pg.external.existingSecret }}
+      key: {{ $pg.external.migrationUrlKey }}
+{{- end }}
+{{- end -}}

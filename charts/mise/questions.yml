@@ -1,0 +1,196 @@
+# Rancher Apps & Marketplace form. Every variable must exist in values.yaml
+# (checked by `pnpm chart:check`).
+questions:
+  # ---------------------------------------------------------------- General
+  - variable: mise.publicUrl
+    label: Public URL
+    description: "Public HTTPS address, e.g. https://mise.example.com (required for ChatGPT/MCP)"
+    type: string
+    group: General
+  - variable: replicaCount
+    label: Replicas
+    type: int
+    min: 1
+    max: 20
+    default: 1
+    group: General
+  - variable: image.repository
+    label: Image repository
+    type: string
+    group: General
+  - variable: image.tag
+    label: Image tag
+    description: Leave empty to use the version matching this chart.
+    type: string
+    group: General
+  - variable: mise.timezone
+    label: Time zone
+    type: string
+    default: Europe/Berlin
+    group: General
+
+  # ---------------------------------------------------- Ingress & Networking
+  - variable: ingress.enabled
+    label: Enable ingress
+    type: boolean
+    default: false
+    group: Ingress & Networking
+    show_subquestion_if: true
+    subquestions:
+      - variable: ingress.className
+        label: Ingress class
+        type: string
+      - variable: ingress.hosts[0].host
+        label: Hostname
+        type: hostname
+        default: mise.example.com
+      - variable: ingress.tls[0].secretName
+        label: TLS secret (leave empty to disable TLS)
+        type: string
+      - variable: ingress.tls[0].hosts[0]
+        label: TLS hostname
+        type: hostname
+  - variable: mise.trustProxy
+    label: Trust X-Forwarded-* headers
+    type: boolean
+    default: true
+    group: Ingress & Networking
+  - variable: networkPolicy.enabled
+    label: Enable network policies
+    type: boolean
+    default: false
+    group: Ingress & Networking
+
+  # ------------------------------------------------------------- PostgreSQL
+  - variable: postgresql.mode
+    label: PostgreSQL
+    type: enum
+    options: ["builtin", "external"]
+    default: builtin
+    group: PostgreSQL
+  - variable: postgresql.builtin.auth.existingSecret
+    label: Existing secret with the database password (optional)
+    description: Leave empty to generate a password.
+    type: string
+    show_if: "postgresql.mode=builtin"
+    group: PostgreSQL
+  - variable: postgresql.builtin.persistence.enabled
+    label: Persistent storage
+    type: boolean
+    default: true
+    show_if: "postgresql.mode=builtin"
+    group: PostgreSQL
+  - variable: postgresql.builtin.persistence.storageClass
+    label: Storage class
+    type: storageclass
+    show_if: "postgresql.mode=builtin&&postgresql.builtin.persistence.enabled=true"
+    group: PostgreSQL
+  - variable: postgresql.builtin.persistence.size
+    label: Volume size
+    type: string
+    default: 10Gi
+    show_if: "postgresql.mode=builtin&&postgresql.builtin.persistence.enabled=true"
+    group: PostgreSQL
+  - variable: postgresql.external.host
+    label: Host
+    type: string
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.port
+    label: Port
+    type: int
+    default: 5432
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.database
+    label: Database
+    type: string
+    default: mise
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.username
+    label: Username
+    type: string
+    default: mise
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.existingSecret
+    label: Existing secret with the password (recommended)
+    type: string
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.password
+    label: Password (stored in a chart-managed secret)
+    description: Prefer an existing secret – this field is not a secure secret store.
+    type: password
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: postgresql.external.sslMode
+    label: TLS / SSL mode
+    type: enum
+    options: ["disable", "allow", "prefer", "require", "verify-ca", "verify-full"]
+    default: prefer
+    show_if: "postgresql.mode=external"
+    group: PostgreSQL
+  - variable: mise.migrations.mode
+    label: Database migrations
+    description: "startup: each pod migrates at startup (safe). job: Helm hook job (external database only)."
+    type: enum
+    options: ["startup", "job"]
+    default: startup
+    group: PostgreSQL
+
+  # --------------------------------------------------- Authentication & SSO
+  - variable: mise.auth.localEnabled
+    label: Local accounts (e-mail and password)
+    type: boolean
+    default: true
+    group: Authentication & SSO
+  - variable: mise.auth.registration
+    label: Registration
+    description: "invite: only with an invitation link · open: anyone · closed: nobody. The first account always becomes admin."
+    type: enum
+    options: ["invite", "open", "closed"]
+    default: invite
+    group: Authentication & SSO
+
+  # ---------------------------------------------------- Resources & Scheduling
+  - variable: resources.requests.cpu
+    label: CPU request
+    type: string
+    default: 100m
+    group: Resources & Scheduling
+  - variable: resources.requests.memory
+    label: Memory request
+    type: string
+    default: 256Mi
+    group: Resources & Scheduling
+  - variable: resources.limits.cpu
+    label: CPU limit (optional)
+    type: string
+    group: Resources & Scheduling
+  - variable: resources.limits.memory
+    label: Memory limit
+    type: string
+    default: 512Mi
+    group: Resources & Scheduling
+  - variable: autoscaling.enabled
+    label: Enable autoscaling
+    type: boolean
+    default: false
+    group: Resources & Scheduling
+    show_subquestion_if: true
+    subquestions:
+      - variable: autoscaling.minReplicas
+        label: Minimum replicas
+        type: int
+        default: 2
+      - variable: autoscaling.maxReplicas
+        label: Maximum replicas
+        type: int
+        default: 5
+  - variable: podDisruptionBudget.enabled
+    label: Pod disruption budget
+    type: boolean
+    default: false
+    group: Resources & Scheduling

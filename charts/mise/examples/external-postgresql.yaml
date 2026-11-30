@@ -1,0 +1,14 @@
+# Existing PostgreSQL server; password from an existing secret.
+#   kubectl create secret generic mise-db --from-literal=password='…'
+mise:
+  publicUrl: https://mise.example.com
+postgresql:
+  mode: external
+  external:
+    host: postgres.database.svc.cluster.local
+    port: 5432
+    database: mise
+    username: mise
+    existingSecret: mise-db
+    passwordKey: password
+    sslMode: require

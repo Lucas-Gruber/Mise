@@ -1,0 +1,11 @@
+# CloudNativePG cluster "mise-db": its "<cluster>-app" secret contains a full "uri".
+# Migrations run as a pre-install/pre-upgrade Job.
+mise:
+  publicUrl: https://mise.example.com
+  migrations:
+    mode: job
+postgresql:
+  mode: external
+  external:
+    existingSecret: mise-db-app
+    urlKey: uri

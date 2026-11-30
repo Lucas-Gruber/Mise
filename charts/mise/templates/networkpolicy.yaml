@@ -1,0 +1,44 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "mise.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mise.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: app
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: http
+      {{- with .Values.networkPolicy.ingressNamespaceSelector }}
+      from:
+        - namespaceSelector:
+            {{- toYaml . | nindent 12 }}
+      {{- end }}
+{{- if eq .Values.postgresql.mode "builtin" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "mise.postgresql.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mise.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgresql
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "mise.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: 5432
+{{- end }}
+{{- end }}

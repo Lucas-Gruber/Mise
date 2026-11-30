@@ -1,0 +1,28 @@
+{{- /* Reject invalid combinations with readable messages at install/upgrade time. */ -}}
+{{- $pg := .Values.postgresql -}}
+{{- if not (has $pg.mode (list "builtin" "external")) -}}
+{{- fail "postgresql.mode must be \"builtin\" or \"external\"" -}}
+{{- end -}}
+{{- if eq $pg.mode "external" -}}
+{{- if and (not $pg.external.urlKey) (not $pg.external.host) -}}
+{{- fail "postgresql.mode=external requires postgresql.external.host or postgresql.external.urlKey (with existingSecret)" -}}
+{{- end -}}
+{{- if and $pg.external.urlKey (not $pg.external.existingSecret) -}}
+{{- fail "postgresql.external.urlKey requires postgresql.external.existingSecret" -}}
+{{- end -}}
+{{- if and $pg.external.migrationUrlKey (not $pg.external.existingSecret) -}}
+{{- fail "postgresql.external.migrationUrlKey requires postgresql.external.existingSecret" -}}
+{{- end -}}
+{{- if and (not $pg.external.urlKey) (not $pg.external.existingSecret) (not $pg.external.password) -}}
+{{- fail "postgresql.mode=external requires postgresql.external.existingSecret or postgresql.external.password" -}}
+{{- end -}}
+{{- end -}}
+{{- if and (eq .Values.mise.migrations.mode "job") (eq $pg.mode "builtin") -}}
+{{- fail "mise.migrations.mode=job requires postgresql.mode=external (use \"startup\" with the built-in database)" -}}
+{{- end -}}
+{{- if and .Values.ingress.enabled (not .Values.ingress.hosts) -}}
+{{- fail "ingress.enabled=true requires at least one entry in ingress.hosts" -}}
+{{- end -}}
+{{- if eq (.Values.image.tag | default .Chart.AppVersion) "latest" -}}
+{{- fail "image.tag \"latest\" is not supported; pin a version" -}}
+{{- end -}}

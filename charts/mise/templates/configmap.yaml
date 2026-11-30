@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mise.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+data:
+  MISE_PUBLIC_URL: {{ .Values.mise.publicUrl | quote }}
+  MISE_TRUST_PROXY: {{ .Values.mise.trustProxy | quote }}
+  MISE_AUTH_LOCAL_ENABLED: {{ .Values.mise.auth.localEnabled | quote }}
+  MISE_REGISTRATION: {{ .Values.mise.auth.registration | quote }}
+  MISE_MIGRATIONS: {{ ternary "skip" "auto" (eq .Values.mise.migrations.mode "job") | quote }}
+  MISE_MIGRATION_LOCK_TIMEOUT_MS: {{ mul .Values.mise.migrations.lockTimeoutSeconds 1000 | int64 | quote }}
+  DATABASE_POOL_MAX: {{ .Values.postgresql.pool.max | quote }}
+  TZ: {{ .Values.mise.timezone | quote }}

@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/**
+ * Helm chart consistency checks (used locally and in CI):
+ *  - every questions.yml variable exists in values.yaml (resources.* may be unset: {} default)
+ *  - every question group is one of the documented groups
+ *  - the chart renders with defaults, with every example, and with all Rancher defaults applied
+ *  - invalid combinations are rejected
+ * Requires `helm` on PATH.
+ */
+import { execFileSync } from 'node:child_process'
+import { readdirSync, readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { parse, stringify } from 'yaml'
+
+const chart = 'charts/mise'
+const values = parse(readFileSync(join(chart, 'values.yaml'), 'utf8'))
+const questions = parse(readFileSync(join(chart, 'questions.yml'), 'utf8')).questions
+const GROUPS = new Set([
+  'General',
+  'Ingress & Networking',
+  'PostgreSQL',
+  'Authentication & SSO',
+  'Resources & Scheduling',
+])
+// Paths below these maps may be set freely (their default is an empty map/list).
+const FREE = ['resources.', 'ingress.tls[0].']
+
+const errors = []
+const all = questions.flatMap((q) => [
+  q,
+  ...(q.subquestions ?? []).map((s) => ({ ...s, group: q.group })),
+])
+
+function lookup(obj, path) {
+  return path
+    .replace(/\[(\d+)\]/g, '.$1')
+    .split('.')
+    .reduce((o, k) => (o == null ? undefined : o[k]), obj)
+}
+
+for (const q of all) {
+  if (!GROUPS.has(q.group)) errors.push(`${q.variable}: unknown group "${q.group}"`)
+  if (FREE.some((p) => q.variable.startsWith(p))) continue
+  if (lookup(values, q.variable) === undefined) errors.push(`${q.variable}: not in values.yaml`)
+  for (const cond of [q.show_if].filter(Boolean)) {
+    for (const part of String(cond).split('&&')) {
+      const key = part.split('=')[0]
+      if (lookup(values, key) === undefined)
+        errors.push(`${q.variable}: show_if references unknown ${key}`)
+    }
+  }
+}
+
+const helm = (args) =>
+  execFileSync('helm', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+const dir = mkdtempSync(join(tmpdir(), 'mise-chart-'))
+
+function render(name, args) {
+  try {
+    helm(['template', 'mise', chart, ...args])
+    console.log(`ok      ${name}`)
+  } catch (e) {
+    errors.push(
+      `${name}: ${String(e.stderr || e.message)
+        .trim()
+        .split('\n')
+        .pop()}`,
+    )
+  }
+}
+
+helm(['lint', chart, '--strict'])
+render('defaults', [])
+for (const f of readdirSync(join(chart, 'examples')).filter((f) => f.endsWith('.yaml'))) {
+  render(`examples/${f}`, ['-f', join(chart, 'examples', f)])
+}
+
+// Rancher form with every default filled in (builtin and external branches).
+const fromQuestions = (mode) => {
+  const out = {}
+  for (const q of all) {
+    if (q.default === undefined) continue
+    if (q.show_if?.includes('postgresql.mode=') && !q.show_if.includes(`postgresql.mode=${mode}`))
+      continue
+    const keys = q.variable.replace(/\[(\d+)\]/g, '.$1').split('.')
+    let o = out
+    keys.slice(0, -1).forEach((k, i) => {
+      o[k] ??= /^\d+$/.test(keys[i + 1]) ? [] : {}
+      o = o[k]
+    })
+    o[keys.at(-1)] = q.default
+  }
+  out.postgresql.mode = mode
+  if (mode === 'external')
+    Object.assign(out.postgresql.external, { host: 'db', existingSecret: 'db' })
+  return out
+}
+for (const mode of ['builtin', 'external']) {
+  const file = join(dir, `rancher-${mode}.yaml`)
+  writeFileSync(file, stringify(fromQuestions(mode)))
+  render(`rancher defaults (${mode})`, ['-f', file])
+}
+
+for (const [name, args] of [
+  ['external without host', ['--set', 'postgresql.mode=external']],
+  ['job migrations with builtin db', ['--set', 'mise.migrations.mode=job']],
+  ['latest image tag', ['--set', 'image.tag=latest']],
+  ['unknown postgresql mode', ['--set', 'postgresql.mode=mysql']],
+]) {
+  try {
+    helm(['template', 'mise', chart, ...args])
+    errors.push(`expected failure not raised: ${name}`)
+  } catch {
+    console.log(`ok      rejects ${name}`)
+  }
+}
+
+if (errors.length) {
+  console.error(`\n${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
+  process.exit(1)
+}
+console.log('\nChart checks passed.')

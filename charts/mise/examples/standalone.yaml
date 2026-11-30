@@ -1,0 +1,9 @@
+# Single installation: built-in PostgreSQL with persistent volume, ClusterIP service.
+# helm install mise oci://ghcr.io/lucas-gruber/charts/mise -f standalone.yaml
+mise:
+  publicUrl: https://mise.example.com
+postgresql:
+  mode: builtin
+  builtin:
+    persistence:
+      size: 10Gi

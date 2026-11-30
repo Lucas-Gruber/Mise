@@ -1,0 +1,19 @@
+Mise {{ .Chart.AppVersion }} has been deployed.
+
+{{- if .Values.ingress.enabled }}
+Open: {{ if .Values.ingress.tls }}https{{ else }}http{{ end }}://{{ (index .Values.ingress.hosts 0).host }}
+{{- else }}
+Access it locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "mise.fullname" . }} 8080:{{ .Values.service.port }}
+  then open http://localhost:8080
+{{- end }}
+
+The first account you create becomes the administrator.
+{{- if not .Values.mise.publicUrl }}
+
+Note: set mise.publicUrl to the public HTTPS address so ChatGPT/MCP OAuth metadata is correct.
+{{- end }}
+{{- if eq .Values.postgresql.mode "builtin" }}
+
+Database: built-in PostgreSQL ({{ include "mise.postgresql.fullname" . }}). Back it up regularly (see docs/DEPLOYMENT.md).
+{{- end }}

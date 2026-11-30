@@ -1,0 +1,169 @@
+# Mise Helm chart – default values. See README.md and examples/ for complete setups.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/lucas-gruber/mise
+  # Defaults to the chart's appVersion. Never use "latest" in production.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+mise:
+  # Public HTTPS URL, e.g. https://mise.example.com (needed for CSRF checks and the
+  # OAuth/MCP metadata used by ChatGPT). Derived from the request when empty.
+  publicUrl: ""
+  # Trust X-Forwarded-* headers (enable behind an ingress / reverse proxy).
+  trustProxy: true
+  timezone: Europe/Berlin
+  auth:
+    localEnabled: true
+    # open | invite | closed – the first account is always allowed and becomes admin.
+    registration: invite
+  # startup: each pod migrates at startup (serialised by a Postgres advisory lock).
+  # job:     a pre-install/pre-upgrade Helm hook Job migrates; pods skip migrations.
+  #          Requires postgresql.mode=external (the built-in database does not exist yet
+  #          when install hooks run).
+  migrations:
+    mode: startup
+    lockTimeoutSeconds: 600
+  # Additional environment variables for the Mise container.
+  extraEnv: []
+  #  - name: DATABASE_STATEMENT_TIMEOUT_MS
+  #    value: "30000"
+  extraEnvFrom: []
+
+postgresql:
+  # builtin: a PostgreSQL StatefulSet managed by this chart.
+  # external: an existing PostgreSQL server or cluster (e.g. CloudNativePG).
+  mode: builtin
+  pool:
+    max: 10
+
+  builtin:
+    image:
+      repository: postgres
+      tag: "16-alpine"
+      pullPolicy: IfNotPresent
+    auth:
+      database: mise
+      username: mise
+      # Leave empty to generate a password (kept across upgrades).
+      password: ""
+      # Use an existing secret instead (key: auth.secretKey).
+      existingSecret: ""
+      secretKey: password
+    persistence:
+      enabled: true
+      existingClaim: ""
+      storageClass: ""
+      accessMode: ReadWriteOnce
+      size: 10Gi
+    resources: {}
+
+  external:
+    host: ""
+    port: 5432
+    database: mise
+    username: mise
+    # Prefer existingSecret; a plain password is stored in a chart-managed Secret.
+    password: ""
+    existingSecret: ""
+    # Key of the password in existingSecret.
+    passwordKey: password
+    # Alternatively a key in existingSecret holding a complete connection URL
+    # (e.g. CloudNativePG "<cluster>-app" secrets provide "uri"). Takes precedence.
+    urlKey: ""
+    # disable | allow | prefer | require | verify-ca | verify-full
+    sslMode: prefer
+    # Optional direct connection for migrations when the URL points to PgBouncer
+    # (transaction pooling does not support session advisory locks).
+    migrationUrlKey: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: mise.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: mise-tls
+  #    hosts:
+  #      - mise.example.com
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automount: false
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources: {}
+#  requests:
+#    cpu: 100m
+#    memory: 256Mi
+#  limits:
+#    memory: 512Mi
+
+probes:
+  startup:
+    enabled: true
+    failureThreshold: 60
+    periodSeconds: 5
+  liveness:
+    enabled: true
+    periodSeconds: 20
+    failureThreshold: 3
+  readiness:
+    enabled: true
+    periodSeconds: 10
+    failureThreshold: 3
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+  # Namespaces allowed to reach Mise (e.g. the ingress controller namespace).
+  ingressNamespaceSelector: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+extraVolumes: []
+extraVolumeMounts: []
