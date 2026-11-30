@@ -14,7 +14,8 @@ fullnameOverride: ""
 
 mise:
   # Public HTTPS URL, e.g. https://mise.example.com (needed for CSRF checks and the
-  # OAuth/MCP metadata used by ChatGPT). Derived from the request when empty.
+  # OAuth/MCP metadata used by ChatGPT). When empty: derived from ingress.host, otherwise
+  # from the request.
   publicUrl: ""
   # Trust X-Forwarded-* headers (enable behind an ingress / reverse proxy).
   trustProxy: true
@@ -127,12 +128,19 @@ service:
 ingress:
   enabled: false
   className: ""
+  # Hostname, e.g. rezepte.example.org. Also used as public URL when mise.publicUrl is empty.
+  host: ""
+  # TLS secret for `host` (e.g. created by cert-manager); empty = plain HTTP.
+  tlsSecretName: ""
   annotations: {}
-  hosts:
-    - host: mise.example.com
-      paths:
-        - path: /
-          pathType: Prefix
+  #  cert-manager.io/cluster-issuer: letsencrypt
+  #  nginx.ingress.kubernetes.io/proxy-body-size: 16m
+  # Advanced: additional hosts and TLS entries (paths default to "/" when omitted).
+  hosts: []
+  #  - host: mise.example.com
+  #    paths:
+  #      - path: /
+  #        pathType: Prefix
   tls: []
   #  - secretName: mise-tls
   #    hosts:

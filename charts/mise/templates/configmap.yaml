@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "mise.labels" . | nindent 4 }}
 data:
-  MISE_PUBLIC_URL: {{ .Values.mise.publicUrl | quote }}
+  MISE_PUBLIC_URL: {{ include "mise.publicUrl" . | quote }}
   MISE_TRUST_PROXY: {{ .Values.mise.trustProxy | quote }}
   MISE_AUTH_LOCAL_ENABLED: {{ .Values.mise.auth.localEnabled | quote }}
   MISE_REGISTRATION: {{ .Values.mise.auth.registration | quote }}

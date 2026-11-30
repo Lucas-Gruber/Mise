@@ -1,21 +1,27 @@
 {{- if .Values.ingress.enabled }}
+{{- $ing := .Values.ingress }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "mise.fullname" . }}
   labels:
     {{- include "mise.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- with $ing.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  {{- with .Values.ingress.className }}
+  {{- with $ing.className }}
   ingressClassName: {{ . }}
   {{- end }}
-  {{- with .Values.ingress.tls }}
+  {{- if or $ing.tls (and $ing.host $ing.tlsSecretName) }}
   tls:
-    {{- range . }}
+    {{- if and $ing.host $ing.tlsSecretName }}
+    - hosts:
+        - {{ $ing.host | quote }}
+      secretName: {{ $ing.tlsSecretName }}
+    {{- end }}
+    {{- range $ing.tls }}
     - hosts:
         {{- range .hosts }}
         - {{ . | quote }}
@@ -24,13 +30,20 @@ spec:
     {{- end }}
   {{- end }}
   rules:
-    {{- range .Values.ingress.hosts }}
+    {{- $rules := list }}
+    {{- if $ing.host }}
+    {{- $rules = append $rules (dict "host" $ing.host) }}
+    {{- end }}
+    {{- range $ing.hosts }}
+    {{- $rules = append $rules . }}
+    {{- end }}
+    {{- range $rules }}
     - host: {{ .host | quote }}
       http:
         paths:
-          {{- range .paths }}
-          - path: {{ .path }}
-            pathType: {{ .pathType }}
+          {{- range (.paths | default (list (dict "path" "/" "pathType" "Prefix"))) }}
+          - path: {{ .path | default "/" }}
+            pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
                 name: {{ include "mise.fullname" $ }}

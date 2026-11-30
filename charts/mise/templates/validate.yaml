@@ -20,8 +20,8 @@
 {{- if and (eq .Values.mise.migrations.mode "job") (eq $pg.mode "builtin") -}}
 {{- fail "mise.migrations.mode=job requires postgresql.mode=external (use \"startup\" with the built-in database)" -}}
 {{- end -}}
-{{- if and .Values.ingress.enabled (not .Values.ingress.hosts) -}}
-{{- fail "ingress.enabled=true requires at least one entry in ingress.hosts" -}}
+{{- if and .Values.ingress.enabled (not .Values.ingress.host) (not .Values.ingress.hosts) -}}
+{{- fail "ingress.enabled=true requires ingress.host (or entries in ingress.hosts)" -}}
 {{- end -}}
 {{- $st := .Values.storage -}}
 {{- if not (has $st.type (list "local" "s3")) -}}

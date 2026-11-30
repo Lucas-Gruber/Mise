@@ -25,7 +25,7 @@ const GROUPS = new Set([
   'Resources & Scheduling',
 ])
 // Paths below these maps may be set freely (their default is an empty map/list).
-const FREE = ['resources.', 'ingress.tls[0].']
+const FREE = ['resources.']
 
 const errors = []
 const all = questions.flatMap((q) => [
@@ -104,7 +104,73 @@ for (const mode of ['builtin', 'external']) {
   render(`rancher defaults (${mode})`, ['-f', file])
 }
 
+// Content checks: values from the Rancher form must end up in the manifests.
+function expectRender(name, args, mustContain, mustNotContain = []) {
+  let out = ''
+  try {
+    out = helm(['template', 'mise', chart, ...args])
+  } catch (e) {
+    errors.push(
+      `${name}: ${String(e.stderr || e.message)
+        .trim()
+        .split('\n')
+        .pop()}`,
+    )
+    return
+  }
+  const missing = mustContain.filter((s) => !out.includes(s))
+  const unexpected = mustNotContain.filter((s) => out.includes(s))
+  if (missing.length || unexpected.length) {
+    errors.push(
+      `${name}: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(unexpected)}`,
+    )
+  } else console.log(`ok      ${name}`)
+}
+expectRender(
+  'ingress host from the form (TLS, derived public URL)',
+  [
+    '--set',
+    'ingress.enabled=true',
+    '--set',
+    'ingress.host=rezepte.example.org',
+    '--set',
+    'ingress.tlsSecretName=rezepte-tls',
+  ],
+  [
+    'host: "rezepte.example.org"',
+    'path: /',
+    'pathType: Prefix',
+    'secretName: rezepte-tls',
+    'MISE_PUBLIC_URL: "https://rezepte.example.org"',
+  ],
+  ['mise.example.com'],
+)
+expectRender(
+  'ingress host without TLS',
+  ['--set', 'ingress.enabled=true', '--set', 'ingress.host=rezepte.example.org'],
+  ['MISE_PUBLIC_URL: "http://rezepte.example.org"'],
+  ['tls:', 'mise.example.com'],
+)
+expectRender(
+  'explicit public URL wins',
+  [
+    '--set',
+    'ingress.enabled=true',
+    '--set',
+    'ingress.host=a.example.org',
+    '--set',
+    'mise.publicUrl=https://b.example.org',
+  ],
+  ['MISE_PUBLIC_URL: "https://b.example.org"'],
+)
+expectRender(
+  'hosts list without paths gets "/"',
+  ['--set', 'ingress.enabled=true', '--set', 'ingress.hosts[0].host=c.example.org'],
+  ['host: "c.example.org"', 'path: /'],
+)
+
 for (const [name, args] of [
+  ['ingress without host', ['--set', 'ingress.enabled=true']],
   ['external without host', ['--set', 'postgresql.mode=external']],
   ['job migrations with builtin db', ['--set', 'mise.migrations.mode=job']],
   ['latest image tag', ['--set', 'image.tag=latest']],

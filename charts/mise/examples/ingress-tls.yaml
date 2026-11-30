@@ -1,17 +1,10 @@
-# Ingress with TLS (e.g. cert-manager). Mise trusts X-Forwarded-* headers by default.
-mise:
-  publicUrl: https://mise.example.com
+# Ingress with TLS (e.g. cert-manager). The public URL https://mise.example.com is derived
+# from ingress.host. Mise trusts X-Forwarded-* headers by default.
 ingress:
   enabled: true
   className: nginx
+  host: mise.example.com
+  tlsSecretName: mise-tls
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
-  hosts:
-    - host: mise.example.com
-      paths:
-        - path: /
-          pathType: Prefix
-  tls:
-    - secretName: mise-tls
-      hosts:
-        - mise.example.com
+    nginx.ingress.kubernetes.io/proxy-body-size: 16m

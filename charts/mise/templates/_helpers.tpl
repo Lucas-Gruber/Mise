@@ -138,3 +138,23 @@ false
       key: {{ ternary $s3.secretAccessKeyKey "secret-access-key" (ne $s3.existingSecret "") }}
 {{- end -}}
 {{- end -}}
+
+{{/* Public URL: explicit mise.publicUrl, else derived from the ingress host. */}}
+{{- define "mise.publicUrl" -}}
+{{- $ing := .Values.ingress -}}
+{{- if .Values.mise.publicUrl -}}
+{{- .Values.mise.publicUrl -}}
+{{- else if and $ing.enabled $ing.host -}}
+{{- $tls := or $ing.tlsSecretName (gt (len $ing.tls) 0) -}}
+{{- printf "%s://%s" (ternary "https" "http" (not (not $tls))) $ing.host -}}
+{{- end -}}
+{{- end -}}
+
+{{/* First configured ingress host (for NOTES). */}}
+{{- define "mise.ingressHost" -}}
+{{- if .Values.ingress.host -}}
+{{- .Values.ingress.host -}}
+{{- else if .Values.ingress.hosts -}}
+{{- (index .Values.ingress.hosts 0).host -}}
+{{- end -}}
+{{- end -}}

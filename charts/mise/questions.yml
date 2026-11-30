@@ -4,7 +4,7 @@ questions:
   # ---------------------------------------------------------------- General
   - variable: mise.publicUrl
     label: Public URL
-    description: "Public HTTPS address, e.g. https://mise.example.com (required for ChatGPT/MCP)"
+    description: "Public HTTPS address, e.g. https://rezepte.example.org (needed for ChatGPT/MCP). Leave empty to use the ingress hostname."
     type: string
     group: General
   - variable: replicaCount
@@ -37,19 +37,18 @@ questions:
     group: Ingress & Networking
     show_subquestion_if: true
     subquestions:
+      - variable: ingress.host
+        label: Hostname
+        description: "e.g. rezepte.example.org – also used as public URL when none is set"
+        type: hostname
+        required: true
       - variable: ingress.className
         label: Ingress class
         type: string
-      - variable: ingress.hosts[0].host
-        label: Hostname
-        type: hostname
-        default: mise.example.com
-      - variable: ingress.tls[0].secretName
-        label: TLS secret (leave empty to disable TLS)
+      - variable: ingress.tlsSecretName
+        label: TLS secret (leave empty for plain HTTP)
+        description: Existing secret or the name cert-manager should create.
         type: string
-      - variable: ingress.tls[0].hosts[0]
-        label: TLS hostname
-        type: hostname
   - variable: mise.trustProxy
     label: Trust X-Forwarded-* headers
     type: boolean

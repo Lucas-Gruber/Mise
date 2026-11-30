@@ -1,7 +1,7 @@
 Mise {{ .Chart.AppVersion }} has been deployed.
 
 {{- if .Values.ingress.enabled }}
-Open: {{ if .Values.ingress.tls }}https{{ else }}http{{ end }}://{{ (index .Values.ingress.hosts 0).host }}
+Open: {{ include "mise.publicUrl" . | default (printf "http://%s" (include "mise.ingressHost" .)) }}
 {{- else }}
 Access it locally:
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "mise.fullname" . }} 8080:{{ .Values.service.port }}

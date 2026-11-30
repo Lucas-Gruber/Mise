@@ -36,7 +36,8 @@ The built-in PostgreSQL is a small chart-managed component instead of a third-pa
 
 | Value | Default | Description |
 | --- | --- | --- |
-| `mise.publicUrl` | `""` | Public HTTPS URL – required for correct OAuth/MCP metadata behind an ingress |
+| `mise.publicUrl` | `""` | Public URL for OAuth/MCP metadata; derived from `ingress.host` when empty |
+| `ingress.enabled` / `ingress.host` / `ingress.tlsSecretName` | | One hostname with optional TLS (Rancher form); `ingress.hosts`/`ingress.tls` for additional hosts |
 | `mise.auth.registration` | `invite` | `open` · `invite` · `closed` (first account always becomes admin) |
 | `mise.migrations.mode` | `startup` | `startup` or `job` (job requires `postgresql.mode=external`) |
 | `postgresql.mode` | `builtin` | `builtin` or `external` |
