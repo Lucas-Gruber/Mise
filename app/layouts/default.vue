@@ -55,6 +55,9 @@ const { items, isActive } = useMainNavigation()
       </main>
     </div>
 
+    <!-- Running kitchen timers stay visible (and audible) outside cooking mode. -->
+    <ClientOnly><CookingTimerIndicator /></ClientOnly>
+
     <!-- Mobile: bottom tab bar -->
     <nav
       :aria-label="t('nav.main')"

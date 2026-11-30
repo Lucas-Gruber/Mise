@@ -69,6 +69,8 @@ export async function clearPrivateClientData() {
       if (
         key.startsWith('mise-editor-draft:') ||
         key.startsWith('mise-progress:') ||
+        key.startsWith('mise-cooking:') ||
+        key.startsWith('mise-timers:') ||
         key.startsWith('mise-shopping')
       ) {
         localStorage.removeItem(key)

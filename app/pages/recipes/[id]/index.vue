@@ -382,6 +382,14 @@ const cover = computed(() => recipe.value?.images.find((i) => i.role === 'cover'
       </p>
     </div>
 
+    <CookingStartButton
+      class="mb-8"
+      :recipe-id="recipe.id"
+      :servings="recipe.yield ? servings : null"
+      :variant-id="variantId"
+      :step-ids="sections.flatMap((s) => s.steps.map((step) => step.id))"
+    />
+
     <div class="grid gap-10 lg:grid-cols-[minmax(16rem,22rem)_1fr] lg:gap-14">
       <section aria-labelledby="ingredients-heading" class="lg:sticky lg:top-8 lg:self-start">
         <h2
