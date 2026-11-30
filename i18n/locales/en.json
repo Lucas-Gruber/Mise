@@ -52,7 +52,17 @@
   },
   "home": {
     "greeting": "Welcome",
-    "emptyTitle": "Your kitchen starts here"
+    "emptyTitle": "Your kitchen starts here",
+    "greetingMorning": "Good morning",
+    "greetingDay": "Hello",
+    "greetingEvening": "Good evening",
+    "recentlyOpened": "Recently opened",
+    "favorites": "Favorites",
+    "yourCookbooks": "Your cookbooks",
+    "showAll": "Show all",
+    "toReview": "{n} imported recipe awaits review | {n} imported recipes await review",
+    "reviewNow": "Review now",
+    "emptyDescription": "Create a cookbook to start your library."
   },
   "cookbooks": {
     "emptyTitle": "No cookbooks yet",
@@ -62,7 +72,7 @@
     "deleteTitle": "Delete cookbook?",
     "deleteDescription": "“{title}” will be deleted for all members. Its recipes are kept.",
     "noRecipesTitle": "No recipes in this cookbook yet",
-    "noRecipesDescription": "You will soon be able to add recipes here.",
+    "noRecipesDescription": "Add recipes with “Add to cookbook” on a recipe page.",
     "memberCount": "{n} member | {n} members",
     "roles": {
       "owner": "Owner",
@@ -95,7 +105,28 @@
     }
   },
   "recipes": {
-    "emptyTitle": "No recipes yet"
+    "emptyTitle": "No recipes yet",
+    "favorite": "Favorite",
+    "toReview": "To review",
+    "searchPlaceholder": "Search recipes, ingredients or tags",
+    "filter": "Filter",
+    "filters": {
+      "all": "All",
+      "favorites": "Favorites",
+      "drafts": "Drafts",
+      "review": "To review"
+    },
+    "sortLabel": "Sort",
+    "sort": {
+      "updated": "Recently changed",
+      "title": "Alphabetical",
+      "created": "Newest first",
+      "opened": "Recently opened"
+    },
+    "noResults": "Nothing found",
+    "noResultsHint": "Try another search term or filter.",
+    "emptyDescription": "Your recipe library is still empty.",
+    "loadMore": "Load more"
   },
   "shopping": {
     "emptyTitle": "Your shopping list is empty"

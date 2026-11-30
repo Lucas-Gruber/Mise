@@ -637,6 +637,8 @@ export interface RecipeListQuery {
   q?: string
   cookbookId?: string
   favorites?: boolean
+  /** Only recipes the actor has opened before. */
+  opened?: boolean
   tags?: string[]
   equipment?: string[]
   maxTotalMinutes?: number
@@ -704,6 +706,7 @@ export async function listRecipes(actor: ActorContext, query: RecipeListQuery = 
   if (query.status) filters.push(eq(recipes.status, query.status))
   if (query.needsReview !== undefined) filters.push(eq(recipes.needsReview, query.needsReview))
   if (query.favorites) filters.push(eq(recipeUserData.favorite, true))
+  if (query.opened) filters.push(sql`${recipeUserData.lastOpenedAt} is not null`)
   if (query.minRating) filters.push(sql`${recipeUserData.rating} >= ${query.minRating}`)
 
   const order =

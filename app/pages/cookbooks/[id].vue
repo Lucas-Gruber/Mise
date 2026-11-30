@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RecipeSummary } from '~/composables/useRecipes'
 import { paletteFor } from '~/utils/cookbook-palettes'
 
 const route = useRoute()
@@ -7,6 +8,10 @@ const toast = useToast()
 const id = computed(() => String(route.params.id))
 
 const { data: cookbook, error, refresh } = await useCookbook(id)
+const { data: recipesInBook } = await useFetch<{ items: RecipeSummary[] }>(
+  () => `/api/v1/cookbooks/${id.value}/recipes`,
+  { key: `cookbook-recipes:${id.value}`, default: () => ({ items: [] }) },
+)
 if (error.value?.statusCode === 404) {
   throw createError({ statusCode: 404, statusMessage: t('cookbooks.notFound'), fatal: true })
 }
@@ -134,7 +139,13 @@ async function onLeft() {
       </div>
     </header>
 
+    <ul v-if="recipesInBook.items.length" class="divide-y divide-(--ui-border-muted)">
+      <li v-for="r in recipesInBook.items" :key="r.id">
+        <RecipeListItem :recipe="r" />
+      </li>
+    </ul>
     <AppEmptyState
+      v-else
       icon="i-lucide-book-open-text"
       :title="t('cookbooks.noRecipesTitle')"
       :description="t('cookbooks.noRecipesDescription')"

@@ -52,7 +52,17 @@
   },
   "home": {
     "greeting": "Willkommen",
-    "emptyTitle": "Hier entsteht deine Küche"
+    "emptyTitle": "Hier entsteht deine Küche",
+    "greetingMorning": "Guten Morgen",
+    "greetingDay": "Hallo",
+    "greetingEvening": "Guten Abend",
+    "recentlyOpened": "Zuletzt geöffnet",
+    "favorites": "Favoriten",
+    "yourCookbooks": "Deine Kochbücher",
+    "showAll": "Alle anzeigen",
+    "toReview": "{n} importiertes Rezept wartet auf Prüfung | {n} importierte Rezepte warten auf Prüfung",
+    "reviewNow": "Jetzt prüfen",
+    "emptyDescription": "Lege ein Kochbuch an, um deine Bibliothek zu beginnen."
   },
   "cookbooks": {
     "emptyTitle": "Noch keine Kochbücher",
@@ -62,7 +72,7 @@
     "deleteTitle": "Kochbuch löschen?",
     "deleteDescription": "„{title}“ wird für alle Mitglieder gelöscht. Die enthaltenen Rezepte bleiben erhalten.",
     "noRecipesTitle": "Noch keine Rezepte in diesem Kochbuch",
-    "noRecipesDescription": "Rezepte kannst du bald hier hinzufügen.",
+    "noRecipesDescription": "Füge Rezepte über „Zu Kochbuch hinzufügen“ in der Rezeptansicht hinzu.",
     "memberCount": "{n} Mitglied | {n} Mitglieder",
     "roles": {
       "owner": "Eigentümer",
@@ -95,7 +105,28 @@
     }
   },
   "recipes": {
-    "emptyTitle": "Noch keine Rezepte"
+    "emptyTitle": "Noch keine Rezepte",
+    "favorite": "Favorit",
+    "toReview": "Zu prüfen",
+    "searchPlaceholder": "Rezepte, Zutaten oder Tags suchen",
+    "filter": "Filter",
+    "filters": {
+      "all": "Alle",
+      "favorites": "Favoriten",
+      "drafts": "Entwürfe",
+      "review": "Zu prüfen"
+    },
+    "sortLabel": "Sortierung",
+    "sort": {
+      "updated": "Zuletzt geändert",
+      "title": "Alphabetisch",
+      "created": "Neueste zuerst",
+      "opened": "Zuletzt geöffnet"
+    },
+    "noResults": "Nichts gefunden",
+    "noResultsHint": "Versuche einen anderen Suchbegriff oder Filter.",
+    "emptyDescription": "Deine Rezeptbibliothek ist noch leer.",
+    "loadMore": "Mehr laden"
   },
   "shopping": {
     "emptyTitle": "Deine Einkaufsliste ist leer"

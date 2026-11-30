@@ -15,6 +15,6 @@ setup('set up the instance and sign in as administrator', async ({ page }) => {
   await page.getByRole('button', { name: 'Einrichtung abschließen' }).click()
 
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Willkommen' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /Ada/ })).toBeVisible()
   await page.context().storageState({ path: STORAGE_STATE })
 })

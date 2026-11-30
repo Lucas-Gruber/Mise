@@ -17,6 +17,7 @@ export const RecipeListQuery = z.object({
   q: z.string().max(200).optional(),
   cookbookId: Uuid.optional(),
   favorites: z.stringbool().optional(),
+  opened: z.stringbool().optional(),
   tags: z
     .union([z.string(), z.array(z.string())])
     .transform((v) => (Array.isArray(v) ? v : v.split(',')).filter(Boolean).slice(0, 20))

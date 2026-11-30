@@ -49,6 +49,7 @@ export interface RecipeListParams {
   q?: string
   cookbookId?: string
   favorites?: boolean
+  opened?: boolean
   tags?: string
   sort?: 'updated' | 'title' | 'created' | 'opened'
   status?: 'draft' | 'published'
