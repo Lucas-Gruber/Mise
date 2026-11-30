@@ -64,6 +64,22 @@ export default defineNuxtConfig({
             precacheFallback: { fallbackURL: 'offline' },
           },
         },
+        {
+          // Recipe images for offline use (cooking mode). Media ids are immutable, so cached
+          // renditions never go stale. The "mise-pages" prefix makes logout clear this cache.
+          urlPattern: ({ url, request }) =>
+            request.method === 'GET' && url.pathname.startsWith('/api/v1/media/'),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'mise-pages-media',
+            cacheableResponse: { statuses: [200] },
+            expiration: {
+              maxEntries: 400,
+              maxAgeSeconds: 60 * 60 * 24 * 30,
+              purgeOnQuotaError: true,
+            },
+          },
+        },
       ],
     },
     client: { installPrompt: false, periodicSyncForUpdates: 60 * 60 },
