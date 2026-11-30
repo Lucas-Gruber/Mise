@@ -135,7 +135,17 @@ const fmt = (iso: string | null) =>
         <div class="flex items-center justify-between gap-3">
           <div>
             <p class="font-medium text-highlighted">{{ t('integrations.tokens') }}</p>
-            <p class="mt-1 text-sm text-toned">{{ t('integrations.tokensHint') }}</p>
+            <p class="mt-1 text-sm text-toned">
+              {{ t('integrations.tokensHint') }}
+              <a
+                href="/api/v1/openapi.json"
+                target="_blank"
+                rel="noopener"
+                class="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                {{ t('integrations.apiDocs') }}
+              </a>
+            </p>
           </div>
           <UButton size="sm" icon="i-lucide-plus" variant="outline" @click="createOpen = true">
             {{ t('integrations.newToken') }}

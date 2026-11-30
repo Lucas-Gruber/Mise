@@ -214,7 +214,8 @@
     "accessWrite": "Lesen und schreiben",
     "accessRead": "Nur lesen",
     "create": "Token erstellen",
-    "copyOnce": "Kopiere den Token jetzt – er wird nur einmal angezeigt."
+    "copyOnce": "Kopiere den Token jetzt – er wird nur einmal angezeigt.",
+    "apiDocs": "REST-API-Beschreibung (OpenAPI)"
   },
   "invitations": {
     "title": "Einladungen",
