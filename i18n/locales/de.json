@@ -174,5 +174,45 @@
     "recipeCount": "{n} Rezept | {n} Rezepte",
     "shared": "Gemeinsam",
     "coverAlt": "Cover von „{title}“"
+  },
+  "connect": {
+    "title": "Verbindung erlauben",
+    "heading": "{client} mit Mise verbinden?",
+    "intro": "Angemeldet als {name}. Die App kann danach in deinem Namen auf Mise zugreifen.",
+    "permissions": "Die App darf:",
+    "scopes": {
+      "recipes_read": "deine Rezepte lesen und durchsuchen",
+      "recipes_write": "Rezepte anlegen und ändern",
+      "cookbooks_read": "deine Kochbücher lesen",
+      "cookbooks_write": "Kochbücher anlegen und Rezepte hinzufügen",
+      "shopping_write": "deine Einkaufsliste ändern",
+      "profile_read": "deine Einstellungen und Küchengeräte lesen"
+    },
+    "revokeHint": "Du kannst den Zugriff jederzeit im Profil unter „Verbundene Apps“ widerrufen.",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "invalidTitle": "Ungültige Anfrage"
+  },
+  "integrations": {
+    "title": "Integrationen",
+    "mcpTitle": "MCP-Server",
+    "mcpHint": "Diese Adresse trägst du z. B. in ChatGPT als Konnektor ein. Die Anmeldung erfolgt dann über Mise.",
+    "copy": "Kopieren",
+    "connectedApps": "Verbundene Apps",
+    "noApps": "Noch keine App verbunden.",
+    "connectedSince": "verbunden seit {date}",
+    "lastUsed": "zuletzt genutzt: {date}",
+    "revoke": "Widerrufen",
+    "revoked": "Zugriff widerrufen",
+    "tokens": "API-Tokens",
+    "tokensHint": "Für Skripte und MCP-Clients ohne OAuth.",
+    "newToken": "Neuer Token",
+    "tokenName": "Name",
+    "tokenNamePlaceholder": "z. B. Mein Skript",
+    "access": "Zugriff",
+    "accessWrite": "Lesen und schreiben",
+    "accessRead": "Nur lesen",
+    "create": "Token erstellen",
+    "copyOnce": "Kopiere den Token jetzt – er wird nur einmal angezeigt."
   }
 }

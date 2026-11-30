@@ -142,5 +142,6 @@ const currentLocale = computed({
         </div>
       </div>
     </section>
+    <ProfileIntegrations />
   </div>
 </template>

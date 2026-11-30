@@ -174,5 +174,45 @@
     "recipeCount": "{n} recipe | {n} recipes",
     "shared": "Shared",
     "coverAlt": "Cover of “{title}”"
+  },
+  "connect": {
+    "title": "Allow connection",
+    "heading": "Connect {client} to Mise?",
+    "intro": "Signed in as {name}. The app will be able to access Mise on your behalf.",
+    "permissions": "The app may:",
+    "scopes": {
+      "recipes_read": "read and search your recipes",
+      "recipes_write": "create and change recipes",
+      "cookbooks_read": "read your cookbooks",
+      "cookbooks_write": "create cookbooks and add recipes",
+      "shopping_write": "change your shopping list",
+      "profile_read": "read your settings and kitchen equipment"
+    },
+    "revokeHint": "You can revoke access at any time under “Connected apps” in your profile.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "invalidTitle": "Invalid request"
+  },
+  "integrations": {
+    "title": "Integrations",
+    "mcpTitle": "MCP server",
+    "mcpHint": "Add this address as a connector in e.g. ChatGPT. You will then sign in through Mise.",
+    "copy": "Copy",
+    "connectedApps": "Connected apps",
+    "noApps": "No apps connected yet.",
+    "connectedSince": "connected since {date}",
+    "lastUsed": "last used: {date}",
+    "revoke": "Revoke",
+    "revoked": "Access revoked",
+    "tokens": "API tokens",
+    "tokensHint": "For scripts and MCP clients without OAuth.",
+    "newToken": "New token",
+    "tokenName": "Name",
+    "tokenNamePlaceholder": "e.g. My script",
+    "access": "Access",
+    "accessWrite": "Read and write",
+    "accessRead": "Read only",
+    "create": "Create token",
+    "copyOnce": "Copy the token now – it is shown only once."
   }
 }
