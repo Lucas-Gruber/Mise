@@ -222,8 +222,13 @@ jobs:
         id: pages
       - name: Initialise gh-pages branch if missing
         if: steps.pages.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git init -b gh-pages . && git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          # A failed checkout may leave a half-initialised repository (with an "origin" remote).
+          rm -rf .git
+          git init -b gh-pages .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
       - uses: azure/setup-helm@v5
       - uses: actions/download-artifact@v8
         with:
