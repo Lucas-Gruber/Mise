@@ -48,6 +48,7 @@ async function toggle(cookbookId: string) {
             <CookbookCover
               :title="c.title"
               :palette="c.coverStyle?.palette ?? paletteFor(c.id)"
+              :cover-url="c.coverMediaId ? mediaUrl(c.coverMediaId, 'w320') : null"
               size="sm"
               decorative
             />

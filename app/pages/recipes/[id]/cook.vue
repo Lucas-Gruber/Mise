@@ -576,6 +576,18 @@ if (import.meta.client) {
             class="mt-6 text-[1.4rem] leading-relaxed text-default sm:text-[1.6rem]"
           />
 
+          <MediaImageGallery
+            v-if="current.step.images.some((i) => i.mediaId)"
+            variant="inline"
+            class="mt-6"
+            :images="
+              current.step.images.flatMap((i) =>
+                i.mediaId ? [{ mediaId: i.mediaId, alt: i.alt, caption: i.caption }] : [],
+              )
+            "
+            :title="current.step.title || recipe.title"
+          />
+
           <CookingStepSettings :settings="current.step.settings" class="mt-6" />
 
           <CookingStepTimers
