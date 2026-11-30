@@ -189,7 +189,29 @@
       "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen lang sein.",
       "invitationInvalid": "Diese Einladung ist ungültig oder abgelaufen."
     },
-    "invited": "Du wurdest zu Mise eingeladen."
+    "invited": "Du wurdest zu Mise eingeladen.",
+    "sso": {
+      "signIn": "Mit {provider} anmelden",
+      "or": "oder",
+      "linked": "Single Sign-On",
+      "linkedHint": "Melde dich zusätzlich über {provider} an.",
+      "link": "Mit {provider} verknüpfen",
+      "unlink": "Trennen",
+      "unlinkFor": "Verknüpfung mit {provider} trennen",
+      "linkedSince": "verknüpft seit {date}",
+      "none": "Noch nicht verknüpft.",
+      "unlinked": "Verknüpfung getrennt",
+      "lastMethod": "Das ist deine einzige Anmeldemöglichkeit und kann nicht getrennt werden.",
+      "errors": {
+        "unavailable": "Die Anmeldung über Single Sign-On ist gerade nicht verfügbar.",
+        "invalid_state": "Die Anmeldung ist abgelaufen oder konnte nicht bestätigt werden. Bitte versuche es erneut.",
+        "failed": "Die Anmeldung beim Identity Provider ist fehlgeschlagen.",
+        "not_allowed": "Dein Konto beim Identity Provider ist für Mise nicht freigegeben.",
+        "no_account": "Mit dieser Anmeldung ist noch kein Mise-Konto verknüpft. Melde dich mit Passwort an und verknüpfe sie im Profil – oder frag deinen Administrator.",
+        "account_disabled": "Dieses Konto ist gesperrt.",
+        "already_linked": "Diese Anmeldung ist bereits mit einem anderen Mise-Konto verknüpft."
+      }
+    }
   },
   "cookbook": {
     "recipeCount": "{n} Rezept | {n} Rezepte",

@@ -96,7 +96,7 @@ const currentLocale = computed({
         </div>
         <div class="p-2">
           <UButton
-            v-if="!user.mustChangePassword"
+            v-if="!user.mustChangePassword && user.hasPassword"
             variant="ghost"
             color="neutral"
             block
@@ -178,6 +178,8 @@ const currentLocale = computed({
         </div>
       </div>
     </section>
+    <ProfileSso v-if="user && !user.mustChangePassword" />
+
     <AppSheet
       v-model:open="passwordOpen"
       :title="t('password.title')"

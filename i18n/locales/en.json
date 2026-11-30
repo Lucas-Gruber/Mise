@@ -189,7 +189,29 @@
       "passwordTooShort": "The password must be at least {min} characters long.",
       "invitationInvalid": "This invitation is invalid or has expired."
     },
-    "invited": "You have been invited to Mise."
+    "invited": "You have been invited to Mise.",
+    "sso": {
+      "signIn": "Sign in with {provider}",
+      "or": "or",
+      "linked": "Single sign-on",
+      "linkedHint": "Also sign in via {provider}.",
+      "link": "Link {provider}",
+      "unlink": "Unlink",
+      "unlinkFor": "Unlink {provider}",
+      "linkedSince": "linked since {date}",
+      "none": "Not linked yet.",
+      "unlinked": "Unlinked",
+      "lastMethod": "This is your only way to sign in and cannot be unlinked.",
+      "errors": {
+        "unavailable": "Single sign-on is currently unavailable.",
+        "invalid_state": "The sign-in expired or could not be verified. Please try again.",
+        "failed": "Signing in at the identity provider failed.",
+        "not_allowed": "Your identity provider account is not allowed to use Mise.",
+        "no_account": "No Mise account is linked to this sign-in yet. Sign in with your password and link it in your profile – or ask your administrator.",
+        "account_disabled": "This account is disabled.",
+        "already_linked": "This sign-in is already linked to another Mise account."
+      }
+    }
   },
   "cookbook": {
     "recipeCount": "{n} recipe | {n} recipes",
