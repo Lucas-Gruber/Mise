@@ -20,6 +20,8 @@ Für ChatGPT muss Mise über **HTTPS** öffentlich erreichbar sein. Setze dafür
 3. Es öffnet sich die Anmeldung von Mise und danach die Einwilligungsseite („ChatGPT mit Mise verbinden?“) mit den angefragten Berechtigungen. Nach _Erlauben_ ist die Verbindung aktiv.
 4. Der Zugriff lässt sich jederzeit im Profil unter _Integrationen → Verbundene Apps_ widerrufen.
 
+**Hinweis zu ChatGPT:** Zum Lesen von Rezepten genügen die Werkzeuge `search` und `fetch`, die ChatGPT für Konnektoren erwartet. Damit ChatGPT Rezepte **speichern** kann (`create_recipe` usw.), muss der Konnektor die schreibenden Werkzeuge nutzen dürfen – je nach ChatGPT-Tarif und -Version im **Entwicklermodus** (_Einstellungen → Apps & Konnektoren → Erweitert_). Ohne ihn zeigt ChatGPT nur die lesenden Werkzeuge an.
+
 Typischer Ablauf danach: Video, Bild oder Rezeptbeschreibung an ChatGPT geben und z. B. „Speichere das Rezept in Mise im Kochbuch _Backen_“ schreiben.
 
 ## Mit API-Token (andere MCP-Clients, Skripte)
@@ -36,6 +38,7 @@ Tokens haben Scopes (_Lesen und schreiben_ oder _Nur lesen_), können ablaufen u
 
 | Tool                                                                          | Art                    | Beschreibung                                                                                                   |
 | ----------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `search`, `fetch`                                                             | lesend                 | Suche und Volltext eines Rezepts im Format, das ChatGPT-Konnektoren erwarten                                   |
 | `get_recipe_schema`                                                           | lesend                 | JSON-Schema des Rezeptdokuments + Leitfaden für Agents                                                         |
 | `validate_recipe`                                                             | lesend                 | Prüft ein Dokument ohne zu speichern (Fehler und Warnungen)                                                    |
 | `create_recipe`                                                               | schreibend, idempotent | Speichert ein Rezept (standardmäßig als Entwurf, „zu prüfen“), optional direkt in ein Kochbuch                 |

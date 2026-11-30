@@ -47,12 +47,12 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 4 – Integrationen
 
-| Bereich                                     | Status | Anmerkung                                                                                  |
-| ------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| REST-API                                    | ✅     | Endpunkte mit OpenAPI-3.1-Dokument unter `/api/v1/openapi.json` (siehe [`API.md`](API.md)) |
-| MCP-Server (Streamable HTTP)                | ✅     | 19 Tools inkl. `add_recipe_to_shopping_list`; Bilder per URL im Rezeptdokument             |
-| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                                                   |
-| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                                         |
+| Bereich                                     | Status | Anmerkung                                                                                                 |
+| ------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------- |
+| REST-API                                    | ✅     | Endpunkte mit OpenAPI-3.1-Dokument unter `/api/v1/openapi.json` (siehe [`API.md`](API.md))                |
+| MCP-Server (Streamable HTTP)                | ✅     | 21 Tools inkl. `search`/`fetch` für ChatGPT-Konnektoren und `add_recipe_to_shopping_list`; Bilder per URL |
+| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                                                                  |
+| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                                                        |
 
 ## Phase 5 – Alltagstauglichkeit
 

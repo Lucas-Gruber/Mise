@@ -26,6 +26,7 @@ import { addRecipeToShoppingList, listShoppingLists } from '../domain/shopping/s
 import { getUserPreferences, listKitchenEquipment } from '../domain/users/preferences'
 import type { ActorContext } from '../permissions/actor'
 import { MCP_INSTRUCTIONS, RECIPE_GUIDE } from './instructions'
+import { recipeToText } from './recipe-text'
 
 const Id = z.string().uuid()
 const read = { readOnlyHint: true, openWorldHint: false } as const
@@ -78,10 +79,72 @@ const run =
  * Builds an MCP server bound to one authenticated actor. Every tool is a thin adapter over the
  * same domain services and permission checks the REST API and the web app use.
  */
-export function createMcpServer(actor: ActorContext, version: string) {
+export function createMcpServer(actor: ActorContext, version: string, baseUrl = '') {
   const server = new McpServer(
     { name: 'mise', title: 'Mise', version },
     { instructions: MCP_INSTRUCTIONS, capabilities: { tools: {} } },
+  )
+  const recipeUrl = (id: string) => `${baseUrl}/recipes/${id}`
+
+  // ------------------------------------------------- ChatGPT search / fetch
+  // ChatGPT connectors (and deep research) expect exactly these two read-only tools.
+  server.registerTool(
+    'search',
+    {
+      title: 'Search',
+      description:
+        "Searches the user's Mise recipes (titles, ingredients, tags; typo tolerant). Returns " +
+        'ids for `fetch`. For filters and paging use search_recipes.',
+      inputSchema: { query: z.string().min(1).max(200) },
+      annotations: read,
+    },
+    async ({ query }: { query: string }): Promise<CallToolResult> => {
+      try {
+        const page = await listRecipes(actor, { q: query, limit: 20 })
+        const results = page.items.map((r) => ({ id: r.id, title: r.title, url: recipeUrl(r.id) }))
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ results }) }],
+          structuredContent: { results },
+        }
+      } catch (error) {
+        return fail(error)
+      }
+    },
+  )
+
+  server.registerTool(
+    'fetch',
+    {
+      title: 'Fetch',
+      description:
+        'Returns the complete recipe with the given id (from `search`) as readable text. Use ' +
+        'get_recipe for the structured document.',
+      inputSchema: { id: z.string().min(1).max(100) },
+      annotations: read,
+    },
+    async ({ id }: { id: string }): Promise<CallToolResult> => {
+      try {
+        if (!Id.safeParse(id).success) throw new DomainError('NOT_FOUND', 'Recipe not found')
+        const recipe = await getRecipe(actor, id)
+        const document = {
+          id: recipe.id,
+          title: recipe.title,
+          text: recipeToText(recipe),
+          url: recipeUrl(recipe.id),
+          metadata: {
+            status: recipe.status,
+            tags: recipe.tags.join(', '),
+            ...(recipe.source?.url ? { source: recipe.source.url } : {}),
+          },
+        }
+        return {
+          content: [{ type: 'text', text: JSON.stringify(document) }],
+          structuredContent: document,
+        }
+      } catch (error) {
+        return fail(error)
+      }
+    },
   )
 
   // ---------------------------------------------------------------- schema

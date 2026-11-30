@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     return { error: 'rate_limited', message: 'Too many requests' }
   }
 
-  const server = createMcpServer(actor, pkg.version)
+  const server = createMcpServer(actor, pkg.version, publicBaseUrl(event))
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

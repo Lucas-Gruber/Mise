@@ -41,6 +41,8 @@ test('MCP: agent imports a structured recipe into a cookbook', async ({ request,
   const { tools } = await client.listTools()
   const names = tools.map((t) => t.name)
   for (const name of [
+    'search',
+    'fetch',
     'get_recipe_schema',
     'validate_recipe',
     'create_recipe',
@@ -110,6 +112,21 @@ test('MCP: agent imports a structured recipe into a cookbook', async ({ request,
 
   const found = json(await client.callTool({ name: 'search_recipes', arguments: { query: key } }))
   expect(found.items.map((r: { id: string }) => r.id)).toContain(created.recipeId)
+
+  // ChatGPT connector contract: search → { results: [{ id, title, url }] }, fetch → document.
+  const hits = json(await client.callTool({ name: 'search', arguments: { query: key } }))
+  const hit = hits.results.find((r: { id: string }) => r.id === created.recipeId)
+  expect(hit).toMatchObject({ title: `MCP Zimtschnecken ${key}` })
+  expect(hit.url).toBe(`${new URL(baseURL!).origin}/recipes/${created.recipeId}`)
+  const doc = json(await client.callTool({ name: 'fetch', arguments: { id: created.recipeId } }))
+  expect(doc).toMatchObject({ id: created.recipeId, url: hit.url })
+  expect(doc.text).toContain('## Zutaten')
+  expect(doc.text).toContain('## Zubereitung')
+  const missing = (await client.callTool({
+    name: 'fetch',
+    arguments: { id: 'nope' },
+  })) as ToolResult
+  expect(missing.isError).toBe(true)
 
   const book = json(
     await client.callTool({ name: 'get_cookbook', arguments: { cookbookId: cookbook.id } }),
