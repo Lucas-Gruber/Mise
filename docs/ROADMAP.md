@@ -36,14 +36,14 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 3 – Kernerlebnis
 
-| Bereich                                      | Status | Anmerkung                                                                                      |
-| -------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
-| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                |
-| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung in der UI offen                                                |
-| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                |
-| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit |
-| Rezept-Editor                                | 🟡     | in Arbeit                                                                                      |
-| Bilder / Medien                              | ⬜     |                                                                                                |
+| Bereich                                      | Status | Anmerkung                                                                                                                                                                                             |
+| -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                                                                                                                       |
+| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung in der UI offen                                                                                                                                                       |
+| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                                       |
+| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                        |
+| Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten; Schritt-Overrides pro Variante, Utensilien, Nährwerte und Kategorien noch nicht in der UI editierbar (bleiben beim Speichern erhalten) |
+| Bilder / Medien                              | ⬜     |                                                                                                                                                                                                       |
 
 ## Phase 4 – Integrationen
 
