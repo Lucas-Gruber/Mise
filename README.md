@@ -2,7 +2,7 @@
 
 Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration – fully self-hostable.
 
-> **Status:** early development. Phase 1 (foundation) is in place; recipes, cookbooks, accounts and MCP are not usable yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for an honest status.
+> **Status:** pre-release, not yet published as a release. Usable today: local accounts with invitations, cookbooks with sharing, structured recipes with editor, images, cooking mode with timers, shopping list (offline-capable), MCP server with OAuth for ChatGPT, REST API with OpenAPI, Docker/Compose/Helm. Not yet: OIDC/SSO, Valkey for multi-replica rate limits, admin CLI. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the honest, detailed status.
 
 ## Documentation
 
@@ -13,6 +13,10 @@ Personal recipe library with collaborative cookbooks, structured recipes, PWA su
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, data model, permissions |
 | [`docs/DESIGN.md`](docs/DESIGN.md)             | Themes, design tokens, typography     |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md)           | What is done, partial and open        |
+| [`docs/API.md`](docs/API.md)                   | REST API, OpenAPI document, errors    |
+| [`docs/MCP.md`](docs/MCP.md)                   | MCP server and ChatGPT setup          |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)     | Docker, Compose, Helm, backups        |
+| [`docs/RELEASE.md`](docs/RELEASE.md)           | Versioning and releases               |
 
 ## Local development
 
@@ -41,7 +45,7 @@ pnpm dev
 | `pnpm db:migrate`                                 | Apply migrations (advisory-locked, safe with several instances)                                                                            |
 | `pnpm icons`                                      | Regenerate all app icons from the brand mark                                                                                               |
 
-Health probes: `GET /api/health/live` and `GET /api/health/ready` (503 until startup and migrations have finished).
+Health probes: `GET /api/health/live` and `GET /api/health/ready` (503 until startup and migrations have finished). API description: `GET /api/v1/openapi.json`.
 
 ## License
 

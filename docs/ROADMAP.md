@@ -23,7 +23,7 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
 | Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`                                |
 | Sessions, CSRF, Rate Limiting, Audit-Log                      | 🟡     | Rate Limiting aktuell im Prozessspeicher (pro Instanz); Valkey-Variante für mehrere Replikate offen         |
-| Einladungen                                                   | ⬜     | Datenmodell vorhanden; bei `invite` ist Registrierung derzeit nur für den ersten Benutzer möglich           |
+| Einladungen                                                   | ✅     | Einladungslinks für Administratoren (E-Mail-Bindung, Ablauf, Nutzungen), Verwaltung im Profil               |
 | OIDC / SSO                                                    | ⬜     |                                                                                                             |
 | Kochbücher (Service, REST, UI mit Buch-Covern)                | ✅     | Bibliothek, Detailseite, Anlegen/Bearbeiten/Löschen                                                         |
 | Freigaben (Owner / Editor / Viewer)                           | ✅     | Mitglieder per E-Mail/Benutzername eines bestehenden Kontos                                                 |
@@ -47,12 +47,12 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 4 – Integrationen
 
-| Bereich                                     | Status | Anmerkung                                                                      |
-| ------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
-| REST-API                                    | 🟡     | Endpunkte vorhanden; OpenAPI-Dokument fehlt noch                               |
-| MCP-Server (Streamable HTTP)                | ✅     | 19 Tools inkl. `add_recipe_to_shopping_list`; Bilder per URL im Rezeptdokument |
-| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                                       |
-| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                             |
+| Bereich                                     | Status | Anmerkung                                                                                  |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
+| REST-API                                    | ✅     | Endpunkte mit OpenAPI-3.1-Dokument unter `/api/v1/openapi.json` (siehe [`API.md`](API.md)) |
+| MCP-Server (Streamable HTTP)                | ✅     | 19 Tools inkl. `add_recipe_to_shopping_list`; Bilder per URL im Rezeptdokument             |
+| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                                                   |
+| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                                         |
 
 ## Phase 5 – Alltagstauglichkeit
 
@@ -77,5 +77,5 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Valkey                                        | ⬜     | Rate Limits zählen derzeit pro Instanz                                                                                                                                                 |
 | Medien (Local Storage / S3)                   | ✅     | WebP-Varianten ohne Metadaten, Berechtigungsprüfung je Bild, Aufräumen ungenutzter Uploads; Helm: PVC oder S3; S3 nur gegen Unit-Tests der Signatur geprüft, nicht gegen echten Bucket |
 | OIDC / SSO                                    | ⬜     |                                                                                                                                                                                        |
-| OpenAPI-Dokument                              | ⬜     |                                                                                                                                                                                        |
+| OpenAPI-Dokument                              | ✅     | aus den Zod-Schemas erzeugt; Test auf Vollständigkeit und Spezifikationskonformität                                                                                                    |
 | Admin-CLI (Passwort zurücksetzen)             | ⬜     |                                                                                                                                                                                        |
