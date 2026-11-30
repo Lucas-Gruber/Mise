@@ -85,7 +85,6 @@
       "titleRequired": "Bitte gib einen Titel ein.",
       "subtitle": "Untertitel",
       "description": "Beschreibung",
-      "cover": "Cover-Farbe",
       "created": "Kochbuch erstellt",
       "updated": "Kochbuch gespeichert",
       "editTitle": "Kochbuch bearbeiten"

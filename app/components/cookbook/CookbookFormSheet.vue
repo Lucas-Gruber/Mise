@@ -9,7 +9,13 @@ const emit = defineEmits<{ saved: [cookbook: CookbookDetail] }>()
 const { t } = useI18n()
 const toast = useToast()
 
-const form = reactive({ title: '', subtitle: '', description: '', palette: '' as string })
+const form = reactive({
+  title: '',
+  subtitle: '',
+  description: '',
+  palette: '' as string,
+  coverMediaId: null as string | null,
+})
 const pending = ref(false)
 const error = ref<string | null>(null)
 
@@ -20,6 +26,7 @@ watch(open, (isOpen) => {
   form.subtitle = props.cookbook?.subtitle ?? ''
   form.description = props.cookbook?.description ?? ''
   form.palette = props.cookbook?.coverStyle?.palette ?? ''
+  form.coverMediaId = props.cookbook?.coverMediaId ?? null
 })
 
 async function submit() {
@@ -34,6 +41,7 @@ async function submit() {
     subtitle: form.subtitle.trim() || null,
     description: form.description.trim() || null,
     coverStyle: form.palette ? { palette: form.palette } : null,
+    coverMediaId: form.coverMediaId,
   }
   try {
     const saved = props.cookbook
@@ -78,24 +86,46 @@ async function submit() {
 
       <fieldset>
         <legend class="mb-2 text-sm font-medium text-highlighted">
-          {{ t('cookbooks.form.cover') }}
+          {{ t('media.cookbookCoverLegend') }}
         </legend>
-        <div class="flex flex-wrap gap-2.5">
-          <label
-            v-for="palette in COVER_PALETTES"
-            :key="palette"
-            class="relative cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
-            :title="palette"
-          >
-            <input v-model="form.palette" type="radio" :value="palette" class="sr-only" />
-            <span
-              class="block size-9 rounded-full border-2"
-              :class="form.palette === palette ? 'border-primary' : 'border-transparent'"
-              :style="{ backgroundColor: `var(--mise-cover-${palette}-bg)` }"
-            >
-              <span class="sr-only">{{ palette }}</span>
-            </span>
-          </label>
+        <div class="flex items-start gap-4">
+          <div class="w-28 shrink-0 sm:w-32">
+            <MediaImageUpload
+              v-model="form.coverMediaId"
+              kind="cookbook_cover"
+              :label="t('media.cookbookCover')"
+              aspect="3 / 4"
+              sizes="8rem"
+              size="sm"
+            />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="mb-3 text-sm text-toned">
+              {{
+                form.coverMediaId ? t('media.cookbookCoverPhotoHint') : t('media.cookbookCoverHint')
+              }}
+            </p>
+            <p class="mb-2 text-sm font-medium text-highlighted">
+              {{ t('media.cookbookPalette') }}
+            </p>
+            <div class="flex flex-wrap gap-2.5">
+              <label
+                v-for="palette in COVER_PALETTES"
+                :key="palette"
+                class="relative cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+                :title="palette"
+              >
+                <input v-model="form.palette" type="radio" :value="palette" class="sr-only" />
+                <span
+                  class="block size-9 rounded-full border-2"
+                  :class="form.palette === palette ? 'border-primary' : 'border-transparent'"
+                  :style="{ backgroundColor: `var(--mise-cover-${palette}-bg)` }"
+                >
+                  <span class="sr-only">{{ palette }}</span>
+                </span>
+              </label>
+            </div>
+          </div>
         </div>
       </fieldset>
 
