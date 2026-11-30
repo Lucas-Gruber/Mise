@@ -34,6 +34,26 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Berechtigungen (serverseitig, IDOR-Schutz)                    | ✅     | Matrix-Unit-Tests und Mehrbenutzer-Integrationstests                                                |
 | Rezeptbilder                                                  | ⬜     | Bild-URLs aus Importen werden noch nicht übernommen (Warnung im Ergebnis)                           |
 
-## Phase 3–6
+## Phase 3 – Kernerlebnis
 
-Noch nicht begonnen: Rezept-UI (Bibliothek, Detailansicht, Editor), Startseite mit Inhalten, Medien, MCP-Server, Kochmodus, Timer, Einkaufsliste, Offline-Sync, Docker, Compose, Helm, CI/CD, Versionierung, OpenAPI-Dokument.
+| Bereich                                      | Status | Anmerkung                                                                                      |
+| -------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                |
+| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung in der UI offen                                                |
+| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                |
+| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit |
+| Rezept-Editor                                | 🟡     | in Arbeit                                                                                      |
+| Bilder / Medien                              | ⬜     |                                                                                                |
+
+## Phase 4 – Integrationen
+
+| Bereich                                     | Status | Anmerkung                                                           |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------- |
+| REST-API                                    | 🟡     | Endpunkte vorhanden; OpenAPI-Dokument fehlt noch                    |
+| MCP-Server (Streamable HTTP)                | ✅     | 18 Tools; `add_recipe_to_shopping_list` folgt mit der Einkaufsliste |
+| MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                            |
+| Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                  |
+
+## Phase 5–6
+
+Noch nicht begonnen: Kochmodus, Timer, Einkaufsliste, Offline-Daten/Sync, OIDC, Docker, Compose, Helm, CI/CD, Versionierung.
