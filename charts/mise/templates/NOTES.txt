@@ -17,3 +17,8 @@ Note: set mise.publicUrl to the public HTTPS address so ChatGPT/MCP OAuth metada
 
 Database: built-in PostgreSQL ({{ include "mise.postgresql.fullname" . }}). Back it up regularly (see docs/DEPLOYMENT.md).
 {{- end }}
+{{- if and (eq .Values.valkey.mode "none") (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) }}
+
+NOTE: Several replicas without Valkey – login, upload and MCP rate limits are counted per
+replica. Set valkey.mode=builtin (or external) to share them.
+{{- end }}

@@ -1,0 +1,89 @@
+{{- if eq .Values.valkey.mode "builtin" }}
+{{- $vk := .Values.valkey.builtin }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mise.valkey.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+    app.kubernetes.io/component: valkey
+spec:
+  type: ClusterIP
+  ports:
+    - port: 6379
+      targetPort: valkey
+      name: valkey
+  selector:
+    {{- include "mise.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: valkey
+---
+# Only short-lived rate-limit counters are stored, so no persistence is needed: a restart
+# merely resets the counters.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mise.valkey.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+    app.kubernetes.io/component: valkey
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "mise.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: valkey
+  template:
+    metadata:
+      labels:
+        {{- include "mise.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: valkey
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: valkey
+          image: "{{ $vk.image.repository }}:{{ $vk.image.tag }}"
+          imagePullPolicy: {{ $vk.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          command: ["sh", "-c"]
+          args:
+            - >-
+              exec valkey-server --save '' --appendonly no
+              --maxmemory {{ $vk.maxMemory }} --maxmemory-policy volatile-ttl
+              --requirepass "$VALKEY_PASSWORD"
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $vk.auth.existingSecret | default (include "mise.valkey.fullname" .) }}
+                  key: {{ ternary $vk.auth.secretKey "password" (ne $vk.auth.existingSecret "") }}
+          ports:
+            - name: valkey
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket:
+              port: valkey
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: valkey
+            periodSeconds: 20
+          resources:
+            {{- toYaml $vk.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+{{- end }}

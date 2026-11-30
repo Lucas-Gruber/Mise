@@ -16,6 +16,7 @@ spec:
   selector:
     matchLabels:
       {{- include "mise.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: app
   template:
     metadata:
       annotations:
@@ -58,6 +59,7 @@ spec:
           env:
             {{- include "mise.db.env" . | nindent 12 }}
             {{- include "mise.s3.env" . | nindent 12 }}
+            {{- include "mise.valkey.env" . | nindent 12 }}
             {{- with .Values.mise.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

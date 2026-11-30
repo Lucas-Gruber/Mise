@@ -20,6 +20,7 @@ const GROUPS = new Set([
   'General',
   'Ingress & Networking',
   'PostgreSQL',
+  'Valkey',
   'Media Storage',
   'Authentication & SSO',
   'Resources & Scheduling',
@@ -164,6 +165,38 @@ expectRender(
   ['MISE_PUBLIC_URL: "https://b.example.org"'],
 )
 expectRender(
+  'built-in valkey',
+  ['--set', 'valkey.mode=builtin'],
+  [
+    'name: MISE_VALKEY_HOST',
+    'value: "mise-valkey"',
+    'name: MISE_VALKEY_PASSWORD',
+    'image: "valkey/valkey:8-alpine"',
+    'component: valkey',
+  ],
+)
+expectRender(
+  'external valkey with existing secret',
+  [
+    '--set',
+    'valkey.mode=external',
+    '--set',
+    'valkey.external.host=valkey.infra',
+    '--set',
+    'valkey.external.existingSecret=vk',
+    '--set',
+    'valkey.external.tls=true',
+  ],
+  ['value: "valkey.infra"', 'name: vk', 'name: MISE_VALKEY_TLS'],
+  ['valkey/valkey'],
+)
+expectRender(
+  'no valkey by default',
+  [],
+  ['MISE_VALKEY_PREFIX'],
+  ['MISE_VALKEY_HOST', 'valkey/valkey'],
+)
+expectRender(
   'hosts list without paths gets "/"',
   ['--set', 'ingress.enabled=true', '--set', 'ingress.hosts[0].host=c.example.org'],
   ['host: "c.example.org"', 'path: /'],
@@ -171,6 +204,8 @@ expectRender(
 
 for (const [name, args] of [
   ['ingress without host', ['--set', 'ingress.enabled=true']],
+  ['external valkey without host', ['--set', 'valkey.mode=external']],
+  ['unknown valkey mode', ['--set', 'valkey.mode=redis-cluster']],
   ['external without host', ['--set', 'postgresql.mode=external']],
   ['job migrations with builtin db', ['--set', 'mise.migrations.mode=job']],
   ['latest image tag', ['--set', 'image.tag=latest']],

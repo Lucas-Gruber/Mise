@@ -139,6 +139,42 @@ questions:
     default: startup
     group: PostgreSQL
 
+  # ----------------------------------------------------------------- Valkey
+  - variable: valkey.mode
+    label: Valkey (shared rate limits)
+    description: "Recommended with more than one replica. none: each replica counts on its own · builtin: small Valkey managed by this chart · external: your Valkey/Redis"
+    type: enum
+    options: ["none", "builtin", "external"]
+    default: none
+    group: Valkey
+  - variable: valkey.external.host
+    label: Host
+    type: string
+    show_if: "valkey.mode=external"
+    group: Valkey
+  - variable: valkey.external.port
+    label: Port
+    type: int
+    default: 6379
+    show_if: "valkey.mode=external"
+    group: Valkey
+  - variable: valkey.external.tls
+    label: TLS
+    type: boolean
+    default: false
+    show_if: "valkey.mode=external"
+    group: Valkey
+  - variable: valkey.external.existingSecret
+    label: Existing secret with the password (optional)
+    type: string
+    show_if: "valkey.mode=external"
+    group: Valkey
+  - variable: valkey.external.password
+    label: Password (stored in a chart-managed secret)
+    type: password
+    show_if: "valkey.mode=external"
+    group: Valkey
+
   # ---------------------------------------------------------- Media Storage
   - variable: storage.type
     label: Image storage

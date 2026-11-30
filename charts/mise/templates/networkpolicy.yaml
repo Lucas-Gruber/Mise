@@ -41,4 +41,27 @@ spec:
       ports:
         - port: 5432
 {{- end }}
+{{- if eq .Values.valkey.mode "builtin" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "mise.valkey.fullname" . }}
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mise.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: valkey
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "mise.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: app
+      ports:
+        - port: 6379
+{{- end }}
 {{- end }}

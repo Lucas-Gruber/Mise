@@ -13,6 +13,7 @@ data:
   MISE_MIGRATION_LOCK_TIMEOUT_MS: {{ mul .Values.mise.migrations.lockTimeoutSeconds 1000 | int64 | quote }}
   DATABASE_POOL_MAX: {{ .Values.postgresql.pool.max | quote }}
   TZ: {{ .Values.mise.timezone | quote }}
+  MISE_VALKEY_PREFIX: {{ .Values.valkey.prefix | quote }}
   MISE_STORAGE: {{ .Values.storage.type | quote }}
   MISE_MEDIA_IMPORT_ALLOW_PRIVATE: {{ .Values.storage.importAllowPrivate | quote }}
   {{- if eq .Values.storage.type "local" }}

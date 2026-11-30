@@ -11,6 +11,9 @@ postgresql:
     host: mise-db-rw.database.svc.cluster.local
     existingSecret: mise-db
     sslMode: require
+# Shared rate limits across replicas.
+valkey:
+  mode: builtin
 # Several replicas need shared media storage: S3-compatible object storage.
 storage:
   type: s3

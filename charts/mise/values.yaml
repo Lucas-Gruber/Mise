@@ -84,6 +84,37 @@ postgresql:
     # (transaction pooling does not support session advisory locks).
     migrationUrlKey: ""
 
+# Valkey (Redis-compatible) – shares rate limits (login, registration, uploads, MCP) across
+# replicas. Optional for a single replica; without it each replica counts on its own.
+valkey:
+  # none | builtin (small Valkey deployment managed by this chart) | external
+  mode: none
+  # Key prefix, useful when several applications share one Valkey.
+  prefix: "mise:"
+  builtin:
+    image:
+      repository: valkey/valkey
+      tag: "8-alpine"
+      pullPolicy: IfNotPresent
+    auth:
+      # Leave empty to generate a password (kept across upgrades).
+      password: ""
+      existingSecret: ""
+      secretKey: password
+    # Only short-lived counters are stored: no persistence, bounded memory.
+    maxMemory: 64mb
+    resources: {}
+  external:
+    host: ""
+    port: 6379
+    tls: false
+    username: ""
+    db: 0
+    # Prefer existingSecret; a plain password is stored in a chart-managed Secret.
+    password: ""
+    existingSecret: ""
+    passwordKey: password
+
 # Images (recipe photos, cookbook covers). Uploads are re-encoded and stored as renditions.
 storage:
   # local: files on a PersistentVolumeClaim mounted at /app/data/media.

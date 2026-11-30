@@ -158,3 +158,43 @@ false
 {{- (index .Values.ingress.hosts 0).host -}}
 {{- end -}}
 {{- end -}}
+
+{{- define "mise.valkey.fullname" -}}
+{{- printf "%s-valkey" (include "mise.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* Valkey connection environment (empty when valkey.mode=none). */}}
+{{- define "mise.valkey.env" -}}
+{{- $v := .Values.valkey -}}
+{{- if eq $v.mode "builtin" }}
+- name: MISE_VALKEY_HOST
+  value: {{ include "mise.valkey.fullname" . | quote }}
+- name: MISE_VALKEY_PORT
+  value: "6379"
+- name: MISE_VALKEY_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $v.builtin.auth.existingSecret | default (include "mise.valkey.fullname" .) }}
+      key: {{ ternary $v.builtin.auth.secretKey "password" (ne $v.builtin.auth.existingSecret "") }}
+{{- else if eq $v.mode "external" }}
+- name: MISE_VALKEY_HOST
+  value: {{ $v.external.host | quote }}
+- name: MISE_VALKEY_PORT
+  value: {{ $v.external.port | quote }}
+- name: MISE_VALKEY_TLS
+  value: {{ $v.external.tls | quote }}
+- name: MISE_VALKEY_DB
+  value: {{ $v.external.db | quote }}
+{{- with $v.external.username }}
+- name: MISE_VALKEY_USERNAME
+  value: {{ . | quote }}
+{{- end }}
+{{- if or $v.external.existingSecret $v.external.password }}
+- name: MISE_VALKEY_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $v.external.existingSecret | default (printf "%s-valkey" (include "mise.fullname" .)) }}
+      key: {{ ternary $v.external.passwordKey "password" (ne $v.external.existingSecret "") }}
+{{- end }}
+{{- end }}
+{{- end -}}

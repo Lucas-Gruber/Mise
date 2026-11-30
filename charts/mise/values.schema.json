@@ -223,6 +223,87 @@
         }
       }
     },
+    "valkey": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "none",
+            "builtin",
+            "external"
+          ]
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "builtin": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "object"
+            },
+            "auth": {
+              "type": "object",
+              "properties": {
+                "password": {
+                  "type": "string"
+                },
+                "existingSecret": {
+                  "type": "string"
+                },
+                "secretKey": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxMemory": {
+              "type": "string",
+              "pattern": "^[0-9]+(kb|mb|gb)$"
+            },
+            "resources": {
+              "type": "object"
+            }
+          }
+        },
+        "external": {
+          "type": "object",
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "tls": {
+              "type": "boolean"
+            },
+            "username": {
+              "type": "string"
+            },
+            "db": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "password": {
+              "type": "string"
+            },
+            "existingSecret": {
+              "type": "string"
+            },
+            "passwordKey": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "storage": {
       "type": "object",
       "required": [

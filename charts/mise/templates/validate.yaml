@@ -41,6 +41,13 @@
 {{- if and (eq $st.type "local") (not $st.local.persistence.enabled) (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) -}}
 {{- fail "Several replicas need shared media storage: enable storage.local.persistence (ReadWriteMany) or use storage.type=s3" -}}
 {{- end -}}
+{{- $vk := .Values.valkey -}}
+{{- if not (has $vk.mode (list "none" "builtin" "external")) -}}
+{{- fail "valkey.mode must be \"none\", \"builtin\" or \"external\"" -}}
+{{- end -}}
+{{- if and (eq $vk.mode "external") (not $vk.external.host) -}}
+{{- fail "valkey.mode=external requires valkey.external.host" -}}
+{{- end -}}
 {{- if eq (.Values.image.tag | default .Chart.AppVersion) "latest" -}}
 {{- fail "image.tag \"latest\" is not supported; pin a version" -}}
 {{- end -}}
