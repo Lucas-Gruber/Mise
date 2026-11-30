@@ -26,7 +26,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node server/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "chart:check": "node scripts/check-chart.mjs"
+    "chart:check": "node scripts/check-chart.mjs",
+    "release:version": "node scripts/release-version.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
