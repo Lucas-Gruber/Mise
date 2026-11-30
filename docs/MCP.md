@@ -15,12 +15,22 @@ Für ChatGPT muss Mise über **HTTPS** öffentlich erreichbar sein. Setze dafür
 
 ## Mit ChatGPT verbinden
 
-1. In ChatGPT einen neuen Konnektor / eine neue App mit MCP-Server anlegen und die URL `https://<domain>/mcp` eintragen. Authentifizierung: **OAuth**.
-2. ChatGPT findet über `/.well-known/oauth-protected-resource` und `/.well-known/oauth-authorization-server` den Autorisierungsserver von Mise und registriert sich automatisch (Dynamic Client Registration).
-3. Es öffnet sich die Anmeldung von Mise und danach die Einwilligungsseite („ChatGPT mit Mise verbinden?“) mit den angefragten Berechtigungen. Nach _Erlauben_ ist die Verbindung aktiv.
-4. Der Zugriff lässt sich jederzeit im Profil unter _Integrationen → Verbundene Apps_ widerrufen.
+1. In ChatGPT (Web) unter _Einstellungen → Plugins_ über **+** bzw. den Katalog **„Benutzerdefinierten MCP-Server hinzufügen“** wählen. Ob die Option angeboten wird, hängt von Tarif und Workspace-Richtlinien ab.
+2. Name `Mise`, Verbindung **Server-URL** `https://<domain>/mcp`, Authentifizierung **OAuth** (nicht „OAuth oder keine Authentifizierung“ – Mise verlangt immer eine Anmeldung).
+3. Unter _Erweiterte OAuth-Einstellungen_ als Registrierungsmethode **Dynamic Client Registration (DCR)** wählen; Client-ID und Secret bleiben leer. Der Hinweis „CIMD ist nicht verfügbar“ ist erwartet. Scopes wie vorgeschlagen lassen.
+4. _Als Plugin erstellen_ → Anmeldung bei Mise → Einwilligungsseite („ChatGPT mit Mise verbinden?“) → _Erlauben_.
+5. Der Zugriff lässt sich jederzeit im Profil unter _Integrationen → Verbundene Apps_ widerrufen.
 
-**Hinweis zu ChatGPT:** Zum Lesen von Rezepten genügen die Werkzeuge `search` und `fetch`, die ChatGPT für Konnektoren erwartet. Damit ChatGPT Rezepte **speichern** kann (`create_recipe` usw.), muss der Konnektor die schreibenden Werkzeuge nutzen dürfen – je nach ChatGPT-Tarif und -Version im **Entwicklermodus** (_Einstellungen → Apps & Konnektoren → Erweitert_). Ohne ihn zeigt ChatGPT nur die lesenden Werkzeuge an.
+Als Icon eignet sich `public/icons/pwa-512x512.png` aus diesem Repository (PNG, < 10 KB).
+
+**Falls DCR nicht auswählbar ist:** Client manuell registrieren und die zurückgegebene `client_id` eintragen (Secret leer, Token-Endpunkt-Authentifizierung „none“); die Callback-URL zeigt ChatGPT im selben Dialog an:
+
+```bash
+curl -s -X POST https://<domain>/oauth/register -H "content-type: application/json" \
+  -d '{"client_name":"ChatGPT","redirect_uris":["<Callback-URL aus ChatGPT>"],"token_endpoint_auth_method":"none"}'
+```
+
+Eigene MCP-Server stehen in ChatGPT mit allen Werkzeugen zur Verfügung, auch den schreibenden. Zusätzlich bietet Mise `search` und `fetch` im Format, das ChatGPT-Konnektoren für reine Lese-/Recherchezugriffe erwarten.
 
 Typischer Ablauf danach: Video, Bild oder Rezeptbeschreibung an ChatGPT geben und z. B. „Speichere das Rezept in Mise im Kochbuch _Backen_“ schreiben.
 
