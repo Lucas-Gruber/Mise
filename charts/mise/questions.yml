@@ -140,6 +140,87 @@ questions:
     default: startup
     group: PostgreSQL
 
+  # ---------------------------------------------------------- Media Storage
+  - variable: storage.type
+    label: Image storage
+    description: "local: volume in the cluster (one replica with ReadWriteOnce) · s3: S3-compatible object storage"
+    type: enum
+    options: ["local", "s3"]
+    default: local
+    group: Media Storage
+  - variable: storage.local.persistence.enabled
+    label: Persistent storage for images
+    description: Without persistence, images are lost on restart.
+    type: boolean
+    default: true
+    show_if: "storage.type=local"
+    group: Media Storage
+  - variable: storage.local.persistence.storageClass
+    label: Storage class
+    type: storageclass
+    show_if: "storage.type=local&&storage.local.persistence.enabled=true"
+    group: Media Storage
+  - variable: storage.local.persistence.accessMode
+    label: Access mode
+    description: ReadWriteMany is required for more than one replica.
+    type: enum
+    options: ["ReadWriteOnce", "ReadWriteMany"]
+    default: ReadWriteOnce
+    show_if: "storage.type=local&&storage.local.persistence.enabled=true"
+    group: Media Storage
+  - variable: storage.local.persistence.size
+    label: Volume size
+    type: string
+    default: 5Gi
+    show_if: "storage.type=local&&storage.local.persistence.enabled=true"
+    group: Media Storage
+  - variable: storage.s3.endpoint
+    label: S3 endpoint
+    description: Leave empty for AWS S3, e.g. https://minio.example.com
+    type: string
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.region
+    label: Region
+    type: string
+    default: us-east-1
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.bucket
+    label: Bucket
+    type: string
+    required: true
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.prefix
+    label: Key prefix (optional)
+    type: string
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.forcePathStyle
+    label: Path-style URLs (MinIO, Garage, Ceph)
+    type: boolean
+    default: false
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.existingSecret
+    label: Existing secret with the access keys (recommended)
+    description: "Keys: access-key-id and secret-access-key (configurable in values)."
+    type: string
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.accessKeyId
+    label: Access key ID (stored in a chart-managed secret)
+    type: string
+    show_if: "storage.type=s3"
+    group: Media Storage
+  - variable: storage.s3.secretAccessKey
+    label: Secret access key (stored in a chart-managed secret)
+    description: Prefer an existing secret – this field is not a secure secret store.
+    type: password
+    show_if: "storage.type=s3"
+    group: Media Storage
+
   # --------------------------------------------------- Authentication & SSO
   - variable: mise.auth.localEnabled
     label: Local accounts (e-mail and password)

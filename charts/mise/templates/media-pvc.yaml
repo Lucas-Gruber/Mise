@@ -1,0 +1,21 @@
+{{- $p := .Values.storage.local.persistence }}
+{{- if and (eq .Values.storage.type "local") $p.enabled (not $p.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "mise.fullname" . }}-media
+  labels:
+    {{- include "mise.labels" . | nindent 4 }}
+  annotations:
+    # Images survive `helm uninstall`; delete the claim manually if they are no longer needed.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - {{ $p.accessMode }}
+  {{- with $p.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $p.size }}
+{{- end }}

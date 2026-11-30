@@ -11,6 +11,14 @@ postgresql:
     host: mise-db-rw.database.svc.cluster.local
     existingSecret: mise-db
     sslMode: require
+# Several replicas need shared media storage: S3-compatible object storage.
+storage:
+  type: s3
+  s3:
+    endpoint: https://minio.example.com
+    bucket: mise-media
+    forcePathStyle: true
+    existingSecret: mise-s3
 resources:
   requests:
     cpu: 100m

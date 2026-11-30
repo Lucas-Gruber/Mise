@@ -8,6 +8,11 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  {{- if eq (include "mise.media.singleWriter" .) "true" }}
+  # A ReadWriteOnce media volume can only be attached to one pod at a time.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "mise.selectorLabels" . | nindent 6 }}
@@ -52,6 +57,7 @@ spec:
             {{- end }}
           env:
             {{- include "mise.db.env" . | nindent 12 }}
+            {{- include "mise.s3.env" . | nindent 12 }}
             {{- with .Values.mise.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -84,12 +90,26 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- if eq .Values.storage.type "local" }}
+            - name: media
+              mountPath: /app/data/media
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
+        {{- if eq .Values.storage.type "local" }}
+        {{- $p := .Values.storage.local.persistence }}
+        - name: media
+          {{- if $p.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $p.existingClaim | default (printf "%s-media" (include "mise.fullname" .)) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

@@ -20,6 +20,7 @@ const GROUPS = new Set([
   'General',
   'Ingress & Networking',
   'PostgreSQL',
+  'Media Storage',
   'Authentication & SSO',
   'Resources & Scheduling',
 ])
@@ -83,6 +84,7 @@ const fromQuestions = (mode) => {
     if (q.default === undefined) continue
     if (q.show_if?.includes('postgresql.mode=') && !q.show_if.includes(`postgresql.mode=${mode}`))
       continue
+    if (q.show_if?.includes('storage.type=s3')) continue
     const keys = q.variable.replace(/\[(\d+)\]/g, '.$1').split('.')
     let o = out
     keys.slice(0, -1).forEach((k, i) => {
@@ -107,6 +109,10 @@ for (const [name, args] of [
   ['job migrations with builtin db', ['--set', 'mise.migrations.mode=job']],
   ['latest image tag', ['--set', 'image.tag=latest']],
   ['unknown postgresql mode', ['--set', 'postgresql.mode=mysql']],
+  ['s3 without bucket', ['--set', 'storage.type=s3']],
+  ['s3 without credentials', ['--set', 'storage.type=s3', '--set', 'storage.s3.bucket=b']],
+  ['several replicas with ReadWriteOnce media volume', ['--set', 'replicaCount=2']],
+  ['autoscaling with ReadWriteOnce media volume', ['--set', 'autoscaling.enabled=true']],
 ]) {
   try {
     helm(['template', 'mise', chart, ...args])

@@ -1,0 +1,10 @@
+# Images in AWS S3 (or any S3-compatible storage) with keys from an existing secret:
+#   kubectl create secret generic mise-s3 \
+#     --from-literal=access-key-id=... --from-literal=secret-access-key=...
+storage:
+  type: s3
+  s3:
+    region: eu-central-1
+    bucket: my-mise-media
+    prefix: mise
+    existingSecret: mise-s3

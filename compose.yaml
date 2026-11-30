@@ -12,7 +12,10 @@
 # MISE_MIGRATIONS=skip run them explicitly instead:
 #   docker compose run --rm mise node .output/server/migrate.ts
 #
-# Not yet part of this setup (see docs/ROADMAP.md): Valkey, media storage and OIDC.
+# Images are stored in the "media" volume. For S3-compatible storage set MISE_STORAGE=s3 and
+# the MISE_S3_* variables in .env (see .env.example).
+#
+# Not yet part of this setup (see docs/ROADMAP.md): Valkey and OIDC.
 
 name: mise
 
@@ -34,7 +37,19 @@ services:
       MISE_TRUST_PROXY: ${MISE_TRUST_PROXY:-false}
       MISE_REGISTRATION: ${MISE_REGISTRATION:-invite}
       MISE_AUTH_LOCAL_ENABLED: ${MISE_AUTH_LOCAL_ENABLED:-true}
+      # Images: local (volume below) or s3
+      MISE_STORAGE: ${MISE_STORAGE:-local}
+      MISE_S3_ENDPOINT: ${MISE_S3_ENDPOINT:-}
+      MISE_S3_REGION: ${MISE_S3_REGION:-}
+      MISE_S3_BUCKET: ${MISE_S3_BUCKET:-}
+      MISE_S3_PREFIX: ${MISE_S3_PREFIX:-}
+      MISE_S3_ACCESS_KEY_ID: ${MISE_S3_ACCESS_KEY_ID:-}
+      MISE_S3_SECRET_ACCESS_KEY: ${MISE_S3_SECRET_ACCESS_KEY:-}
+      MISE_S3_FORCE_PATH_STYLE: ${MISE_S3_FORCE_PATH_STYLE:-false}
+      MISE_S3_REDIRECT: ${MISE_S3_REDIRECT:-false}
       TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - media:/app/data/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,3 +82,4 @@ services:
 
 volumes:
   postgres-data:
+  media:

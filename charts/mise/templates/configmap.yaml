@@ -13,3 +13,15 @@ data:
   MISE_MIGRATION_LOCK_TIMEOUT_MS: {{ mul .Values.mise.migrations.lockTimeoutSeconds 1000 | int64 | quote }}
   DATABASE_POOL_MAX: {{ .Values.postgresql.pool.max | quote }}
   TZ: {{ .Values.mise.timezone | quote }}
+  MISE_STORAGE: {{ .Values.storage.type | quote }}
+  MISE_MEDIA_IMPORT_ALLOW_PRIVATE: {{ .Values.storage.importAllowPrivate | quote }}
+  {{- if eq .Values.storage.type "local" }}
+  MISE_MEDIA_PATH: "/app/data/media"
+  {{- else }}
+  MISE_S3_ENDPOINT: {{ .Values.storage.s3.endpoint | quote }}
+  MISE_S3_REGION: {{ .Values.storage.s3.region | quote }}
+  MISE_S3_BUCKET: {{ .Values.storage.s3.bucket | quote }}
+  MISE_S3_PREFIX: {{ .Values.storage.s3.prefix | quote }}
+  MISE_S3_FORCE_PATH_STYLE: {{ .Values.storage.s3.forcePathStyle | quote }}
+  MISE_S3_REDIRECT: {{ .Values.storage.s3.redirect | quote }}
+  {{- end }}

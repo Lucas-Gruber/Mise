@@ -41,10 +41,13 @@ LABEL org.opencontainers.image.title="Mise" \
 
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.output ./.output
+# Local media storage (mount a volume here; not needed with MISE_STORAGE=s3).
+RUN mkdir -p /app/data/media && chown -R node:node /app/data
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
+    MISE_MEDIA_PATH=/app/data/media \
     MISE_VERSION=${VERSION}
 USER node
 EXPOSE 3000

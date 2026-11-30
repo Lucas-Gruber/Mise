@@ -83,6 +83,42 @@ postgresql:
     # (transaction pooling does not support session advisory locks).
     migrationUrlKey: ""
 
+# Images (recipe photos, cookbook covers). Uploads are re-encoded and stored as renditions.
+storage:
+  # local: files on a PersistentVolumeClaim mounted at /app/data/media.
+  #        With ReadWriteOnce only one replica is possible (Recreate rollouts);
+  #        use ReadWriteMany or s3 for several replicas.
+  # s3:    S3-compatible object storage (AWS S3, MinIO, Garage, Ceph RGW …).
+  type: local
+  local:
+    persistence:
+      # Without persistence, images are lost on every restart (testing only).
+      enabled: true
+      existingClaim: ""
+      storageClass: ""
+      accessMode: ReadWriteOnce
+      size: 5Gi
+  s3:
+    # Leave empty for AWS S3; e.g. https://minio.example.com for other providers.
+    endpoint: ""
+    region: us-east-1
+    bucket: ""
+    # Optional key prefix inside the bucket, e.g. "mise".
+    prefix: ""
+    # Required by most non-AWS providers (MinIO, Garage, Ceph).
+    forcePathStyle: false
+    # Serve images via short-lived presigned redirects instead of streaming through Mise.
+    # The bucket endpoint must then be reachable by browsers.
+    redirect: false
+    # Prefer existingSecret; plain keys are stored in a chart-managed Secret.
+    accessKeyId: ""
+    secretAccessKey: ""
+    existingSecret: ""
+    accessKeyIdKey: access-key-id
+    secretAccessKeyKey: secret-access-key
+  # Allow importing image URLs that resolve to private addresses (internal image hosts only).
+  importAllowPrivate: false
+
 service:
   type: ClusterIP
   port: 80

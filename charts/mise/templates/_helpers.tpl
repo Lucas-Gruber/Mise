@@ -110,3 +110,31 @@ app.kubernetes.io/instance: {{ .Release.Name }}
       key: {{ $pg.external.migrationUrlKey }}
 {{- end }}
 {{- end -}}
+
+{{/* true when media lives on a volume that only one pod can mount. */}}
+{{- define "mise.media.singleWriter" -}}
+{{- $p := .Values.storage.local.persistence -}}
+{{- if and (eq .Values.storage.type "local") $p.enabled (ne $p.accessMode "ReadWriteMany") -}}
+true
+{{- else -}}
+false
+{{- end -}}
+{{- end -}}
+
+{{/* S3 credentials from an existing or the chart-managed secret. */}}
+{{- define "mise.s3.env" -}}
+{{- if eq .Values.storage.type "s3" -}}
+{{- $s3 := .Values.storage.s3 -}}
+{{- $secret := $s3.existingSecret | default (printf "%s-s3" (include "mise.fullname" .)) -}}
+- name: MISE_S3_ACCESS_KEY_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret }}
+      key: {{ ternary $s3.accessKeyIdKey "access-key-id" (ne $s3.existingSecret "") }}
+- name: MISE_S3_SECRET_ACCESS_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret }}
+      key: {{ ternary $s3.secretAccessKeyKey "secret-access-key" (ne $s3.existingSecret "") }}
+{{- end -}}
+{{- end -}}

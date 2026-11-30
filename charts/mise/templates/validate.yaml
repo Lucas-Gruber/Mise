@@ -23,6 +23,24 @@
 {{- if and .Values.ingress.enabled (not .Values.ingress.hosts) -}}
 {{- fail "ingress.enabled=true requires at least one entry in ingress.hosts" -}}
 {{- end -}}
+{{- $st := .Values.storage -}}
+{{- if not (has $st.type (list "local" "s3")) -}}
+{{- fail "storage.type must be \"local\" or \"s3\"" -}}
+{{- end -}}
+{{- if eq $st.type "s3" -}}
+{{- if not $st.s3.bucket -}}
+{{- fail "storage.type=s3 requires storage.s3.bucket" -}}
+{{- end -}}
+{{- if and (not $st.s3.existingSecret) (or (not $st.s3.accessKeyId) (not $st.s3.secretAccessKey)) -}}
+{{- fail "storage.type=s3 requires storage.s3.existingSecret or storage.s3.accessKeyId and storage.s3.secretAccessKey" -}}
+{{- end -}}
+{{- end -}}
+{{- if and (eq (include "mise.media.singleWriter" .) "true") (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) -}}
+{{- fail "Several replicas need shared media storage: use storage.type=s3 or storage.local.persistence.accessMode=ReadWriteMany" -}}
+{{- end -}}
+{{- if and (eq $st.type "local") (not $st.local.persistence.enabled) (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) -}}
+{{- fail "Several replicas need shared media storage: enable storage.local.persistence (ReadWriteMany) or use storage.type=s3" -}}
+{{- end -}}
 {{- if eq (.Values.image.tag | default .Chart.AppVersion) "latest" -}}
 {{- fail "image.tag \"latest\" is not supported; pin a version" -}}
 {{- end -}}
