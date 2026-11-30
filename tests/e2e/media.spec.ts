@@ -92,7 +92,9 @@ test('upload a recipe cover and show it as hero', async ({ page }) => {
 
 test('rejects non-image files with a friendly message', async ({ page }) => {
   await page.goto('/recipes/new')
-  await page.getByLabel('Bilddatei für Titelbild auswählen').setInputFiles({
+  const input = page.getByLabel('Bilddatei für Titelbild auswählen')
+  await expect(input).toBeEnabled()
+  await input.setInputFiles({
     name: 'notiz.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('kein Bild'),

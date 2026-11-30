@@ -103,6 +103,8 @@ function remove() {
 function dismiss() {
   upload.reset()
 }
+// A file chosen before the app hydrated would be ignored silently.
+const hydrated = useMounted()
 </script>
 
 <template>
@@ -118,7 +120,7 @@ function dismiss() {
       class="sr-only"
       tabindex="-1"
       :aria-label="t('media.chooseFor', { label })"
-      :disabled="disabled"
+      :disabled="disabled || !hydrated"
       :data-testid="`media-input-${kind}`"
       @change="onChange"
     />
