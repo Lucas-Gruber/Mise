@@ -85,6 +85,7 @@ export default defineNuxtConfig({
           'editor.de.json',
           'cooking.de.json',
           'shopping.de.json',
+          'media.de.json',
         ],
       },
       {
@@ -97,6 +98,7 @@ export default defineNuxtConfig({
           'editor.en.json',
           'cooking.en.json',
           'shopping.en.json',
+          'media.en.json',
         ],
       },
     ],
