@@ -32,6 +32,18 @@ const ConfigSchema = z.object({
   sessionIdleDays: z.coerce.number().int().min(1).max(365).default(14),
   /** Trust X-Forwarded-* headers (set when running behind a reverse proxy / ingress). */
   trustProxy: boolish.default(false),
+  /** Media storage backend: local file system or S3-compatible object storage. */
+  storage: z.enum(['local', 's3']).default('local'),
+  mediaPath: z.string().min(1).default('.data/media'),
+  s3Endpoint: z.url().optional(),
+  s3Region: z.string().min(1).default('us-east-1'),
+  s3Bucket: z.string().optional(),
+  s3Prefix: z.string().default(''),
+  s3AccessKeyId: z.string().optional(),
+  s3SecretAccessKey: z.string().optional(),
+  s3ForcePathStyle: boolish.default(false),
+  /** Serve S3 media via short-lived presigned redirects instead of streaming through Mise. */
+  s3Redirect: boolish.default(false),
 })
 
 /**
@@ -73,7 +85,29 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
     sessionMaxAgeDays: env.MISE_SESSION_MAX_AGE_DAYS || undefined,
     sessionIdleDays: env.MISE_SESSION_IDLE_DAYS || undefined,
     trustProxy: env.MISE_TRUST_PROXY || undefined,
+    storage: env.MISE_STORAGE || undefined,
+    mediaPath: env.MISE_MEDIA_PATH || undefined,
+    s3Endpoint: env.MISE_S3_ENDPOINT || undefined,
+    s3Region: env.MISE_S3_REGION || undefined,
+    s3Bucket: env.MISE_S3_BUCKET || undefined,
+    s3Prefix: env.MISE_S3_PREFIX || undefined,
+    s3AccessKeyId: env.MISE_S3_ACCESS_KEY_ID || undefined,
+    s3SecretAccessKey: env.MISE_S3_SECRET_ACCESS_KEY || undefined,
+    s3ForcePathStyle: env.MISE_S3_FORCE_PATH_STYLE || undefined,
+    s3Redirect: env.MISE_S3_REDIRECT || undefined,
   })
+  if (parsed.success && parsed.data.storage === 's3') {
+    const missing = (
+      [
+        ['MISE_S3_BUCKET', parsed.data.s3Bucket],
+        ['MISE_S3_ACCESS_KEY_ID', parsed.data.s3AccessKeyId],
+        ['MISE_S3_SECRET_ACCESS_KEY', parsed.data.s3SecretAccessKey],
+      ] as const
+    )
+      .filter(([, v]) => !v)
+      .map(([k]) => `  - ${k}: required when MISE_STORAGE=s3`)
+    if (missing.length) throw new Error(`Invalid Mise configuration:\n${missing.join('\n')}`)
+  }
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`)
     throw new Error(`Invalid Mise configuration:\n${issues.join('\n')}`)
