@@ -9,7 +9,9 @@ const boolish = z
   .transform((v) => v === 'true' || v === '1' || v === 'yes')
 
 const ConfigSchema = z.object({
-  databaseUrl: z.string().min(1, 'DATABASE_URL is required'),
+  databaseUrl: z
+    .string({ error: 'DATABASE_URL (or DATABASE_HOST, DATABASE_NAME, DATABASE_USER) is required' })
+    .min(1),
   databaseMigrationUrl: z.string().optional(),
   databasePoolMax: z.coerce.number().int().min(1).max(200).default(10),
   databaseSsl: z.enum(['disable', 'prefer', 'require', 'verify-full']).optional(),
@@ -32,13 +34,32 @@ const ConfigSchema = z.object({
   trustProxy: boolish.default(false),
 })
 
+/**
+ * DATABASE_URL, or – e.g. for Kubernetes secrets – the parts DATABASE_HOST, DATABASE_PORT,
+ * DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD and DATABASE_SSLMODE. Parts are URL-encoded,
+ * so passwords may contain any characters.
+ */
+export function databaseUrlFromEnv(env: NodeJS.ProcessEnv): string | undefined {
+  if (env.DATABASE_URL) return env.DATABASE_URL
+  if (!env.DATABASE_HOST || !env.DATABASE_NAME || !env.DATABASE_USER) return undefined
+  const auth = env.DATABASE_PASSWORD
+    ? `${encodeURIComponent(env.DATABASE_USER)}:${encodeURIComponent(env.DATABASE_PASSWORD)}`
+    : encodeURIComponent(env.DATABASE_USER)
+  const host = env.DATABASE_HOST.includes(':') ? `[${env.DATABASE_HOST}]` : env.DATABASE_HOST
+  const url = new URL(
+    `postgres://${auth}@${host}:${env.DATABASE_PORT || '5432'}/${encodeURIComponent(env.DATABASE_NAME)}`,
+  )
+  if (env.DATABASE_SSLMODE) url.searchParams.set('sslmode', env.DATABASE_SSLMODE)
+  return url.toString()
+}
+
 export type MiseConfig = z.output<typeof ConfigSchema>
 
 let cached: MiseConfig | undefined
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
   const parsed = ConfigSchema.safeParse({
-    databaseUrl: env.DATABASE_URL,
+    databaseUrl: databaseUrlFromEnv(env),
     databaseMigrationUrl: env.DATABASE_MIGRATION_URL || undefined,
     databasePoolMax: env.DATABASE_POOL_MAX || undefined,
     databaseSsl: env.DATABASE_SSL || undefined,

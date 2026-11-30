@@ -88,9 +88,27 @@ export async function runMigrations(options: MigrateOptions): Promise<void> {
 // CLI entry point
 const invokedDirectly = process.argv[1] && /migrate\.(ts|mjs|js)$/.test(process.argv[1])
 if (invokedDirectly) {
-  const url = process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL
+  const env = process.env
+  // Same rules as server/config (kept inline so this file stays standalone).
+  const fromParts =
+    env.DATABASE_HOST && env.DATABASE_NAME && env.DATABASE_USER
+      ? (() => {
+          const auth = env.DATABASE_PASSWORD
+            ? `${encodeURIComponent(env.DATABASE_USER)}:${encodeURIComponent(env.DATABASE_PASSWORD)}`
+            : encodeURIComponent(env.DATABASE_USER)
+          const host = env.DATABASE_HOST.includes(':')
+            ? `[${env.DATABASE_HOST}]`
+            : env.DATABASE_HOST
+          const u = new URL(
+            `postgres://${auth}@${host}:${env.DATABASE_PORT || '5432'}/${encodeURIComponent(env.DATABASE_NAME)}`,
+          )
+          if (env.DATABASE_SSLMODE) u.searchParams.set('sslmode', env.DATABASE_SSLMODE)
+          return u.toString()
+        })()
+      : undefined
+  const url = env.DATABASE_MIGRATION_URL || env.DATABASE_URL || fromParts
   if (!url) {
-    console.error('DATABASE_URL (or DATABASE_MIGRATION_URL) is required')
+    console.error('DATABASE_URL (or DATABASE_HOST/NAME/USER/PASSWORD) is required')
     process.exit(1)
   }
   runMigrations({ url })
