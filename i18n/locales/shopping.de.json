@@ -1,1 +1,31 @@
-{}
+{
+  "shoppingList": {
+    "choose": "Liste wählen",
+    "add": "Eintrag hinzufügen",
+    "addPlaceholder": "z. B. 2 l Milch oder Brot",
+    "syncing": "{n} Änderung wird synchronisiert … | {n} Änderungen werden synchronisiert …",
+    "offline": "Offline – Änderungen werden gespeichert und später synchronisiert.",
+    "shared": "Gemeinsame Liste",
+    "from": "aus {recipes}",
+    "remove": "{name} entfernen",
+    "emptyDescription": "Füge Einträge oben hinzu oder übernimm Zutaten aus einem Rezept.",
+    "allDone": "Alles erledigt.",
+    "done": "Erledigt ({n})",
+    "clearDone": "Erledigte entfernen",
+    "addRecipe": "Auf die Einkaufsliste",
+    "addedRecipe": "{n} Zutat hinzugefügt | {n} Zutaten hinzugefügt",
+    "categories": {
+      "produce": "Obst & Gemüse",
+      "bakery": "Brot & Backwaren",
+      "dairy": "Milchprodukte & Eier",
+      "meat": "Fleisch & Wurst",
+      "fish": "Fisch",
+      "baking": "Backzutaten",
+      "pantry": "Vorrat",
+      "spices": "Gewürze",
+      "frozen": "Tiefkühl",
+      "drinks": "Getränke",
+      "other": "Sonstiges"
+    }
+  }
+}

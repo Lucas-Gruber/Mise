@@ -1,1 +1,31 @@
-{}
+{
+  "shoppingList": {
+    "choose": "Choose list",
+    "add": "Add item",
+    "addPlaceholder": "e.g. 2 l milk or bread",
+    "syncing": "Syncing {n} change … | Syncing {n} changes …",
+    "offline": "Offline – changes are saved and synced later.",
+    "shared": "Shared list",
+    "from": "from {recipes}",
+    "remove": "Remove {name}",
+    "emptyDescription": "Add items above or take ingredients from a recipe.",
+    "allDone": "All done.",
+    "done": "Done ({n})",
+    "clearDone": "Remove done items",
+    "addRecipe": "Add to shopping list",
+    "addedRecipe": "{n} ingredient added | {n} ingredients added",
+    "categories": {
+      "produce": "Fruit & vegetables",
+      "bakery": "Bread & bakery",
+      "dairy": "Dairy & eggs",
+      "meat": "Meat",
+      "fish": "Fish",
+      "baking": "Baking",
+      "pantry": "Pantry",
+      "spices": "Spices",
+      "frozen": "Frozen",
+      "drinks": "Drinks",
+      "other": "Other"
+    }
+  }
+}

@@ -22,6 +22,7 @@ import {
   patchRecipe,
   removeRecipeFromCookbook,
 } from '../domain/recipes/recipe.service'
+import { addRecipeToShoppingList, listShoppingLists } from '../domain/shopping/shopping.service'
 import { getUserPreferences, listKitchenEquipment } from '../domain/users/preferences'
 import type { ActorContext } from '../permissions/actor'
 import { MCP_INSTRUCTIONS, RECIPE_GUIDE } from './instructions'
@@ -401,6 +402,41 @@ export function createMcpServer(actor: ActorContext, version: string) {
       await removeRecipeFromCookbook(actor, recipeId, cookbookId)
       return { removed: true, recipeId, cookbookId }
     }),
+  )
+
+  // ---------------------------------------------------------------- shopping
+  server.registerTool(
+    'add_recipe_to_shopping_list',
+    {
+      title: 'Add recipe to shopping list',
+      description:
+        "Adds a recipe's ingredients to the user's shopping list, scaled to the given servings. " +
+        'Optional ingredients and alternatives are skipped unless includeOptional is true; ' +
+        'compatible amounts are merged with items already on the list.',
+      inputSchema: {
+        recipeId: Id,
+        servings: z.number().positive().max(10_000).optional(),
+        listId: Id.optional().describe("Target list; defaults to the user's first list."),
+        includeOptional: z.boolean().optional(),
+      },
+      annotations: write,
+    },
+    run(
+      async (a: {
+        recipeId: string
+        servings?: number
+        listId?: string
+        includeOptional?: boolean
+      }) => {
+        const listId = a.listId ?? (await listShoppingLists(actor))[0]!.id
+        const result = await addRecipeToShoppingList(actor, listId, {
+          recipeId: a.recipeId,
+          servings: a.servings,
+          includeOptional: a.includeOptional,
+        })
+        return { listId, ...result }
+      },
+    ),
   )
 
   // ----------------------------------------------------------- user context

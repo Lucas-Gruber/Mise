@@ -145,6 +145,26 @@ async function markReviewed() {
   }
 }
 
+async function addToShopping() {
+  try {
+    const { items } = await shoppingApi.lists()
+    const result = await shoppingApi.addRecipe(items[0]!.id, {
+      recipeId: id.value,
+      servings: recipe.value?.yield ? servings.value : undefined,
+      variantId: variantId.value,
+    })
+    const n = result.added + result.merged
+    toast.add({
+      title: t('shoppingList.addedRecipe', { n }, n),
+      color: 'success',
+      icon: 'i-lucide-shopping-basket',
+      actions: [{ label: t('nav.shopping'), to: '/shopping' }],
+    })
+  } catch (e) {
+    toast.add({ title: apiErrorMessage(e, t('auth.errors.generic')), color: 'error' })
+  }
+}
+
 async function duplicate() {
   try {
     const copy = await recipeApi.duplicate(id.value)
@@ -181,6 +201,11 @@ const menuItems = computed(() => {
         label: t('recipe.addToCookbook'),
         icon: 'i-lucide-library-big',
         onSelect: () => (addOpen.value = true),
+      },
+      {
+        label: t('shoppingList.addRecipe'),
+        icon: 'i-lucide-shopping-basket',
+        onSelect: addToShopping,
       },
       { label: t('recipe.duplicate'), icon: 'i-lucide-copy', onSelect: duplicate },
       ...(done.value.length || checked.value.length

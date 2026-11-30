@@ -66,7 +66,11 @@ export async function clearPrivateClientData() {
   try {
     // Device-local editor drafts and cooking progress belong to the signed-out user.
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('mise-editor-draft:') || key.startsWith('mise-progress:')) {
+      if (
+        key.startsWith('mise-editor-draft:') ||
+        key.startsWith('mise-progress:') ||
+        key.startsWith('mise-shopping')
+      ) {
         localStorage.removeItem(key)
       }
     }

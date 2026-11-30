@@ -49,6 +49,7 @@ export const DEFAULT_SCOPES: Scope[] = [
   'recipes:write',
   'cookbooks:read',
   'cookbooks:write',
+  'shopping:write',
   'profile:read',
 ]
 
