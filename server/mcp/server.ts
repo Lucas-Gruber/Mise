@@ -11,6 +11,11 @@ import {
   listCookbooks,
   updateCookbook,
 } from '../domain/cookbooks/cookbook.service'
+import {
+  createChapter,
+  listChapters,
+  moveCookbookRecipe,
+} from '../domain/cookbooks/chapters.service'
 import { DomainError } from '../domain/errors'
 import {
   addRecipeToCookbook,
@@ -398,12 +403,15 @@ export function createMcpServer(actor: ActorContext, version: string, baseUrl = 
     'get_cookbook',
     {
       title: 'Get cookbook',
-      description: 'Returns a cookbook with permissions and its recipes in order.',
+      description:
+        'Returns a cookbook with permissions, its chapters and its recipes in manual order ' +
+        '(each recipe has chapterId; null = no chapter).',
       inputSchema: { cookbookId: Id },
       annotations: read,
     },
     run(async ({ cookbookId }: { cookbookId: string }) => ({
       ...(await getCookbook(actor, cookbookId)),
+      chapters: await listChapters(actor, cookbookId),
       recipes: await listCookbookRecipes(actor, cookbookId),
     })),
   )
@@ -447,14 +455,79 @@ export function createMcpServer(actor: ActorContext, version: string, baseUrl = 
     'add_recipe_to_cookbook',
     {
       title: 'Add recipe to cookbook',
-      description: 'Adds an existing recipe to a cookbook (recipes can live in several cookbooks).',
-      inputSchema: { recipeId: Id, cookbookId: Id },
+      description:
+        'Adds an existing recipe to a cookbook (recipes can live in several cookbooks), ' +
+        'optionally into a chapter.',
+      inputSchema: { recipeId: Id, cookbookId: Id, chapterId: Id.optional() },
       annotations: { ...write, idempotentHint: true },
     },
-    run(async ({ recipeId, cookbookId }: { recipeId: string; cookbookId: string }) => {
-      await addRecipeToCookbook(actor, recipeId, cookbookId)
-      return { added: true, recipeId, cookbookId }
-    }),
+    run(
+      async ({
+        recipeId,
+        cookbookId,
+        chapterId,
+      }: {
+        recipeId: string
+        cookbookId: string
+        chapterId?: string
+      }) => {
+        await addRecipeToCookbook(actor, recipeId, cookbookId, chapterId)
+        return { added: true, recipeId, cookbookId, chapterId: chapterId ?? null }
+      },
+    ),
+  )
+
+  server.registerTool(
+    'create_cookbook_chapter',
+    {
+      title: 'Create cookbook chapter',
+      description:
+        'Adds a chapter (e.g. "Vorspeisen", "Weihnachten") at the end of a cookbook. Use ' +
+        'get_cookbook first to reuse existing chapters.',
+      inputSchema: {
+        cookbookId: Id,
+        title: z.string().trim().min(1).max(120),
+        description: z.string().max(2000).optional(),
+      },
+      annotations: write,
+    },
+    run((a: { cookbookId: string; title: string; description?: string }) =>
+      createChapter(actor, a.cookbookId, { title: a.title, description: a.description }),
+    ),
+  )
+
+  server.registerTool(
+    'move_recipe_in_cookbook',
+    {
+      title: 'Move recipe in cookbook',
+      description:
+        'Moves a recipe into a chapter (chapterId; null = no chapter) and/or to a position: ' +
+        'before or after another recipe of the same chapter.',
+      inputSchema: {
+        cookbookId: Id,
+        recipeId: Id,
+        chapterId: Id.nullable().optional(),
+        before: Id.optional(),
+        after: Id.optional(),
+      },
+      annotations: { ...write, idempotentHint: true },
+    },
+    run(
+      async (a: {
+        cookbookId: string
+        recipeId: string
+        chapterId?: string | null
+        before?: string
+        after?: string
+      }) => {
+        await moveCookbookRecipe(actor, a.cookbookId, a.recipeId, {
+          chapterId: a.chapterId,
+          before: a.before,
+          after: a.after,
+        })
+        return { moved: true }
+      },
+    ),
   )
 
   server.registerTool(

@@ -57,6 +57,8 @@ test('MCP: agent imports a structured recipe into a cookbook', async ({ request,
     'update_cookbook',
     'search_cookbooks',
     'add_recipe_to_cookbook',
+    'create_cookbook_chapter',
+    'move_recipe_in_cookbook',
     'remove_recipe_from_cookbook',
     'list_cookbook_recipes',
     'get_user_preferences',
@@ -128,10 +130,22 @@ test('MCP: agent imports a structured recipe into a cookbook', async ({ request,
   })) as ToolResult
   expect(missing.isError).toBe(true)
 
+  const chapter = json(
+    await client.callTool({
+      name: 'create_cookbook_chapter',
+      arguments: { cookbookId: cookbook.id, title: 'Gebäck' },
+    }),
+  )
+  await client.callTool({
+    name: 'move_recipe_in_cookbook',
+    arguments: { cookbookId: cookbook.id, recipeId: created.recipeId, chapterId: chapter.id },
+  })
   const book = json(
     await client.callTool({ name: 'get_cookbook', arguments: { cookbookId: cookbook.id } }),
   )
   expect(book.recipes.map((r: { id: string }) => r.id)).toEqual([created.recipeId])
+  expect(book.chapters.map((c: { title: string }) => c.title)).toEqual(['Gebäck'])
+  expect(book.recipes[0].chapterId).toBe(chapter.id)
 
   // Conflicts and validation errors come back as tool errors the agent can act on.
   const stale = (await client.callTool({

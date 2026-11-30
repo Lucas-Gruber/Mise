@@ -70,3 +70,31 @@ export interface CookbookMember {
   role: CookbookRole
   createdAt: string
 }
+
+export const ChapterInput = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().max(2000).nullish(),
+})
+
+/** Position relative to a sibling: `after: null` = first, omitted = unchanged (or last). */
+const Placement = {
+  before: z.uuid().optional().describe('Place directly before this sibling.'),
+  after: z.uuid().nullish().describe('Place directly after this sibling; null = first.'),
+}
+
+export const ChapterPatch = ChapterInput.partial().extend(Placement)
+export type ChapterPatch = z.infer<typeof ChapterPatch>
+
+/** Move a recipe inside a cookbook: to another chapter (null = no chapter) and/or position. */
+export const CookbookRecipeMove = z.object({
+  chapterId: z.uuid().nullish(),
+  ...Placement,
+})
+export type CookbookRecipeMove = z.infer<typeof CookbookRecipeMove>
+
+export interface CookbookChapter {
+  id: string
+  title: string
+  description: string | null
+  recipeCount: number
+}

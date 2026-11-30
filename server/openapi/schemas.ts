@@ -182,6 +182,15 @@ export const CookbookMember = z
   })
   .meta({ id: 'CookbookMember' })
 
+export const Chapter = z
+  .object({
+    id: Id,
+    title: z.string(),
+    description: z.string().nullable(),
+    recipeCount: z.number().int(),
+  })
+  .meta({ id: 'CookbookChapter' })
+
 // ---------------------------------------------------------------- recipes
 
 export const RecipePermissions = z.object({
@@ -318,6 +327,7 @@ export const Lists = {
   cookbooks: items(CookbookSummary),
   members: items(CookbookMember),
   cookbookRecipes: items(CookbookRecipe),
+  chapters: items(Chapter),
   recipeCookbooks: items(z.object({ id: Id, title: z.string() })),
   invitations: items(Invitation),
   tokens: items(ApiToken),

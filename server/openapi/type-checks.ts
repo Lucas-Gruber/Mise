@@ -5,7 +5,12 @@
  */
 import type { z } from 'zod'
 import type { AuthConfigInfo, SessionInfo } from '#shared/schemas/auth'
-import type { CookbookDetail, CookbookMember, CookbookSummary } from '#shared/schemas/cookbook'
+import type {
+  CookbookChapter,
+  CookbookDetail,
+  CookbookMember,
+  CookbookSummary,
+} from '#shared/schemas/cookbook'
 import type { MediaInfo } from '#shared/schemas/media'
 import type { ShoppingItem, ShoppingListState, ShoppingListSummary } from '#shared/schemas/shopping'
 import type { checkInvitation, InvitationInfo } from '../domain/auth/invitations'
@@ -64,3 +69,4 @@ check<Documents<ShoppingItem, Out<typeof S.ShoppingItem>>>()
 check<Documents<ShoppingListState, Out<typeof S.ShoppingListState>>>()
 check<Documents<Item<Result<typeof listShoppingListMembers>>, Out<typeof S.ShoppingMember>>>()
 check<Documents<Result<typeof addRecipesToShoppingList>, Out<typeof S.AddRecipesResult>>>()
+check<Documents<CookbookChapter, Out<typeof S.Chapter>>>()

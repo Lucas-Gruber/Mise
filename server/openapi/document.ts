@@ -7,8 +7,11 @@ import {
 } from '#shared/schemas/auth'
 import {
   AddMemberInput,
+  ChapterInput,
+  ChapterPatch,
   CookbookInput,
   CookbookPatch,
+  CookbookRecipeMove,
   UpdateMemberInput,
 } from '#shared/schemas/cookbook'
 import { MEDIA_RENDITIONS, MediaImportInput, MediaKind } from '#shared/schemas/media'
@@ -267,6 +270,54 @@ op({
   path: '/api/v1/cookbooks/{id}/recipes/{recipeId}',
   tag: 'Cookbooks',
   summary: 'Remove a recipe from a cookbook',
+  auth: 'cookbooks:write',
+  responses: { 204: noContent },
+})
+
+op({
+  method: 'patch',
+  path: '/api/v1/cookbooks/{id}/recipes/{recipeId}',
+  tag: 'Cookbooks',
+  summary: 'Move a recipe within the cookbook',
+  description:
+    '`chapterId` moves it to a chapter (null = no chapter); `before` / `after` (recipe ids of ' +
+    'the same chapter, `after: null` = first) set the manual position.',
+  auth: 'cookbooks:write',
+  body: CookbookRecipeMove,
+  responses: { 200: ok },
+})
+op({
+  method: 'get',
+  path: '/api/v1/cookbooks/{id}/chapters',
+  tag: 'Cookbooks',
+  summary: 'Chapters of a cookbook (in order)',
+  auth: 'cookbooks:read',
+  responses: { 200: { description: 'Chapters', schema: S.Lists.chapters } },
+})
+op({
+  method: 'post',
+  path: '/api/v1/cookbooks/{id}/chapters',
+  tag: 'Cookbooks',
+  summary: 'Add a chapter (at the end)',
+  auth: 'cookbooks:write',
+  body: ChapterInput,
+  responses: { 201: { description: 'Chapter', schema: S.Chapter } },
+})
+op({
+  method: 'patch',
+  path: '/api/v1/cookbooks/{id}/chapters/{chapterId}',
+  tag: 'Cookbooks',
+  summary: 'Rename or move a chapter',
+  description: '`before` / `after` = sibling chapter id; `after: null` moves it to the top.',
+  auth: 'cookbooks:write',
+  body: ChapterPatch,
+  responses: { 200: { description: 'Chapter', schema: S.Chapter } },
+})
+op({
+  method: 'delete',
+  path: '/api/v1/cookbooks/{id}/chapters/{chapterId}',
+  tag: 'Cookbooks',
+  summary: 'Delete a chapter (its recipes stay in the cookbook)',
   auth: 'cookbooks:write',
   responses: { 204: noContent },
 })
