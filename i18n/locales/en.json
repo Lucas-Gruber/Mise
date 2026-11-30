@@ -229,5 +229,19 @@
     "role": "Role",
     "roleUser": "User",
     "createLink": "Create invitation link"
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat new password",
+    "submit": "Change password",
+    "mismatch": "The new passwords do not match.",
+    "sameAsCurrent": "The new password must differ from the current one.",
+    "wrongCurrent": "The current password is incorrect.",
+    "changed": "Password changed. Other devices were signed out.",
+    "requiredTitle": "Please choose a new password",
+    "requiredBody": "An administrator reset your password. Enter the password you received as the current password and choose your own to continue using Mise.",
+    "otherDevicesHint": "You will be signed out on all other devices."
   }
 }

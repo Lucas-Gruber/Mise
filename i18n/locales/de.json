@@ -229,5 +229,19 @@
     "role": "Rolle",
     "roleUser": "Benutzer",
     "createLink": "Einladungslink erstellen"
+  },
+  "password": {
+    "title": "Passwort ändern",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort",
+    "confirm": "Neues Passwort wiederholen",
+    "submit": "Passwort ändern",
+    "mismatch": "Die beiden neuen Passwörter stimmen nicht überein.",
+    "sameAsCurrent": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+    "wrongCurrent": "Das aktuelle Passwort ist falsch.",
+    "changed": "Passwort geändert. Andere Geräte wurden abgemeldet.",
+    "requiredTitle": "Bitte wähle ein neues Passwort",
+    "requiredBody": "Dein Passwort wurde von einem Administrator zurückgesetzt. Gib das erhaltene Passwort als aktuelles Passwort ein und lege ein eigenes fest, um Mise weiter zu nutzen.",
+    "otherDevicesHint": "Danach wirst du auf allen anderen Geräten abgemeldet."
   }
 }

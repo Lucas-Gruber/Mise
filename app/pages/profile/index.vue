@@ -5,7 +5,14 @@ const { t, locale, locales, setLocale } = useI18n()
 const colorMode = useColorMode()
 const { fontSize, reducedMotion } = useAppearance()
 const { user, logout } = useAuth()
+const toast = useToast()
 const loggingOut = ref(false)
+const passwordOpen = ref(false)
+
+function onPasswordChanged() {
+  passwordOpen.value = false
+  toast.add({ title: t('password.changed'), color: 'success', icon: 'i-lucide-check' })
+}
 
 async function onLogout() {
   loggingOut.value = true
@@ -46,6 +53,24 @@ const currentLocale = computed({
   <div>
     <AppPageHeader :title="t('nav.profile')" />
 
+    <section
+      v-if="user?.mustChangePassword"
+      aria-labelledby="password-required-heading"
+      class="mb-8 rounded-lg border border-default bg-surface p-4 sm:p-6"
+      data-testid="password-required"
+    >
+      <div class="mb-4 flex gap-3">
+        <UIcon name="i-lucide-key-round" class="mt-0.5 size-5 shrink-0 text-warning" />
+        <div>
+          <h2 id="password-required-heading" class="font-semibold text-highlighted">
+            {{ t('password.requiredTitle') }}
+          </h2>
+          <p class="mt-1 text-sm text-toned">{{ t('password.requiredBody') }}</p>
+        </div>
+      </div>
+      <ProfilePasswordForm form-id="password-required-form" @changed="onPasswordChanged" />
+    </section>
+
     <section v-if="user" aria-labelledby="account-heading" class="mb-8">
       <h2
         id="account-heading"
@@ -70,6 +95,17 @@ const currentLocale = computed({
           </UBadge>
         </div>
         <div class="p-2">
+          <UButton
+            v-if="!user.mustChangePassword"
+            variant="ghost"
+            color="neutral"
+            block
+            icon="i-lucide-key-round"
+            class="justify-start"
+            @click="passwordOpen = true"
+          >
+            {{ t('password.title') }}
+          </UButton>
           <UButton
             variant="ghost"
             color="error"
@@ -142,7 +178,15 @@ const currentLocale = computed({
         </div>
       </div>
     </section>
-    <ProfileInvitations v-if="user?.role === 'admin'" />
-    <ProfileIntegrations />
+    <AppSheet
+      v-model:open="passwordOpen"
+      :title="t('password.title')"
+      :description="t('password.otherDevicesHint')"
+    >
+      <ProfilePasswordForm form-id="password-form" @changed="onPasswordChanged" />
+    </AppSheet>
+
+    <ProfileInvitations v-if="user?.role === 'admin' && !user.mustChangePassword" />
+    <ProfileIntegrations v-if="!user?.mustChangePassword" />
   </div>
 </template>

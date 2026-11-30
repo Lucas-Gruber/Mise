@@ -15,4 +15,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!user.value) {
     return navigateTo({ path: '/login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} })
   }
+  // After an administrative reset everything else is blocked by the server until the user has
+  // chosen a new password (see server/middleware/04.password-change.ts).
+  if (user.value.mustChangePassword && to.path !== '/profile') return navigateTo('/profile')
 })
