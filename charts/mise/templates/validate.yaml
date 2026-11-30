@@ -41,6 +41,16 @@
 {{- if and (eq $st.type "local") (not $st.local.persistence.enabled) (or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1)) -}}
 {{- fail "Several replicas need shared media storage: enable storage.local.persistence (ReadWriteMany) or use storage.type=s3" -}}
 {{- end -}}
+{{- $oidc := .Values.mise.auth.oidc -}}
+{{- if and $oidc.enabled (or (not $oidc.issuerUrl) (not $oidc.clientId)) -}}
+{{- fail "mise.auth.oidc.enabled=true requires mise.auth.oidc.issuerUrl and mise.auth.oidc.clientId" -}}
+{{- end -}}
+{{- if and $oidc.enabled (not (has "openid" $oidc.scopes)) -}}
+{{- fail "mise.auth.oidc.scopes must include openid" -}}
+{{- end -}}
+{{- if and (not .Values.mise.auth.localEnabled) (not $oidc.enabled) -}}
+{{- fail "mise.auth.localEnabled=false requires mise.auth.oidc.enabled=true (otherwise nobody could sign in)" -}}
+{{- end -}}
 {{- $vk := .Values.valkey -}}
 {{- if not (has $vk.mode (list "none" "builtin" "external")) -}}
 {{- fail "valkey.mode must be \"none\", \"builtin\" or \"external\"" -}}

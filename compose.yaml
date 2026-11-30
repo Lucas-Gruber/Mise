@@ -19,7 +19,6 @@
 #   docker compose --profile builtin-postgres --profile valkey up -d
 #   (and MISE_VALKEY_URL=redis://valkey:6379 in .env)
 #
-# Not yet part of this setup (see docs/ROADMAP.md): OIDC.
 
 name: mise
 
@@ -51,6 +50,14 @@ services:
       MISE_S3_SECRET_ACCESS_KEY: ${MISE_S3_SECRET_ACCESS_KEY:-}
       MISE_S3_FORCE_PATH_STYLE: ${MISE_S3_FORCE_PATH_STYLE:-false}
       MISE_S3_REDIRECT: ${MISE_S3_REDIRECT:-false}
+      # Optional single sign-on (OpenID Connect), see docs/DEPLOYMENT.md
+      MISE_OIDC_ENABLED: ${MISE_OIDC_ENABLED:-false}
+      MISE_OIDC_PROVIDER_NAME: ${MISE_OIDC_PROVIDER_NAME:-Single Sign-On}
+      MISE_OIDC_ISSUER_URL: ${MISE_OIDC_ISSUER_URL:-}
+      MISE_OIDC_CLIENT_ID: ${MISE_OIDC_CLIENT_ID:-}
+      MISE_OIDC_CLIENT_SECRET: ${MISE_OIDC_CLIENT_SECRET:-}
+      MISE_OIDC_AUTO_PROVISION: ${MISE_OIDC_AUTO_PROVISION:-false}
+      MISE_OIDC_ADMIN_GROUPS: ${MISE_OIDC_ADMIN_GROUPS:-}
       # Optional, e.g. redis://valkey:6379 with the "valkey" profile
       MISE_VALKEY_URL: ${MISE_VALKEY_URL:-}
       TZ: ${TZ:-Europe/Berlin}

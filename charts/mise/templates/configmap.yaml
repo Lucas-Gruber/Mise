@@ -9,6 +9,22 @@ data:
   MISE_TRUST_PROXY: {{ .Values.mise.trustProxy | quote }}
   MISE_AUTH_LOCAL_ENABLED: {{ .Values.mise.auth.localEnabled | quote }}
   MISE_REGISTRATION: {{ .Values.mise.auth.registration | quote }}
+  {{- $oidc := .Values.mise.auth.oidc }}
+  MISE_OIDC_ENABLED: {{ $oidc.enabled | quote }}
+  {{- if $oidc.enabled }}
+  MISE_OIDC_PROVIDER_NAME: {{ $oidc.providerName | quote }}
+  MISE_OIDC_ISSUER_URL: {{ $oidc.issuerUrl | quote }}
+  MISE_OIDC_CLIENT_ID: {{ $oidc.clientId | quote }}
+  MISE_OIDC_SCOPES: {{ join " " $oidc.scopes | quote }}
+  MISE_OIDC_AUTO_PROVISION: {{ $oidc.autoProvisionUsers | quote }}
+  MISE_OIDC_LINK_VERIFIED_EMAIL: {{ $oidc.linkVerifiedEmail | quote }}
+  MISE_OIDC_ALLOWED_GROUPS: {{ join "," $oidc.allowedGroups | quote }}
+  MISE_OIDC_ADMIN_GROUPS: {{ join "," $oidc.adminGroups | quote }}
+  MISE_OIDC_CLAIM_USERNAME: {{ $oidc.claims.username | quote }}
+  MISE_OIDC_CLAIM_NAME: {{ $oidc.claims.name | quote }}
+  MISE_OIDC_CLAIM_EMAIL: {{ $oidc.claims.email | quote }}
+  MISE_OIDC_CLAIM_GROUPS: {{ $oidc.claims.groups | quote }}
+  {{- end }}
   MISE_MIGRATIONS: {{ ternary "skip" "auto" (eq .Values.mise.migrations.mode "job") | quote }}
   MISE_MIGRATION_LOCK_TIMEOUT_MS: {{ mul .Values.mise.migrations.lockTimeoutSeconds 1000 | int64 | quote }}
   DATABASE_POOL_MAX: {{ .Values.postgresql.pool.max | quote }}

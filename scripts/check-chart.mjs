@@ -197,6 +197,35 @@ expectRender(
   ['MISE_VALKEY_HOST', 'valkey/valkey'],
 )
 expectRender(
+  'OIDC with existing secret',
+  [
+    '--set',
+    'mise.auth.oidc.enabled=true',
+    '--set',
+    'mise.auth.oidc.issuerUrl=https://auth.example.org',
+    '--set',
+    'mise.auth.oidc.clientId=mise',
+    '--set',
+    'mise.auth.oidc.existingSecret=mise-oidc',
+    '--set',
+    'mise.auth.oidc.adminGroups={mise-admins,ops}',
+  ],
+  [
+    'MISE_OIDC_ENABLED: "true"',
+    'MISE_OIDC_ISSUER_URL: "https://auth.example.org"',
+    'MISE_OIDC_SCOPES: "openid profile email"',
+    'MISE_OIDC_ADMIN_GROUPS: "mise-admins,ops"',
+    'name: MISE_OIDC_CLIENT_SECRET',
+    'name: mise-oidc',
+  ],
+)
+expectRender(
+  'OIDC disabled by default',
+  [],
+  ['MISE_OIDC_ENABLED: "false"'],
+  ['MISE_OIDC_ISSUER_URL'],
+)
+expectRender(
   'hosts list without paths gets "/"',
   ['--set', 'ingress.enabled=true', '--set', 'ingress.hosts[0].host=c.example.org'],
   ['host: "c.example.org"', 'path: /'],
@@ -204,6 +233,8 @@ expectRender(
 
 for (const [name, args] of [
   ['ingress without host', ['--set', 'ingress.enabled=true']],
+  ['OIDC without issuer', ['--set', 'mise.auth.oidc.enabled=true']],
+  ['local sign-in off without OIDC', ['--set', 'mise.auth.localEnabled=false']],
   ['external valkey without host', ['--set', 'valkey.mode=external']],
   ['unknown valkey mode', ['--set', 'valkey.mode=redis-cluster']],
   ['external without host', ['--set', 'postgresql.mode=external']],

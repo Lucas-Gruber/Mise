@@ -259,6 +259,7 @@ questions:
   # --------------------------------------------------- Authentication & SSO
   - variable: mise.auth.localEnabled
     label: Local accounts (e-mail and password)
+    description: Can only be disabled with single sign-on enabled.
     type: boolean
     default: true
     group: Authentication & SSO
@@ -269,6 +270,43 @@ questions:
     options: ["invite", "open", "closed"]
     default: invite
     group: Authentication & SSO
+
+  - variable: mise.auth.oidc.enabled
+    label: Single sign-on (OpenID Connect)
+    description: "Authentik, Keycloak, Zitadel, Authelia … Redirect URI at the provider: <public URL>/api/v1/auth/oidc/callback"
+    type: boolean
+    default: false
+    group: Authentication & SSO
+    show_subquestion_if: true
+    subquestions:
+      - variable: mise.auth.oidc.providerName
+        label: Button label
+        type: string
+        default: Single Sign-On
+      - variable: mise.auth.oidc.issuerUrl
+        label: Issuer URL
+        description: e.g. https://auth.example.org/application/o/mise/
+        type: string
+        required: true
+      - variable: mise.auth.oidc.clientId
+        label: Client ID
+        type: string
+        required: true
+      - variable: mise.auth.oidc.existingSecret
+        label: Existing secret with the client secret (recommended)
+        description: "Key: client-secret (configurable in values)."
+        type: string
+      - variable: mise.auth.oidc.clientSecret
+        label: Client secret (stored in a chart-managed secret)
+        type: password
+      - variable: mise.auth.oidc.autoProvisionUsers
+        label: Create accounts on first sign-in
+        type: boolean
+        default: false
+      - variable: mise.auth.oidc.linkVerifiedEmail
+        label: Link existing accounts by verified e-mail
+        type: boolean
+        default: false
 
   # ---------------------------------------------------- Resources & Scheduling
   - variable: resources.requests.cpu

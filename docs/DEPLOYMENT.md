@@ -2,7 +2,7 @@
 
 Mise ist vollständig selbst hostbar. Benötigt wird nur **PostgreSQL ≥ 15** (mit der Erweiterung `pg_trgm`, auf verwalteten Clustern meist verfügbar) und für Bilder ein Volume oder optional S3-kompatibler Objektspeicher. Es gibt keine Abhängigkeiten zu Cloud- oder KI-Diensten.
 
-> **Stand:** Docker, Docker Compose, Helm/Kubernetes, der Bildspeicher (lokal oder S3) und Valkey für gemeinsame Rate Limits sind umgesetzt. **Noch nicht umgesetzt:** OIDC-SSO. Die zugehörigen Konfigurationen werden erst angeboten, wenn die Funktionen existieren (siehe [`ROADMAP.md`](ROADMAP.md)).
+> **Stand:** Docker, Docker Compose, Helm/Kubernetes, der Bildspeicher (lokal oder S3), Valkey für gemeinsame Rate Limits und optionales Single Sign-On (OpenID Connect) sind umgesetzt (siehe [`ROADMAP.md`](ROADMAP.md)).
 
 ## Konfiguration (Umgebungsvariablen)
 
@@ -74,6 +74,33 @@ helm install mise oci://ghcr.io/lucas-gruber/charts/mise --version <version> -n 
 - **Rancher:** `questions.yml` bietet die wichtigsten Einstellungen als Formular. Passwortfelder in Rancher sind keine sichere Secret-Verwaltung – für Produktion bestehende Kubernetes-Secrets verwenden.
 - **Getestet:** Das Chart wird in CI gelintet und mit allen Beispielen sowie den Rancher-Standardwerten gerendert (`pnpm chart:check`). Eine Installation in einen echten Cluster ist noch nicht Teil der CI.
 
+## Single Sign-On (OpenID Connect)
+
+Optional und standardmäßig aus. Mise bleibt ohne Identity Provider vollständig nutzbar; die Anmeldung des MCP-Servers (ChatGPT) ist davon unabhängig.
+
+1. Beim Provider einen OAuth2-/OpenID-Client („confidential“, Authorization Code) anlegen. **Redirect-URI:** `https://<deine-domain>/api/v1/auth/oidc/callback`. Scopes `openid profile email` (für Gruppen ggf. zusätzlich einen Gruppen-Scope bzw. -Mapper).
+2. Mise konfigurieren (Helm: `mise.auth.oidc.*`, siehe `charts/mise/examples/oidc.yaml`; Compose/Docker: Umgebungsvariablen):
+
+| Variable                                                    | Standard                                           | Bedeutung                                                                                                                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MISE_OIDC_ENABLED`                                         | `false`                                            | SSO einschalten                                                                                                                                                                       |
+| `MISE_OIDC_ISSUER_URL`                                      | –                                                  | Issuer, Discovery über `<issuer>/.well-known/openid-configuration` (z. B. Authentik `https://auth.example.org/application/o/mise/`, Keycloak `https://kc.example.org/realms/<realm>`) |
+| `MISE_OIDC_CLIENT_ID` / `MISE_OIDC_CLIENT_SECRET`           | –                                                  | Client-Zugangsdaten (Secret leer = öffentlicher Client mit PKCE)                                                                                                                      |
+| `MISE_OIDC_PROVIDER_NAME`                                   | `Single Sign-On`                                   | Beschriftung „Mit … anmelden“                                                                                                                                                         |
+| `MISE_OIDC_SCOPES`                                          | `openid profile email`                             | muss `openid` enthalten                                                                                                                                                               |
+| `MISE_OIDC_AUTO_PROVISION`                                  | `false`                                            | unbekannte Identitäten erhalten beim ersten Login automatisch ein Konto                                                                                                               |
+| `MISE_OIDC_LINK_VERIFIED_EMAIL`                             | `false`                                            | unbekannte Identität mit bestehendem Konto gleicher, **vom Provider bestätigter** E-Mail verknüpfen                                                                                   |
+| `MISE_OIDC_ALLOWED_GROUPS`                                  | –                                                  | nur Mitglieder dieser Gruppen (kommagetrennt) dürfen sich anmelden                                                                                                                    |
+| `MISE_OIDC_ADMIN_GROUPS`                                    | –                                                  | Mitglieder werden Administrator, alle anderen Benutzer (der letzte aktive Administrator wird nie herabgestuft)                                                                        |
+| `MISE_OIDC_CLAIM_USERNAME` / `_NAME` / `_EMAIL` / `_GROUPS` | `preferred_username` / `name` / `email` / `groups` | Claim-Zuordnung; verschachtelt möglich, z. B. `realm_access.roles` (Keycloak)                                                                                                         |
+| `MISE_AUTH_LOCAL_ENABLED`                                   | `true`                                             | `false` = nur noch SSO (Start wird verweigert, wenn SSO nicht aktiv ist)                                                                                                              |
+
+**Verknüpfung:** Konten werden über die stabile Provider-Identität (Issuer + `sub`) zugeordnet, nie allein über die E-Mail. Bestehende Konten verknüpfen ihre SSO-Anmeldung im Profil („Mit … verknüpfen“). Die letzte Anmeldemöglichkeit eines Kontos lässt sich nicht trennen. Auf einer frischen Installation mit ausschließlich SSO wird das erste Konto Administrator.
+
+**Getestet** wird der vollständige Ablauf in den End-to-End-Tests gegen einen echten OpenID-Provider (`oidc-provider`); mit Authentik, Keycloak, Zitadel und Authelia im Einzelnen ist Mise noch nicht erprobt – das Verfahren ist standardkonform (Authorization Code + PKCE, Discovery, Nonce).
+
+**Wiederherstellung bei fehlerhafter SSO-Konfiguration:** `MISE_AUTH_LOCAL_ENABLED=true` setzen (Helm: `mise.auth.localEnabled=true`) und neu starten; ein Administrator ohne Passwort erhält eines über die Admin-CLI (`reset-password`, siehe unten).
+
 ## Backup und Wiederherstellung
 
 **PostgreSQL** enthält alle Daten (Konten, Rezepte, Kochbücher, Einkaufslisten).
@@ -108,7 +135,7 @@ docker run --rm -v mise_media:/data -v "$PWD":/backup alpine tar czf /backup/mis
 
 ## Administrativer Notfallzugang
 
-Mise funktioniert ohne externen Identity Provider. Das erste Konto wird Administrator; weitere Administratoren können über Einladungen mit Admin-Rolle angelegt werden. Für Notfälle (z. B. der einzige Administrator hat sein Passwort vergessen) gibt es eine **Admin-CLI**, die direkt auf der Datenbank arbeitet. Der Mise-Server muss dafür nicht laufen; die Datenbankverbindung wird wie beim Server über `DATABASE_URL` bzw. `DATABASE_HOST`/`…` konfiguriert.
+Mise funktioniert ohne externen Identity Provider (SSO ist optional, siehe oben). Das erste Konto wird Administrator; weitere Administratoren können über Einladungen mit Admin-Rolle angelegt werden. Für Notfälle (z. B. der einzige Administrator hat sein Passwort vergessen) gibt es eine **Admin-CLI**, die direkt auf der Datenbank arbeitet. Der Mise-Server muss dafür nicht laufen; die Datenbankverbindung wird wie beim Server über `DATABASE_URL` bzw. `DATABASE_HOST`/`…` konfiguriert.
 
 ```bash
 # Docker Compose

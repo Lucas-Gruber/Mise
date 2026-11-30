@@ -2,7 +2,7 @@
 
 Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration – fully self-hostable.
 
-> **Status:** pre-release, not yet published as a release. Usable today: local accounts with invitations, cookbooks with sharing, structured recipes with editor, images, cooking mode with timers, shopping list (offline-capable), MCP server with OAuth for ChatGPT, REST API with OpenAPI, Docker/Compose/Helm. Not yet: OIDC/SSO, Valkey for multi-replica rate limits. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the honest, detailed status.
+> **Status:** pre-release, not yet published as a release. Usable today: local accounts with invitations, cookbooks with sharing, structured recipes with editor, images, cooking mode with timers, shopping list (offline-capable), MCP server with OAuth for ChatGPT, REST API with OpenAPI, Docker/Compose/Helm. Also: optional single sign-on (OpenID Connect) and Valkey for multi-replica rate limits. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the honest, detailed status.
 
 ## Documentation
 

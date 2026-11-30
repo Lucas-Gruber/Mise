@@ -21,9 +21,39 @@ mise:
   trustProxy: true
   timezone: Europe/Berlin
   auth:
+    # Local accounts (e-mail/username + password). Can only be disabled with OIDC enabled.
     localEnabled: true
     # open | invite | closed – the first account is always allowed and becomes admin.
     registration: invite
+    # Optional single sign-on via OpenID Connect (Authentik, Keycloak, Zitadel, Authelia …).
+    # Redirect URI to register at the provider: <public URL>/api/v1/auth/oidc/callback
+    oidc:
+      enabled: false
+      providerName: "Single Sign-On"
+      issuerUrl: ""
+      clientId: ""
+      # Prefer existingSecret; a plain secret is stored in a chart-managed Secret.
+      clientSecret: ""
+      existingSecret: ""
+      secretKey: client-secret
+      scopes:
+        - openid
+        - profile
+        - email
+      # Create accounts for unknown identities on first sign-in.
+      autoProvisionUsers: false
+      # Link an unknown identity to an existing account with the same provider-verified e-mail.
+      linkVerifiedEmail: false
+      # Only members of these groups may sign in (empty = all).
+      allowedGroups: []
+      # Members become administrators, others users (the last admin is never demoted).
+      adminGroups: []
+      claims:
+        username: preferred_username
+        name: name
+        email: email
+        # Nested claims are supported, e.g. realm_access.roles (Keycloak).
+        groups: groups
   # startup: each pod migrates at startup (serialised by a Postgres advisory lock).
   # job:     a pre-install/pre-upgrade Helm hook Job migrates; pods skip migrations.
   #          Requires postgresql.mode=external (the built-in database does not exist yet

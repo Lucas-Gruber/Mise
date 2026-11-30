@@ -60,6 +60,7 @@ spec:
             {{- include "mise.db.env" . | nindent 12 }}
             {{- include "mise.s3.env" . | nindent 12 }}
             {{- include "mise.valkey.env" . | nindent 12 }}
+            {{- include "mise.oidc.env" . | nindent 12 }}
             {{- with .Values.mise.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

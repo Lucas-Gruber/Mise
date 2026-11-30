@@ -28,7 +28,7 @@ Rancher: add the chart repository (see `docs/RELEASE.md`) under *Apps → Reposi
 | Rancher `questions.yml`, `values.schema.json`, validation of invalid combinations | ✅ |
 | Valkey (built-in/external) for rate limits shared by all replicas | ✅ |
 | Media storage (local PVC or S3-compatible object storage) | ✅ |
-| OIDC single sign-on | ⬜ not implemented in Mise yet |
+| OIDC single sign-on (Authentik, Keycloak, Zitadel, Authelia …) | ✅ |
 
 The built-in PostgreSQL is a small chart-managed component instead of a third-party subchart, so no external chart dependency (and no `Chart.lock`) is required. For production with high availability, use an external PostgreSQL cluster (e.g. CloudNativePG).
 
@@ -50,11 +50,12 @@ The built-in PostgreSQL is a small chart-managed component instead of a third-pa
 | `storage.s3.endpoint` / `region` / `bucket` / `prefix` / `forcePathStyle` | | S3 target; empty endpoint = AWS S3 |
 | `storage.s3.existingSecret` | `""` | Secret with `access-key-id` / `secret-access-key` (key names configurable) |
 | `storage.s3.redirect` | `false` | Let browsers load images via presigned URLs instead of streaming through Mise |
+| `mise.auth.oidc.*` | disabled | Single sign-on: `issuerUrl`, `clientId`, `existingSecret`, `autoProvisionUsers`, `adminGroups`, `allowedGroups`, `claims.*` (see `examples/oidc.yaml`) |
 | `valkey.mode` | `none` | `none`, `builtin` (chart-managed, no persistence) or `external` (`valkey.external.*`) |
 | `replicaCount`, `autoscaling.*`, `podDisruptionBudget.*` | | Scaling |
 
 See `values.yaml` for all options and `examples/` for complete setups:
-`standalone.yaml`, `external-postgresql.yaml`, `cloudnativepg.yaml`, `ingress-tls.yaml`, `high-availability.yaml`, `s3-storage.yaml`.
+`standalone.yaml`, `external-postgresql.yaml`, `cloudnativepg.yaml`, `ingress-tls.yaml`, `high-availability.yaml`, `s3-storage.yaml`, `oidc.yaml`.
 
 ## Notes
 

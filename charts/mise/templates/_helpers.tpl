@@ -198,3 +198,15 @@ false
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/* OIDC client secret from an existing or the chart-managed secret. */}}
+{{- define "mise.oidc.env" -}}
+{{- $oidc := .Values.mise.auth.oidc -}}
+{{- if and $oidc.enabled (or $oidc.existingSecret $oidc.clientSecret) }}
+- name: MISE_OIDC_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ $oidc.existingSecret | default (printf "%s-oidc" (include "mise.fullname" .)) }}
+      key: {{ ternary $oidc.secretKey "client-secret" (ne $oidc.existingSecret "") }}
+{{- end }}
+{{- end -}}
