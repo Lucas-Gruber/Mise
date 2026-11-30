@@ -44,10 +44,26 @@ export const ShoppingMemberInput = z.object({
 
 export const AddRecipeToListBody = z.object({
   recipeId: Id,
+  /** Target yield: servings or pieces, depending on the recipe (default: its own yield). */
   servings: z.number().positive().max(10_000).optional(),
   variantId: Id.nullish(),
   includeOptional: z.boolean().optional(),
 })
+
+/** Several recipes at once; equal ingredients are added up. */
+export const AddRecipesToListBody = z.object({
+  recipes: z.array(AddRecipeToListBody).min(1).max(30),
+})
+
+/** POST /shopping-lists/:id/recipes accepts one recipe or `{ recipes: [...] }`. */
+export const AddToListBody = z.union([AddRecipesToListBody, AddRecipeToListBody])
+
+export interface AddRecipesResult {
+  added: number
+  merged: number
+  skipped: number
+  recipes: { recipeId: string; title: string; servings: number | null }[]
+}
 
 export interface ShoppingItem {
   id: string

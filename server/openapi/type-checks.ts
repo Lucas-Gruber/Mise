@@ -19,7 +19,10 @@ import type {
   RecipeWriteResult,
   getRecipe,
 } from '../domain/recipes/recipe.service'
-import type { listShoppingListMembers } from '../domain/shopping/shopping.service'
+import type {
+  addRecipesToShoppingList,
+  listShoppingListMembers,
+} from '../domain/shopping/shopping.service'
 import type { ApiTokenInfo, createApiToken } from '../domain/tokens/api-tokens'
 import type * as S from './schemas'
 
@@ -60,3 +63,4 @@ check<Documents<ShoppingListSummary, Out<typeof S.ShoppingListSummary>>>()
 check<Documents<ShoppingItem, Out<typeof S.ShoppingItem>>>()
 check<Documents<ShoppingListState, Out<typeof S.ShoppingListState>>>()
 check<Documents<Item<Result<typeof listShoppingListMembers>>, Out<typeof S.ShoppingMember>>>()
+check<Documents<Result<typeof addRecipesToShoppingList>, Out<typeof S.AddRecipesResult>>>()

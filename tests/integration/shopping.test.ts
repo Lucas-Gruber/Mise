@@ -5,6 +5,7 @@ import { closeDb } from '../../server/db/client'
 import { createRecipe } from '../../server/domain/recipes/recipe.service'
 import {
   addRecipeToShoppingList,
+  addRecipesToShoppingList,
   addShoppingListMember,
   applyShoppingOps,
   getShoppingListState,
@@ -131,6 +132,62 @@ describe('shopping lists', () => {
     expect(byName('Milch').quantity).toMatchObject({ kind: 'exact', value: 900, unit: 'ml' })
     expect(byName('Salz').quantity).toMatchObject({ kind: 'to_taste' })
     expect(state.items.filter((i) => i.name === 'Salz')).toHaveLength(1)
+  })
+
+  it('adds several recipes at once with servings and pieces and adds up equal ingredients', async () => {
+    const [list] = await listShoppingLists(bob)
+    const rolls = RecipeDocumentInput.parse({
+      title: 'Brötchen',
+      status: 'published',
+      yield: { amount: 6, unit: 'pieces' },
+      ingredientGroups: [
+        {
+          id: 'g',
+          ingredients: [
+            { id: 'flour', name: 'Mehl', quantity: { kind: 'exact', value: 0.5, unit: 'kg' } },
+            { id: 'eggs', name: 'eier', quantity: { kind: 'exact', value: 1, unit: null } },
+            { id: 'salt', name: 'Salz', quantity: { kind: 'exact', value: 1, unit: 'tsp' } },
+          ],
+        },
+      ],
+      steps: [{ id: 's', body: 'Backen.' }],
+    })
+    const { recipe: a } = await createRecipe(bob, pancakes)
+    const { recipe: b } = await createRecipe(bob, rolls)
+    const result = await addRecipesToShoppingList(bob, list!.id, [
+      { recipeId: a.id, servings: 4 }, // ×2: 400 g Mehl, 4 Eier
+      { recipeId: b.id, servings: 12 }, // 12 Stück = ×2: 1 kg Mehl, 2 Eier
+    ])
+    expect(result.recipes).toEqual([
+      { recipeId: a.id, title: 'Pfannkuchen', servings: 4 },
+      { recipeId: b.id, title: 'Brötchen', servings: 12 },
+    ])
+    expect(result.skipped).toBe(2)
+    const state = await getShoppingListState(bob, list!.id)
+    const flour = state.items.filter((i) => i.name === 'Mehl')
+    expect(flour).toHaveLength(1)
+    // g and kg are added up and shown in a sensible unit (1.4 kg).
+    expect(flour[0]!.quantity).toMatchObject({ kind: 'exact', value: 1.4, unit: 'kg' })
+    expect(flour[0]!.sources.map((x) => x.title).sort()).toEqual(['Brötchen', 'Pfannkuchen'])
+    // Name matching ignores case; counts add up.
+    const eggs = state.items.filter((i) => i.name.toLowerCase() === 'eier')
+    expect(eggs).toHaveLength(1)
+    expect(eggs[0]!.quantity).toMatchObject({ kind: 'exact', value: 6 })
+    // "to taste" and "2 TL" are different groups and stay separate entries.
+    expect(state.items.filter((i) => i.name === 'Salz')).toHaveLength(2)
+    // One sync step for the whole batch.
+    expect(new Set(state.items.map((i) => i.changeSeq)).size).toBe(1)
+
+    await expect(addRecipesToShoppingList(bob, list!.id, [])).rejects.toMatchObject({
+      code: 'VALIDATION',
+    })
+    // A recipe the user cannot see aborts the batch before anything is written.
+    const { recipe: hidden } = await createRecipe(eve, pancakes)
+    const before = (await getShoppingListState(bob, list!.id)).changeSeq
+    await expect(
+      addRecipesToShoppingList(bob, list!.id, [{ recipeId: a.id }, { recipeId: hidden.id }]),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect((await getShoppingListState(bob, list!.id)).changeSeq).toBe(before)
   })
 
   it('shares lists and enforces membership', async () => {

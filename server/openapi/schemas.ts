@@ -297,6 +297,17 @@ export const ShoppingListState = z
   })
   .meta({ id: 'ShoppingListState' })
 
+export const AddRecipesResult = z
+  .object({
+    added: z.number().int().describe('New list entries.'),
+    merged: z.number().int().describe('Ingredients added up with an existing open entry.'),
+    skipped: z.number().int().describe('Optional, alternative or other-variant ingredients.'),
+    recipes: z.array(
+      z.object({ recipeId: Id, title: z.string(), servings: z.number().nullable() }),
+    ),
+  })
+  .meta({ id: 'AddRecipesResult' })
+
 export const ShoppingMember = z.object({
   userId: Id,
   displayName: z.string(),

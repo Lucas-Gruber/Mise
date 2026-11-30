@@ -22,7 +22,11 @@ import {
   patchRecipe,
   removeRecipeFromCookbook,
 } from '../domain/recipes/recipe.service'
-import { addRecipeToShoppingList, listShoppingLists } from '../domain/shopping/shopping.service'
+import {
+  addRecipeToShoppingList,
+  addRecipesToShoppingList,
+  listShoppingLists,
+} from '../domain/shopping/shopping.service'
 import { getUserPreferences, listKitchenEquipment } from '../domain/users/preferences'
 import type { ActorContext } from '../permissions/actor'
 import { MCP_INSTRUCTIONS, RECIPE_GUIDE } from './instructions'
@@ -498,6 +502,41 @@ export function createMcpServer(actor: ActorContext, version: string, baseUrl = 
           includeOptional: a.includeOptional,
         })
         return { listId, ...result }
+      },
+    ),
+  )
+
+  server.registerTool(
+    'add_recipes_to_shopping_list',
+    {
+      title: 'Add several recipes to shopping list',
+      description:
+        'Adds the ingredients of several recipes at once (e.g. a meal plan). `servings` is the ' +
+        'target yield of each recipe – servings or pieces, depending on its yield unit. Equal ' +
+        'ingredients are added up across the recipes and with open items already on the list ' +
+        '(compatible units like g and kg are converted).',
+      inputSchema: {
+        recipes: z
+          .array(
+            z.object({
+              recipeId: Id,
+              servings: z.number().positive().max(10_000).optional(),
+              includeOptional: z.boolean().optional(),
+            }),
+          )
+          .min(1)
+          .max(30),
+        listId: Id.optional().describe("Target list; defaults to the user's first list."),
+      },
+      annotations: write,
+    },
+    run(
+      async (a: {
+        recipes: { recipeId: string; servings?: number; includeOptional?: boolean }[]
+        listId?: string
+      }) => {
+        const listId = a.listId ?? (await listShoppingLists(actor))[0]!.id
+        return { listId, ...(await addRecipesToShoppingList(actor, listId, a.recipes)) }
       },
     ),
   )

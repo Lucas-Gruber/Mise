@@ -20,7 +20,7 @@ import {
   RecipeWriteBody,
 } from '#shared/schemas/recipe-api'
 import {
-  AddRecipeToListBody,
+  AddToListBody,
   ShoppingListNameInput,
   ShoppingListStateQuery,
   ShoppingMemberInput,
@@ -487,11 +487,15 @@ op({
   method: 'post',
   path: '/api/v1/shopping-lists/{id}/recipes',
   tag: 'Shopping',
-  summary: 'Add the ingredients of a recipe',
-  description: 'Scaled to `servings`; equal ingredients are merged.',
+  summary: 'Add the ingredients of one or several recipes',
+  description:
+    'Body: one recipe `{ recipeId, servings }` or several `{ recipes: [...] }` (max. 30). ' +
+    '`servings` is the target yield – servings or pieces, depending on the recipe. Equal ' +
+    'ingredients (same name, compatible unit such as g and kg) are added up, also with open ' +
+    'entries already on the list.',
   auth: 'shopping:write',
-  body: AddRecipeToListBody,
-  responses: { 200: { description: 'New state', schema: S.ShoppingListState } },
+  body: AddToListBody,
+  responses: { 200: { description: 'What was added', schema: S.AddRecipesResult } },
 })
 op({
   method: 'get',

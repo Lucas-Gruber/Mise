@@ -11,6 +11,7 @@ import {
 } from '#shared/quantity'
 import type { Quantity } from '#shared/schemas/quantity'
 import type {
+  AddRecipesResult,
   ShoppingItem,
   ShoppingListState,
   ShoppingListSummary,
@@ -27,7 +28,7 @@ import {
 } from '../../db/schema'
 import { requireScope, type ActorContext } from '../../permissions/actor'
 import { recordAudit } from '../audit/audit'
-import { conflict, forbidden, notFound } from '../errors'
+import { conflict, forbidden, notFound, validationError } from '../errors'
 import { getRecipe } from '../recipes/recipe.service'
 
 type ItemRow = typeof shoppingListItems.$inferSelect
@@ -435,17 +436,15 @@ export async function applyShoppingOps(
  * skipped by default; compatible amounts of the same ingredient are merged (e.g. 200 g + 0.3 kg).
  * Mass and volume are never merged with each other.
  */
-export async function addRecipeToShoppingList(
-  actor: ActorContext,
-  listId: string,
-  input: {
-    recipeId: string
-    servings?: number
-    variantId?: string | null
-    includeOptional?: boolean
-  },
-) {
-  requireScope(actor, 'shopping:write')
+export interface AddRecipeInput {
+  recipeId: string
+  /** Target yield (servings or pieces, depending on the recipe); default: the recipe's yield. */
+  servings?: number
+  variantId?: string | null
+  includeOptional?: boolean
+}
+
+async function prepareRecipe(actor: ActorContext, input: AddRecipeInput) {
   const recipe = await getRecipe(actor, input.recipeId)
   const factor =
     recipe.yield && recipe.yield.scalable !== false && input.servings
@@ -453,14 +452,44 @@ export async function addRecipeToShoppingList(
       : 1
   const variantId =
     input.variantId ?? recipe.variants.find((v) => v.isBase)?.id ?? recipe.variants[0]?.id ?? null
-  const ingredients = recipe.ingredientGroups
-    .flatMap((g) => g.ingredients)
-    .filter(
-      (i) =>
-        !i.alternativeOf &&
-        (input.includeOptional || !i.optional) &&
-        (!i.variantId || !variantId || i.variantId === variantId),
-    )
+  const all = recipe.ingredientGroups.flatMap((g) => g.ingredients)
+  const ingredients = all.filter(
+    (i) =>
+      !i.alternativeOf &&
+      (input.includeOptional || !i.optional) &&
+      (!i.variantId || !variantId || i.variantId === variantId),
+  )
+  return { input, recipe, factor, ingredients, skipped: all.length - ingredients.length }
+}
+
+/** Adds one recipe; see {@link addRecipesToShoppingList}. */
+export type { AddRecipesResult }
+
+export async function addRecipeToShoppingList(
+  actor: ActorContext,
+  listId: string,
+  input: AddRecipeInput,
+): Promise<AddRecipesResult> {
+  return addRecipesToShoppingList(actor, listId, [input])
+}
+
+/**
+ * Adds the scaled ingredients of several recipes in one transaction. Equal ingredients (same
+ * normalized name and compatible unit, e.g. g and kg) are added up – across the recipes and with
+ * open entries already on the list; every entry keeps its recipe sources.
+ */
+export async function addRecipesToShoppingList(
+  actor: ActorContext,
+  listId: string,
+  inputs: AddRecipeInput[],
+): Promise<AddRecipesResult> {
+  requireScope(actor, 'shopping:write')
+  if (!inputs.length) {
+    throw validationError([{ path: ['recipes'], code: 'empty', message: 'No recipes given' }])
+  }
+  // Load (and permission-check) every recipe before writing anything.
+  const prepared: Awaited<ReturnType<typeof prepareRecipe>>[] = []
+  for (const input of inputs) prepared.push(await prepareRecipe(actor, input))
 
   let added = 0
   let merged = 0
@@ -469,84 +498,93 @@ export async function addRecipeToShoppingList(
     const seq = await bumpSeq(tx, listId)
     let sortKey = await lastSortKey(tx, listId)
     const now = new Date()
-    for (const ing of ingredients) {
-      const quantity = scaledToQuantity(scaleQuantity(ing.quantity, factor))
-      const nameKey = normalizeNameKey(ing.name)
-      const group = mergeGroup(quantity)
-      const [existing] = await tx
-        .select()
-        .from(shoppingListItems)
-        .where(
-          and(
-            eq(shoppingListItems.listId, listId),
-            eq(shoppingListItems.nameKey, nameKey),
-            eq(shoppingListItems.mergeGroup, group),
-            eq(shoppingListItems.checked, false),
-            isNull(shoppingListItems.deletedAt),
-          ),
-        )
-        .limit(1)
-      let itemId: string
-      if (existing) {
-        const current = fromColumns(existing)
-        const sum = current ? addQuantities(current, quantity) : null
-        if (sum)
-          await tx
-            .update(shoppingListItems)
-            .set({ ...toColumns(sum), displayText: null, changeSeq: seq, updatedAt: now })
-            .where(eq(shoppingListItems.id, existing.id))
-        else
-          await tx
-            .update(shoppingListItems)
-            .set({ changeSeq: seq, updatedAt: now })
-            .where(eq(shoppingListItems.id, existing.id))
-        itemId = existing.id
-        merged++
-      } else {
-        itemId = uuidv7()
-        sortKey = generateKeyBetween(sortKey, null)
-        await tx.insert(shoppingListItems).values({
-          id: itemId,
-          listId,
-          sortKey,
-          name: ing.name,
-          nameKey,
-          ...toColumns(quantity),
-          mergeGroup: group,
-          category: categorize(ing.name, ing.shoppingCategory),
-          createdBy: actor.userId,
-          changeSeq: seq,
+    for (const { input, recipe, factor, ingredients } of prepared) {
+      for (const ing of ingredients) {
+        const quantity = scaledToQuantity(scaleQuantity(ing.quantity, factor))
+        const nameKey = normalizeNameKey(ing.name)
+        const group = mergeGroup(quantity)
+        const [existing] = await tx
+          .select()
+          .from(shoppingListItems)
+          .where(
+            and(
+              eq(shoppingListItems.listId, listId),
+              eq(shoppingListItems.nameKey, nameKey),
+              eq(shoppingListItems.mergeGroup, group),
+              eq(shoppingListItems.checked, false),
+              isNull(shoppingListItems.deletedAt),
+            ),
+          )
+          .limit(1)
+        let itemId: string
+        if (existing) {
+          const current = fromColumns(existing)
+          const sum = current ? addQuantities(current, quantity) : null
+          if (sum)
+            await tx
+              .update(shoppingListItems)
+              .set({ ...toColumns(sum), displayText: null, changeSeq: seq, updatedAt: now })
+              .where(eq(shoppingListItems.id, existing.id))
+          else
+            await tx
+              .update(shoppingListItems)
+              .set({ changeSeq: seq, updatedAt: now })
+              .where(eq(shoppingListItems.id, existing.id))
+          itemId = existing.id
+          merged++
+        } else {
+          itemId = uuidv7()
+          sortKey = generateKeyBetween(sortKey, null)
+          await tx.insert(shoppingListItems).values({
+            id: itemId,
+            listId,
+            sortKey,
+            name: ing.name,
+            nameKey,
+            ...toColumns(quantity),
+            mergeGroup: group,
+            category: categorize(ing.name, ing.shoppingCategory),
+            createdBy: actor.userId,
+            changeSeq: seq,
+          })
+          added++
+        }
+        await tx.insert(shoppingListItemSources).values({
+          itemId,
+          recipeId: recipe.id,
+          ingredientId: ing.id,
+          recipeTitleSnapshot: recipe.title,
+          servings: input.servings ?? recipe.yield?.amount ?? null,
+          scaleFactor: factor,
+          qKind: quantity.kind,
+          qValue: quantity.kind === 'exact' ? quantity.value : null,
+          qMin: quantity.kind === 'range' ? quantity.min : null,
+          qMax: quantity.kind === 'range' ? quantity.max : null,
+          unit: quantity.unit ?? null,
+          addedBy: actor.userId,
         })
-        added++
       }
-      await tx.insert(shoppingListItemSources).values({
-        itemId,
-        recipeId: recipe.id,
-        ingredientId: ing.id,
-        recipeTitleSnapshot: recipe.title,
-        servings: input.servings ?? recipe.yield?.amount ?? null,
-        scaleFactor: factor,
-        qKind: quantity.kind,
-        qValue: quantity.kind === 'exact' ? quantity.value : null,
-        qMin: quantity.kind === 'range' ? quantity.min : null,
-        qMax: quantity.kind === 'range' ? quantity.max : null,
-        unit: quantity.unit ?? null,
-        addedBy: actor.userId,
-      })
     }
   })
-  await recordAudit({
-    action: 'shopping.recipe.add',
-    result: 'success',
-    actorUserId: actor.userId,
-    targetType: 'recipe',
-    targetId: recipe.id,
-    requestId: actor.requestId,
-    metadata: { added, merged },
-  })
+  for (const { recipe } of prepared) {
+    await recordAudit({
+      action: 'shopping.recipe.add',
+      result: 'success',
+      actorUserId: actor.userId,
+      targetType: 'recipe',
+      targetId: recipe.id,
+      requestId: actor.requestId,
+      metadata: { listId },
+    })
+  }
   return {
     added,
     merged,
-    skipped: recipe.ingredientGroups.flatMap((g) => g.ingredients).length - ingredients.length,
+    skipped: prepared.reduce((n, p) => n + p.skipped, 0),
+    recipes: prepared.map(({ input, recipe }) => ({
+      recipeId: recipe.id,
+      title: recipe.title,
+      servings: input.servings ?? recipe.yield?.amount ?? null,
+    })),
   }
 }
