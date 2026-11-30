@@ -171,7 +171,10 @@ export default defineNuxtConfig({
     // Serve Lucide icons from the locally installed collection, no remote icon API.
     serverBundle: { collections: ['lucide'] },
     clientBundle: {
-      scan: { globInclude: ['app/**/*.{vue,ts}'], globExclude: ['node_modules', '.nuxt'] },
+      scan: {
+        globInclude: ['app/**/*.{vue,ts}', 'shared/**/*.ts'],
+        globExclude: ['node_modules', '.nuxt'],
+      },
     },
     provider: 'none',
   },

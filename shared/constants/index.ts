@@ -42,17 +42,17 @@ export const ALERT_KIND_META: Readonly<
   tip: { labels: { de: 'Tipp', en: 'Tip' }, icon: 'i-lucide-lightbulb', marker: 'TIP' },
   important: {
     labels: { de: 'Wichtig', en: 'Important' },
-    icon: 'i-lucide-message-square-warning',
+    icon: 'i-lucide-message-square-exclamation-point',
     marker: 'IMPORTANT',
   },
   warning: {
     labels: { de: 'Warnung', en: 'Warning' },
-    icon: 'i-lucide-triangle-alert',
+    icon: 'i-lucide-triangle-exclamation-point',
     marker: 'WARNING',
   },
   caution: {
     labels: { de: 'Vorsicht', en: 'Caution' },
-    icon: 'i-lucide-octagon-alert',
+    icon: 'i-lucide-octagon-exclamation-point',
     marker: 'CAUTION',
   },
 }
