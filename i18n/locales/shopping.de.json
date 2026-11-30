@@ -40,6 +40,30 @@
     "removeRecipe": "{title} entfernen",
     "addSelected": "{n} Rezept hinzufügen | {n} Rezepte hinzufügen",
     "recipesAdded": "{n} Rezept übernommen | {n} Rezepte übernommen",
-    "recipesAddedDetail": "{added} neu, {merged} zusammengerechnet"
+    "recipesAddedDetail": "{added} neu, {merged} zusammengerechnet",
+    "sharing": {
+      "title": "„{name}“ teilen",
+      "hint": "Alle Mitglieder sehen die Liste und können Einträge hinzufügen, abhaken und löschen.",
+      "add": "Person hinzufügen",
+      "addHint": "E-Mail-Adresse oder Benutzername eines bestehenden Kontos auf diesem Server.",
+      "submit": "Liste teilen",
+      "leave": "Liste verlassen",
+      "roles": {
+        "owner": "Eigentümer",
+        "editor": "Mitglied"
+      }
+    },
+    "actions": "Listenaktionen",
+    "share": "Teilen",
+    "newList": "Neue Liste",
+    "rename": "Umbenennen",
+    "delete": "Liste löschen",
+    "listName": "Name der Liste",
+    "newListTitle": "Neue Einkaufsliste",
+    "renameTitle": "Liste umbenennen",
+    "save": "Speichern",
+    "deleteConfirm": "„{name}“ mit allen Einträgen löschen? Das betrifft auch alle Mitglieder.",
+    "deleted": "Liste gelöscht",
+    "left": "Du hast die Liste verlassen"
   }
 }

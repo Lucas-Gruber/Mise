@@ -66,20 +66,176 @@ const selectedList = computed({
   set: (id: string | undefined) => (listId.value = id ?? null),
 })
 const listOptions = computed(() => lists.value.items.map((l) => ({ value: l.id, label: l.name })))
+
+// ------------------------------------------------------------ list management
+const toast = useToast()
+const currentSummary = computed(() => lists.value.items.find((l) => l.id === listId.value) ?? null)
+const membersOpen = ref(false)
+const nameOpen = ref(false)
+const nameMode = ref<'create' | 'rename'>('create')
+const nameValue = ref('')
+const nameError = ref<string | null>(null)
+const namePending = ref(false)
+const deleteOpen = ref(false)
+
+async function reloadLists(selectId?: string | null) {
+  await refreshNuxtData('shopping-lists')
+  if (selectId !== undefined) listId.value = selectId
+  if (!lists.value.items.some((l) => l.id === listId.value)) {
+    listId.value = lists.value.items[0]?.id ?? null
+  }
+  await sync()
+}
+
+function openName(mode: 'create' | 'rename') {
+  nameMode.value = mode
+  nameValue.value = mode === 'rename' ? (currentSummary.value?.name ?? '') : ''
+  nameError.value = null
+  nameOpen.value = true
+}
+
+async function saveName() {
+  const name = nameValue.value.trim()
+  if (!name) return
+  namePending.value = true
+  nameError.value = null
+  try {
+    if (nameMode.value === 'create') {
+      const created = await $fetch<ShoppingListSummary>('/api/v1/shopping-lists', {
+        method: 'POST',
+        body: { name },
+      })
+      await reloadLists(created.id)
+    } else if (listId.value) {
+      await $fetch(`/api/v1/shopping-lists/${listId.value}`, { method: 'PATCH', body: { name } })
+      await reloadLists()
+    }
+    nameOpen.value = false
+  } catch (e) {
+    nameError.value = apiErrorMessage(e, t('auth.errors.generic'))
+  } finally {
+    namePending.value = false
+  }
+}
+
+async function deleteList() {
+  if (!listId.value) return
+  try {
+    await $fetch(`/api/v1/shopping-lists/${listId.value}`, { method: 'DELETE' })
+    deleteOpen.value = false
+    toast.add({ title: t('shoppingList.deleted'), icon: 'i-lucide-trash-2' })
+    await reloadLists(null)
+  } catch (e) {
+    toast.add({ title: apiErrorMessage(e, t('auth.errors.generic')), color: 'error' })
+  }
+}
+
+async function onLeft() {
+  toast.add({ title: t('shoppingList.left'), icon: 'i-lucide-log-out' })
+  await reloadLists(null)
+}
+
+const menuItems = computed(() => {
+  const current = currentSummary.value
+  return [
+    [
+      ...(current
+        ? [
+            {
+              label: t('shoppingList.share'),
+              icon: 'i-lucide-users',
+              onSelect: () => (membersOpen.value = true),
+            },
+            {
+              label: t('shoppingList.rename'),
+              icon: 'i-lucide-pencil',
+              onSelect: () => openName('rename'),
+            },
+          ]
+        : []),
+      {
+        label: t('shoppingList.newList'),
+        icon: 'i-lucide-list-plus',
+        onSelect: () => openName('create'),
+      },
+    ],
+    ...(current?.role === 'owner'
+      ? [
+          [
+            {
+              label: t('shoppingList.delete'),
+              icon: 'i-lucide-trash-2',
+              color: 'error' as const,
+              onSelect: () => (deleteOpen.value = true),
+            },
+          ],
+        ]
+      : []),
+  ]
+})
 </script>
 
 <template>
   <div>
     <AppPageHeader :title="t('nav.shopping')">
-      <template v-if="lists.items.length > 1" #actions>
+      <template #actions>
         <USelect
+          v-if="lists.items.length > 1"
           v-model="selectedList"
           :items="listOptions"
           :aria-label="t('shoppingList.choose')"
           class="w-44"
         />
+        <UDropdownMenu :items="menuItems" :content="{ align: 'end' }">
+          <UButton
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-ellipsis"
+            :aria-label="t('shoppingList.actions')"
+            :disabled="!online"
+          />
+        </UDropdownMenu>
       </template>
     </AppPageHeader>
+
+    <ShoppingMembersSheet
+      v-if="currentSummary"
+      v-model:open="membersOpen"
+      :list="currentSummary"
+      @changed="reloadLists()"
+      @left="onLeft"
+    />
+    <AppSheet
+      v-model:open="nameOpen"
+      :title="
+        nameMode === 'create' ? t('shoppingList.newListTitle') : t('shoppingList.renameTitle')
+      "
+    >
+      <form class="space-y-4" novalidate @submit.prevent="saveName">
+        <UFormField :label="t('shoppingList.listName')" name="name">
+          <UInput v-model="nameValue" size="xl" class="w-full" maxlength="80" autofocus />
+        </UFormField>
+        <p v-if="nameError" role="alert" class="text-sm text-error">{{ nameError }}</p>
+        <UButton type="submit" block size="xl" :loading="namePending" :disabled="!nameValue.trim()">
+          {{ t('shoppingList.save') }}
+        </UButton>
+      </form>
+    </AppSheet>
+    <AppSheet v-model:open="deleteOpen" :title="t('shoppingList.delete')">
+      <p class="text-toned">
+        {{ t('shoppingList.deleteConfirm', { name: currentSummary?.name ?? '' }) }}
+      </p>
+      <template #footer>
+        <div class="flex w-full gap-2">
+          <UButton color="neutral" variant="outline" block size="lg" @click="deleteOpen = false">
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton color="error" block size="lg" icon="i-lucide-trash-2" @click="deleteList">
+            {{ t('shoppingList.delete') }}
+          </UButton>
+        </div>
+      </template>
+    </AppSheet>
 
     <p
       v-if="!online || pending"
@@ -89,9 +245,14 @@ const listOptions = computed(() => lists.value.items.map((l) => ({ value: l.id, 
       <UIcon :name="online ? 'i-lucide-refresh-cw' : 'i-lucide-cloud-off'" class="size-4" />
       {{ online ? t('shoppingList.syncing', { n: pending }, pending) : t('shoppingList.offline') }}
     </p>
-    <p v-if="list?.shared" class="mb-4 flex items-center gap-2 text-sm text-muted">
+    <button
+      v-if="list?.shared"
+      type="button"
+      class="mb-4 flex items-center gap-2 text-sm text-muted hover:text-default"
+      @click="membersOpen = true"
+    >
       <UIcon name="i-lucide-users" class="size-4" />{{ t('shoppingList.shared') }}
-    </p>
+    </button>
 
     <form
       class="sticky top-0 z-20 -mx-4 mb-4 bg-default/95 px-4 pt-1 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6"

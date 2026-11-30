@@ -40,6 +40,30 @@
     "removeRecipe": "Remove {title}",
     "addSelected": "Add {n} recipe | Add {n} recipes",
     "recipesAdded": "{n} recipe added | {n} recipes added",
-    "recipesAddedDetail": "{added} new, {merged} added up"
+    "recipesAddedDetail": "{added} new, {merged} added up",
+    "sharing": {
+      "title": "Share “{name}”",
+      "hint": "All members see the list and can add, check off and delete items.",
+      "add": "Add a person",
+      "addHint": "E-mail address or username of an existing account on this server.",
+      "submit": "Share list",
+      "leave": "Leave list",
+      "roles": {
+        "owner": "Owner",
+        "editor": "Member"
+      }
+    },
+    "actions": "List actions",
+    "share": "Share",
+    "newList": "New list",
+    "rename": "Rename",
+    "delete": "Delete list",
+    "listName": "List name",
+    "newListTitle": "New shopping list",
+    "renameTitle": "Rename list",
+    "save": "Save",
+    "deleteConfirm": "Delete “{name}” with all items? This affects all members.",
+    "deleted": "List deleted",
+    "left": "You left the list"
   }
 }
