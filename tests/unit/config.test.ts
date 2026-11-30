@@ -50,3 +50,12 @@ describe('valkey configuration', () => {
     expect(() => loadConfig({ ...base, MISE_VALKEY_URL: 'http://valkey' })).toThrow(/redis/)
   })
 })
+
+describe('rate limit multiplier', () => {
+  it('defaults to 1 and accepts positive integers only', () => {
+    const base = { DATABASE_URL: 'postgres://x@localhost/x' }
+    expect(loadConfig(base).rateLimitMultiplier).toBe(1)
+    expect(loadConfig({ ...base, MISE_RATE_LIMIT_MULTIPLIER: '5' }).rateLimitMultiplier).toBe(5)
+    expect(() => loadConfig({ ...base, MISE_RATE_LIMIT_MULTIPLIER: '0' })).toThrow()
+  })
+})

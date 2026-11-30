@@ -61,7 +61,8 @@ export async function checkRateLimit(key: string, limit: number, windowMs: numbe
     }
   }
   result ??= countInMemory(key, windowMs)
-  if (result.count > limit) throw rateLimited(Math.max(1, Math.ceil(result.resetInMs / 1000)))
+  if (result.count > limit * useMiseConfig().rateLimitMultiplier)
+    throw rateLimited(Math.max(1, Math.ceil(result.resetInMs / 1000)))
 }
 
 export function resetRateLimits() {

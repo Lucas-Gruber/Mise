@@ -39,6 +39,8 @@ export default defineConfig({
         env: {
           DATABASE_URL: databaseUrl,
           MISE_REGISTRATION: 'open',
+          // The suite signs in and registers far more often than people do.
+          MISE_RATE_LIMIT_MULTIPLIER: '20',
         },
         timeout: 300_000,
       },

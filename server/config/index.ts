@@ -52,6 +52,8 @@ const ConfigSchema = z.object({
     .regex(/^rediss?:\/\//, 'must start with redis:// or rediss://')
     .optional(),
   valkeyPrefix: z.string().max(50).default('mise:'),
+  /** Multiplies all rate limits, e.g. when many users share one IP address (office, NAT). */
+  rateLimitMultiplier: z.coerce.number().int().min(1).max(1000).default(1),
 })
 
 /**
@@ -127,6 +129,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
     mediaImportAllowPrivate: env.MISE_MEDIA_IMPORT_ALLOW_PRIVATE || undefined,
     valkeyUrl: valkeyUrlFromEnv(env),
     valkeyPrefix: env.MISE_VALKEY_PREFIX || undefined,
+    rateLimitMultiplier: env.MISE_RATE_LIMIT_MULTIPLIER || undefined,
   })
   if (parsed.success && parsed.data.storage === 's3') {
     const missing = (
