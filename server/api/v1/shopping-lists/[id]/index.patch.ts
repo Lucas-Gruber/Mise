@@ -1,8 +1,8 @@
-import { z } from 'zod'
+import { ShoppingListNameInput } from '#shared/schemas/shopping'
 import { renameShoppingList } from '../../../../domain/shopping/shopping.service'
 
 export default defineApiHandler(async (event) => {
   const actor = useActor(event)
-  const { name } = await readValidated(event, z.object({ name: z.string().trim().min(1).max(80) }))
+  const { name } = await readValidated(event, ShoppingListNameInput)
   return renameShoppingList(actor, uuidParam(event, 'id'), name)
 })

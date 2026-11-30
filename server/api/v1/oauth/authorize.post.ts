@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { OAuthConsentInput } from '#shared/schemas/tokens'
 import {
   approveAuthorization,
   denyRedirect,
@@ -7,13 +7,11 @@ import {
 } from '../../../domain/oauth/oauth.service'
 import { mcpResourceUrl } from '../../../utils/url'
 
-const Body = z.object({ approve: z.boolean(), params: z.record(z.string(), z.string()) })
-
 /** Consent decision from the signed-in user (session + CSRF origin check). */
 export default defineApiHandler(async (event) => {
   const actor = useActor(event)
   if (actor.via !== 'session') throw createError({ statusCode: 403 })
-  const { approve, params: q } = await readValidated(event, Body)
+  const { approve, params: q } = await readValidated(event, OAuthConsentInput)
   try {
     const request = await validateAuthorizeRequest(
       {

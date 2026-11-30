@@ -30,6 +30,18 @@ export const ShoppingOpsBody = z.object({
   sinceSeq: z.number().int().min(0).optional(),
 })
 
+export const ShoppingListNameInput = z.object({ name: z.string().trim().min(1).max(80) })
+
+export const ShoppingListStateQuery = z.object({
+  /** Return only changes after this sequence number (incl. deletions). */
+  sinceSeq: z.coerce.number().int().min(0).optional(),
+})
+
+export const ShoppingMemberInput = z.object({
+  /** E-mail address or username of an existing account. */
+  identifier: z.string().trim().min(1).max(254),
+})
+
 export const AddRecipeToListBody = z.object({
   recipeId: Id,
   servings: z.number().positive().max(10_000).optional(),

@@ -36,6 +36,15 @@ export const ChangePasswordInput = z.object({
   newPassword: Password,
 })
 
+export const CreateInvitationInput = z.object({
+  /** Optional: only this e-mail address may use the invitation. */
+  email: z.email().max(254).nullish(),
+  role: z.enum(['admin', 'user']).optional(),
+  maxUses: z.number().int().min(1).max(100).optional(),
+  expiresInDays: z.number().int().min(1).max(90).optional(),
+})
+export type CreateInvitationInput = z.infer<typeof CreateInvitationInput>
+
 export interface SessionInfo {
   user: {
     id: string
