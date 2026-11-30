@@ -71,5 +71,5 @@ Alle Tools nutzen dieselben Domain-Services und Berechtigungsprüfungen wie Web-
 - Authorization Code + **PKCE S256 (Pflicht)**, Redirect-URIs nur HTTPS oder Loopback, exakter Abgleich
 - `resource` (RFC 8707) muss – falls angegeben – `https://<domain>/mcp` sein; Access-Tokens sind daran gebunden und werden von der REST-API abgelehnt
 - Access-Token 1 Stunde, Refresh-Token 30 Tage mit Rotation; Wiederverwendung eines rotierten Refresh-Tokens widerruft die gesamte Verbindung
-- Scopes: `recipes:read`, `recipes:write`, `cookbooks:read`, `cookbooks:write`, `profile:read` (Standard bei fehlender Angabe) sowie `shopping:write`
+- Scopes: `recipes:read`, `recipes:write`, `cookbooks:read`, `cookbooks:write`, `shopping:write`, `profile:read` (alle zusammen sind der Standard bei fehlender Angabe)
 - Die OAuth-Autorisierung von MCP-Clients ist unabhängig von einer (optionalen) OIDC-Anmeldung.
