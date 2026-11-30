@@ -21,7 +21,7 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 | Bereich                                                       | Status | Anmerkung                                                                                                   |
 | ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
-| Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`                                |
+| Lokale Konten (Registrierung, Login, Logout, Passwortwechsel) | ✅     | erster Benutzer wird Administrator; `MISE_REGISTRATION=open\|invite\|closed`; Passwortwechsel im Profil     |
 | Sessions, CSRF, Rate Limiting, Audit-Log                      | 🟡     | Rate Limiting aktuell im Prozessspeicher (pro Instanz); Valkey-Variante für mehrere Replikate offen         |
 | Einladungen                                                   | ✅     | Einladungslinks für Administratoren (E-Mail-Bindung, Ablauf, Nutzungen), Verwaltung im Profil               |
 | OIDC / SSO                                                    | ⬜     |                                                                                                             |
@@ -78,4 +78,4 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Medien (Local Storage / S3)                   | ✅     | WebP-Varianten ohne Metadaten, Berechtigungsprüfung je Bild, Aufräumen ungenutzter Uploads; Helm: PVC oder S3; S3 nur gegen Unit-Tests der Signatur geprüft, nicht gegen echten Bucket |
 | OIDC / SSO                                    | ⬜     |                                                                                                                                                                                        |
 | OpenAPI-Dokument                              | ✅     | aus den Zod-Schemas erzeugt; Test auf Vollständigkeit und Spezifikationskonformität                                                                                                    |
-| Admin-CLI (Passwort zurücksetzen)             | ⬜     |                                                                                                                                                                                        |
+| Admin-CLI (Passwort zurücksetzen)             | ✅     | `reset-password` (mit erzwungenem Passwortwechsel), `set-role`, `set-status`, `list-users`; im Image unter `node .output/server/admin.ts`                                              |

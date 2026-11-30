@@ -102,4 +102,22 @@ docker run --rm -v mise_media:/data -v "$PWD":/backup alpine tar czf /backup/mis
 
 ## Administrativer Notfallzugang
 
-Mise funktioniert ohne externen Identity Provider. Das erste Konto wird Administrator; weitere Administratoren können über Einladungen mit Admin-Rolle angelegt werden. Ein Kommandozeilen-Werkzeug zum Zurücksetzen von Passwörtern ist geplant (siehe Roadmap); bis dahin kann ein Administrator in der Datenbank über `password_credentials` nur mit einem neu erzeugten argon2id-Hash eingreifen.
+Mise funktioniert ohne externen Identity Provider. Das erste Konto wird Administrator; weitere Administratoren können über Einladungen mit Admin-Rolle angelegt werden. Für Notfälle (z. B. der einzige Administrator hat sein Passwort vergessen) gibt es eine **Admin-CLI**, die direkt auf der Datenbank arbeitet. Der Mise-Server muss dafür nicht laufen; die Datenbankverbindung wird wie beim Server über `DATABASE_URL` bzw. `DATABASE_HOST`/`…` konfiguriert.
+
+```bash
+# Docker Compose
+docker compose exec mise node .output/server/admin.ts reset-password ada@example.com
+# Kubernetes
+kubectl -n mise exec deploy/mise -- node .output/server/admin.ts reset-password ada@example.com
+# Entwicklung
+pnpm admin reset-password ada@example.com
+```
+
+| Befehl                                                                         | Wirkung                                                                                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list-users [--admins]`                                                        | Konten auflisten                                                                                                                                                          |
+| `reset-password <E-Mail\|Benutzername> [--password-stdin] [--no-force-change]` | Erzeugt ein zufälliges Passwort und gibt es einmal aus (oder liest es von stdin), meldet alle Sitzungen ab. Beim nächsten Login muss ein eigenes Passwort gewählt werden. |
+| `set-role <E-Mail\|Benutzername> <admin\|user>`                                | Rolle ändern; der letzte aktive Administrator kann nicht herabgestuft werden                                                                                              |
+| `set-status <E-Mail\|Benutzername> <active\|disabled>`                         | Konto sperren oder entsperren; Sperren meldet alle Sitzungen ab; der letzte aktive Administrator kann nicht gesperrt werden                                               |
+
+Solange nach einem Reset ein neues Passwort gewählt werden muss, lehnt der Server mit dieser Sitzung alle anderen API-Aufrufe ab (`403`, `reason: password_change_required`); die App führt direkt zum Passwortwechsel im Profil. Bestehende API-Tokens des Kontos bleiben gültig – bei Verdacht auf Missbrauch im Profil widerrufen. Alle CLI-Aktionen werden im Audit-Log festgehalten (`admin_cli.*`).

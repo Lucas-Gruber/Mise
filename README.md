@@ -2,7 +2,7 @@
 
 Personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration – fully self-hostable.
 
-> **Status:** pre-release, not yet published as a release. Usable today: local accounts with invitations, cookbooks with sharing, structured recipes with editor, images, cooking mode with timers, shopping list (offline-capable), MCP server with OAuth for ChatGPT, REST API with OpenAPI, Docker/Compose/Helm. Not yet: OIDC/SSO, Valkey for multi-replica rate limits, admin CLI. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the honest, detailed status.
+> **Status:** pre-release, not yet published as a release. Usable today: local accounts with invitations, cookbooks with sharing, structured recipes with editor, images, cooking mode with timers, shopping list (offline-capable), MCP server with OAuth for ChatGPT, REST API with OpenAPI, Docker/Compose/Helm. Not yet: OIDC/SSO, Valkey for multi-replica rate limits. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the honest, detailed status.
 
 ## Documentation
 
@@ -43,6 +43,7 @@ pnpm dev
 | `pnpm test:e2e`                                   | Playwright (iPhone + desktop) against a production build (`E2E_DATABASE_URL`, default `…/mise_e2e`)                                        |
 | `pnpm db:generate`                                | Generate a migration from schema changes                                                                                                   |
 | `pnpm db:migrate`                                 | Apply migrations (advisory-locked, safe with several instances)                                                                            |
+| `pnpm admin <command>`                            | Emergency admin CLI (reset password, roles, status), see `docs/DEPLOYMENT.md`                                                              |
 | `pnpm icons`                                      | Regenerate all app icons from the brand mark                                                                                               |
 
 Health probes: `GET /api/health/live` and `GET /api/health/ready` (503 until startup and migrations have finished). API description: `GET /api/v1/openapi.json`.
