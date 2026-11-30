@@ -72,7 +72,7 @@
     "deleteTitle": "Kochbuch löschen?",
     "deleteDescription": "„{title}“ wird für alle Mitglieder gelöscht. Die enthaltenen Rezepte bleiben erhalten.",
     "noRecipesTitle": "Noch keine Rezepte in diesem Kochbuch",
-    "noRecipesDescription": "Füge Rezepte über „Zu Kochbuch hinzufügen“ in der Rezeptansicht hinzu.",
+    "noRecipesDescription": "Lege dein erstes Rezept an oder füge Rezepte über „Zu Kochbuch hinzufügen“ hinzu.",
     "memberCount": "{n} Mitglied | {n} Mitglieder",
     "roles": {
       "owner": "Eigentümer",

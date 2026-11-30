@@ -81,7 +81,13 @@ const filtered = computed(() => Boolean(params.value.q) || filter.value !== 'all
 
 <template>
   <div>
-    <AppPageHeader :title="t('nav.recipes')" />
+    <AppPageHeader :title="t('nav.recipes')">
+      <template #actions>
+        <UButton to="/recipes/new" icon="i-lucide-plus" size="lg">
+          <span class="max-sm:sr-only">{{ t('nav.newRecipe') }}</span>
+        </UButton>
+      </template>
+    </AppPageHeader>
 
     <div
       class="sticky top-0 z-20 -mx-4 mb-4 space-y-3 bg-default/95 px-4 pt-2 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none"
@@ -141,7 +147,11 @@ const filtered = computed(() => Boolean(params.value.q) || filter.value !== 'all
       :icon="filtered ? 'i-lucide-search-x' : 'i-lucide-book-open-text'"
       :title="filtered ? t('recipes.noResults') : t('recipes.emptyTitle')"
       :description="filtered ? t('recipes.noResultsHint') : t('recipes.emptyDescription')"
-    />
+    >
+      <UButton v-if="!filtered" to="/recipes/new" icon="i-lucide-plus" size="lg">
+        {{ t('nav.newRecipe') }}
+      </UButton>
+    </AppEmptyState>
 
     <div v-if="cursor" class="mt-6 flex justify-center">
       <UButton variant="outline" color="neutral" :loading="loadingMore" @click="loadMore">

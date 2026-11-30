@@ -72,7 +72,7 @@
     "deleteTitle": "Delete cookbook?",
     "deleteDescription": "“{title}” will be deleted for all members. Its recipes are kept.",
     "noRecipesTitle": "No recipes in this cookbook yet",
-    "noRecipesDescription": "Add recipes with “Add to cookbook” on a recipe page.",
+    "noRecipesDescription": "Create the first recipe or add recipes with “Add to cookbook”.",
     "memberCount": "{n} member | {n} members",
     "roles": {
       "owner": "Owner",

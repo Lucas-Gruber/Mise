@@ -1486,7 +1486,10 @@ const statusOf = (e: unknown) => {
 
 const stripMeta = (view: Record<string, unknown>) => omit(view, EDITOR_META_KEYS)
 
-export function useRecipeEditor(recipe: RecipeView | null) {
+export function useRecipeEditor(
+  recipe: RecipeView | null,
+  options: { cookbookId?: string | null } = {},
+) {
   const { t, te, locale: i18nLocale } = useI18n()
   const toast = useToast()
   const { user } = useAuth()
@@ -1697,7 +1700,10 @@ export function useRecipeEditor(recipe: RecipeView | null) {
     saving.value = true
     try {
       const result = isNew
-        ? await recipeApi.create(doc, { idempotencyKey })
+        ? await recipeApi.create(doc, {
+            idempotencyKey,
+            ...(options.cookbookId ? { cookbookId: options.cookbookId } : {}),
+          })
         : await recipeApi.update(recipeId!, doc, {
             expectedRevision: baseRevision.value ?? undefined,
             ...(markReviewed.value ? { markReviewed: true } : {}),

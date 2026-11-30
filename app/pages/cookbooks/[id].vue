@@ -35,6 +35,11 @@ const menuItems = computed(() => {
               icon: 'i-lucide-pencil',
               onSelect: () => (editOpen.value = true),
             },
+            {
+              label: t('nav.newRecipe'),
+              icon: 'i-lucide-plus',
+              to: `/recipes/new?cookbook=${c.id}`,
+            },
           ]
         : []),
       {
@@ -149,7 +154,16 @@ async function onLeft() {
       icon="i-lucide-book-open-text"
       :title="t('cookbooks.noRecipesTitle')"
       :description="t('cookbooks.noRecipesDescription')"
-    />
+    >
+      <UButton
+        v-if="cookbook.permissions.edit"
+        :to="`/recipes/new?cookbook=${cookbook.id}`"
+        icon="i-lucide-plus"
+        size="lg"
+      >
+        {{ t('nav.newRecipe') }}
+      </UButton>
+    </AppEmptyState>
 
     <CookbookFormSheet v-model:open="editOpen" :cookbook="cookbook" @saved="() => refresh()" />
     <CookbookMembersSheet

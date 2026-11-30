@@ -5,10 +5,10 @@ import type { RecipeView } from '~/composables/useRecipes'
  * Recipe editor (create and edit). Mobile: one column in reading order with a save bar above
  * the tab bar. Desktop: content on the left, details, variants and metadata on the right.
  */
-const props = defineProps<{ recipe: RecipeView | null }>()
+const props = defineProps<{ recipe: RecipeView | null; cookbookId?: string | null }>()
 
 const { t, locale } = useI18n()
-const editor = useRecipeEditor(props.recipe)
+const editor = useRecipeEditor(props.recipe, { cookbookId: props.cookbookId })
 provideRecipeEditor(editor)
 const { draft, conflict, restorable, confirmState, isNew, issues, generalError } = editor
 

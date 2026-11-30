@@ -94,3 +94,21 @@ test('shows validation errors next to the fields', async ({ page }) => {
   await expect(summary).toContainText('Zutat 1: Bitte einen Namen angeben.')
   await expect(page).toHaveURL(/\/recipes\/new$/)
 })
+
+test('new recipe from a cookbook lands in that cookbook', async ({ page, baseURL }) => {
+  const headers = { origin: new URL(baseURL!).origin }
+  const cb = await (
+    await page.request.post('/api/v1/cookbooks', {
+      headers,
+      data: { title: `Editor-Buch ${test.info().project.name} ${Date.now()}` },
+    })
+  ).json()
+  await page.goto(`/cookbooks/${cb.id}`)
+  await page.getByRole('link', { name: 'Neues Rezept' }).first().click()
+  await expect(page).toHaveURL(new RegExp(`/recipes/new\\?cookbook=${cb.id}`))
+  await page.getByLabel('Titel', { exact: true }).fill(`Aus dem Kochbuch ${Date.now()}`)
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/)
+  const recipes = await (await page.request.get(`/api/v1/cookbooks/${cb.id}/recipes`)).json()
+  expect(recipes.items).toHaveLength(1)
+})

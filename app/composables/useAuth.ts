@@ -63,6 +63,16 @@ export async function clearPrivateClientData() {
   } catch {
     // Cache API unavailable – nothing to clear.
   }
+  try {
+    // Device-local editor drafts and cooking progress belong to the signed-out user.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('mise-editor-draft:') || key.startsWith('mise-progress:')) {
+        localStorage.removeItem(key)
+      }
+    }
+  } catch {
+    // Storage unavailable.
+  }
 }
 
 /** Extracts a user-facing message from an API error response. */
