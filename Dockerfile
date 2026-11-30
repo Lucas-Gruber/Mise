@@ -24,9 +24,8 @@ RUN --mount=type=secret,id=ca,required=false \
 FROM deps AS build
 COPY . .
 # postinstall (nuxt prepare) was skipped above; build runs prepare itself.
-RUN pnpm rebuild esbuild && NODE_OPTIONS=--max-old-space-size=4096 pnpm build \
-    && cp server/db/migrate.ts .output/server/migrate.ts \
-    && cp server/cli/admin.ts .output/server/admin.ts
+# The build also places migrate.ts and admin.ts in .output/server (see nuxt.config.ts).
+RUN pnpm rebuild esbuild && NODE_OPTIONS=--max-old-space-size=4096 pnpm build
 
 # --------------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runtime

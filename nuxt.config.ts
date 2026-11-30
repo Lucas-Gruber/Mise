@@ -168,15 +168,16 @@ export default defineNuxtConfig({
 
   nitro: {
     hooks: {
-      // Ship SQL migrations with the server bundle (.output/server/migrations).
+      // Ship SQL migrations and the standalone CLIs with the server bundle:
+      // .output/server/{migrations/, migrate.ts, admin.ts}
       async compiled(nitro) {
-        const { cp } = await import('node:fs/promises')
+        const { cp, copyFile } = await import('node:fs/promises')
         const { join } = await import('node:path')
-        await cp(
-          join(nitro.options.rootDir, 'server/db/migrations'),
-          join(nitro.options.output.serverDir, 'migrations'),
-          { recursive: true },
-        )
+        const root = nitro.options.rootDir
+        const out = nitro.options.output.serverDir
+        await cp(join(root, 'server/db/migrations'), join(out, 'migrations'), { recursive: true })
+        await copyFile(join(root, 'server/db/migrate.ts'), join(out, 'migrate.ts'))
+        await copyFile(join(root, 'server/cli/admin.ts'), join(out, 'admin.ts'))
       },
     },
   },
