@@ -101,6 +101,26 @@
       "leave": "Kochbuch verlassen",
       "notFound": "Kein Konto mit dieser E-Mail-Adresse oder diesem Benutzernamen gefunden.",
       "alreadyMember": "Diese Person ist bereits Mitglied."
+    },
+    "chapters": {
+      "arrange": "Anordnen",
+      "arrangeHint": "Kapitel und Rezepte anordnen.",
+      "add": "Kapitel hinzufügen",
+      "done": "Fertig",
+      "none": "Ohne Kapitel",
+      "moveUp": "„{title}“ nach oben",
+      "moveDown": "„{title}“ nach unten",
+      "rename": "„{title}“ bearbeiten",
+      "delete": "„{title}“ löschen",
+      "recipeUp": "„{title}“ nach oben",
+      "recipeDown": "„{title}“ nach unten",
+      "chapterFor": "Kapitel für „{title}“",
+      "empty": "Noch keine Rezepte in diesem Kapitel.",
+      "editTitle": "Kapitel bearbeiten",
+      "title": "Titel",
+      "description": "Beschreibung (optional)",
+      "deleteTitle": "Kapitel löschen?",
+      "deleteDescription": "Das Kapitel „{title}“ wird gelöscht. Seine Rezepte bleiben im Kochbuch, nur ohne Kapitel."
     }
   },
   "recipes": {

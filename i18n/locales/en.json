@@ -101,6 +101,26 @@
       "leave": "Leave cookbook",
       "notFound": "No account with this e-mail address or username was found.",
       "alreadyMember": "This person is already a member."
+    },
+    "chapters": {
+      "arrange": "Arrange",
+      "arrangeHint": "Arrange chapters and recipes.",
+      "add": "Add chapter",
+      "done": "Done",
+      "none": "No chapter",
+      "moveUp": "Move “{title}” up",
+      "moveDown": "Move “{title}” down",
+      "rename": "Edit “{title}”",
+      "delete": "Delete “{title}”",
+      "recipeUp": "Move “{title}” up",
+      "recipeDown": "Move “{title}” down",
+      "chapterFor": "Chapter for “{title}”",
+      "empty": "No recipes in this chapter yet.",
+      "editTitle": "Edit chapter",
+      "title": "Title",
+      "description": "Description (optional)",
+      "deleteTitle": "Delete chapter?",
+      "deleteDescription": "The chapter “{title}” will be deleted. Its recipes stay in the cookbook without a chapter."
     }
   },
   "recipes": {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CookbookChapter } from '#shared/schemas/cookbook'
 import type { RecipeSummary } from '~/composables/useRecipes'
 import { paletteFor } from '~/utils/cookbook-palettes'
 
@@ -8,10 +9,22 @@ const toast = useToast()
 const id = computed(() => String(route.params.id))
 
 const { data: cookbook, error, refresh } = await useCookbook(id)
-const { data: recipesInBook } = await useFetch<{ items: RecipeSummary[] }>(
-  () => `/api/v1/cookbooks/${id.value}/recipes`,
-  { key: `cookbook-recipes:${id.value}`, default: () => ({ items: [] }) },
-)
+const { data: recipesInBook, refresh: refreshRecipes } = await useFetch<{
+  items: (RecipeSummary & { chapterId: string | null })[]
+}>(() => `/api/v1/cookbooks/${id.value}/recipes`, {
+  key: `cookbook-recipes:${id.value}`,
+  default: () => ({ items: [] }),
+})
+const { data: chapters, refresh: refreshChapters } = await useFetch<{
+  items: CookbookChapter[]
+}>(() => `/api/v1/cookbooks/${id.value}/chapters`, {
+  key: `cookbook-chapters:${id.value}`,
+  default: () => ({ items: [] }),
+})
+const arranging = ref(false)
+async function onContentsChanged() {
+  await Promise.all([refreshRecipes(), refreshChapters()])
+}
 if (error.value?.statusCode === 404) {
   throw createError({ statusCode: 404, statusMessage: t('cookbooks.notFound'), fatal: true })
 }
@@ -39,6 +52,11 @@ const menuItems = computed(() => {
               label: t('nav.newRecipe'),
               icon: 'i-lucide-plus',
               to: `/recipes/new?cookbook=${c.id}`,
+            },
+            {
+              label: t('cookbooks.chapters.arrange'),
+              icon: 'i-lucide-list-tree',
+              onSelect: () => (arranging.value = true),
             },
           ]
         : []),
@@ -144,11 +162,15 @@ async function onLeft() {
       </div>
     </header>
 
-    <ul v-if="recipesInBook.items.length" class="divide-y divide-(--ui-border-muted)">
-      <li v-for="r in recipesInBook.items" :key="r.id">
-        <RecipeListItem :recipe="r" />
-      </li>
-    </ul>
+    <CookbookContents
+      v-if="recipesInBook.items.length || chapters.items.length"
+      v-model:arranging="arranging"
+      :cookbook-id="cookbook.id"
+      :recipes="recipesInBook.items"
+      :chapters="chapters.items"
+      :can-edit="cookbook.permissions.edit"
+      @changed="onContentsChanged"
+    />
     <AppEmptyState
       v-else
       icon="i-lucide-book-open-text"
