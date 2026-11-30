@@ -23,6 +23,9 @@ export const RECIPE_GUIDE = `How to write a Mise recipe document:
   step.variantId or step.overrides. Thermomix: appliance.equipmentKey "thermomix_tm6", duration in
   seconds, speed, temperature, reverse (Linkslauf), attachment.
 - Alerts: tips and warnings as alerts (kind note/tip/important/warning/caution), not inline text.
+- Images: only if the source offers a direct, publicly reachable image URL (e.g. a thumbnail
+  or photo), pass it as images: [{ url, role: "cover", alt }] or step.images. Mise downloads and
+  stores it; URLs that cannot be downloaded are skipped with a warning. Never invent image URLs.
 - Source: always fill source.url / source.name / source.type (tiktok, instagram, youtube …).
 - Provenance: provenanceDefault "agent_added" is applied automatically. For values you estimated
   (e.g. nutrition, total time) add {"<field>": {"status": "estimated"}}; for missing values use

@@ -62,7 +62,7 @@ Alle Tools nutzen dieselben Domain-Services und Berechtigungsprüfungen wie Web-
 - **Herkunft von Angaben:** Importe über MCP erhalten automatisch `provenanceDefault: agent_added`, werden als **Entwurf** gespeichert und als **„zu prüfen“** markiert. Geschätzte (`estimated`) oder unbekannte (`unknown`) Angaben kann der Agent pro Feld kennzeichnen. In Mise erscheint ein Prüfhinweis, bis der Benutzer das Rezept als geprüft markiert.
 - **Idempotenz:** `idempotencyKey` verhindert doppelte Rezepte bei Wiederholungen.
 - **Duplikaterkennung:** gleicher Titel + Zutaten oder gleiche Quell-URL → Warnung (`duplicatePolicy: warn`), Überspringen (`skip`) oder bewusstes Anlegen (`create`).
-- **Bilder:** Bild-URLs werden derzeit **nicht** importiert (Hinweis im Ergebnis); die Medienverwaltung folgt.
+- **Bilder:** Öffentlich erreichbare Bild-URLs (`images[].url`, `steps[].images[].url`) lädt Mise selbst herunter, verkleinert sie, entfernt Metadaten und speichert sie lokal bzw. in S3. Nicht ladbare URLs (z. B. private Adressen, zu groß > 15 MB, kein Bild, Zeitüberschreitung) werden mit der Warnung `image_url_not_imported` übersprungen. Pro Schreibvorgang werden höchstens 20 URLs geladen.
 
 ## OAuth-Details (für Client-Entwickler)
 
