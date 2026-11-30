@@ -25,7 +25,8 @@ FROM deps AS build
 COPY . .
 # postinstall (nuxt prepare) was skipped above; build runs prepare itself.
 RUN pnpm rebuild esbuild && NODE_OPTIONS=--max-old-space-size=4096 pnpm build \
-    && cp server/db/migrate.ts .output/server/migrate.ts
+    && cp server/db/migrate.ts .output/server/migrate.ts \
+    && cp server/cli/admin.ts .output/server/admin.ts
 
 # --------------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runtime
