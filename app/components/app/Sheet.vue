@@ -6,7 +6,11 @@
 const open = defineModel<boolean>('open', { default: false })
 defineProps<{ title: string; description?: string }>()
 
-const isLarge = useMediaQuery('(min-width: 1024px)')
+const largeQuery = useMediaQuery('(min-width: 1024px)')
+// Evaluated only after mount: the server cannot know the viewport, and a different first render
+// would break hydration of the whole page.
+const mounted = useMounted()
+const isLarge = computed(() => mounted.value && largeQuery.value)
 </script>
 
 <template>
