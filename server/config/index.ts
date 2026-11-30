@@ -46,6 +46,12 @@ const ConfigSchema = z.object({
   s3Redirect: boolish.default(false),
   /** Allow importing images from private/loopback addresses (only for trusted internal hosts). */
   mediaImportAllowPrivate: boolish.default(false),
+  /** Optional Valkey (or Redis-compatible) server for rate limits shared by all replicas. */
+  valkeyUrl: z
+    .string()
+    .regex(/^rediss?:\/\//, 'must start with redis:// or rediss://')
+    .optional(),
+  valkeyPrefix: z.string().max(50).default('mise:'),
 })
 
 /**
@@ -65,6 +71,27 @@ export function databaseUrlFromEnv(env: NodeJS.ProcessEnv): string | undefined {
   )
   if (env.DATABASE_SSLMODE) url.searchParams.set('sslmode', env.DATABASE_SSLMODE)
   return url.toString()
+}
+
+/**
+ * MISE_VALKEY_URL, or the parts MISE_VALKEY_HOST, MISE_VALKEY_PORT, MISE_VALKEY_USERNAME,
+ * MISE_VALKEY_PASSWORD, MISE_VALKEY_DB and MISE_VALKEY_TLS (e.g. from Kubernetes secrets).
+ */
+export function valkeyUrlFromEnv(env: NodeJS.ProcessEnv): string | undefined {
+  if (env.MISE_VALKEY_URL) return env.MISE_VALKEY_URL
+  if (!env.MISE_VALKEY_HOST) return undefined
+  const tls = ['true', '1', 'yes'].includes(env.MISE_VALKEY_TLS ?? '')
+  const user = env.MISE_VALKEY_USERNAME ? encodeURIComponent(env.MISE_VALKEY_USERNAME) : ''
+  const auth = env.MISE_VALKEY_PASSWORD
+    ? `${user}:${encodeURIComponent(env.MISE_VALKEY_PASSWORD)}@`
+    : user
+      ? `${user}@`
+      : ''
+  const host = env.MISE_VALKEY_HOST.includes(':')
+    ? `[${env.MISE_VALKEY_HOST}]`
+    : env.MISE_VALKEY_HOST
+  const db = env.MISE_VALKEY_DB ? `/${env.MISE_VALKEY_DB}` : ''
+  return `${tls ? 'rediss' : 'redis'}://${auth}${host}:${env.MISE_VALKEY_PORT || '6379'}${db}`
 }
 
 export type MiseConfig = z.output<typeof ConfigSchema>
@@ -98,6 +125,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
     s3ForcePathStyle: env.MISE_S3_FORCE_PATH_STYLE || undefined,
     s3Redirect: env.MISE_S3_REDIRECT || undefined,
     mediaImportAllowPrivate: env.MISE_MEDIA_IMPORT_ALLOW_PRIVATE || undefined,
+    valkeyUrl: valkeyUrlFromEnv(env),
+    valkeyPrefix: env.MISE_VALKEY_PREFIX || undefined,
   })
   if (parsed.success && parsed.data.storage === 's3') {
     const missing = (

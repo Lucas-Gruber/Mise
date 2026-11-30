@@ -31,3 +31,22 @@ describe('runtime configuration', () => {
     )
   })
 })
+
+describe('valkey configuration', () => {
+  it('builds the URL from parts and validates it', async () => {
+    const { loadConfig, valkeyUrlFromEnv } = await import('../../server/config')
+    expect(valkeyUrlFromEnv({})).toBeUndefined()
+    expect(valkeyUrlFromEnv({ MISE_VALKEY_URL: 'redis://v:6379' })).toBe('redis://v:6379')
+    expect(
+      valkeyUrlFromEnv({
+        MISE_VALKEY_HOST: 'valkey',
+        MISE_VALKEY_PASSWORD: 'p@ss:/w',
+        MISE_VALKEY_TLS: 'true',
+        MISE_VALKEY_DB: '2',
+      }),
+    ).toBe('rediss://:p%40ss%3A%2Fw@valkey:6379/2')
+    const base = { DATABASE_URL: 'postgres://x@localhost/x' }
+    expect(loadConfig(base).valkeyUrl).toBeUndefined()
+    expect(() => loadConfig({ ...base, MISE_VALKEY_URL: 'http://valkey' })).toThrow(/redis/)
+  })
+})

@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    checkRateLimit(`mcp:${actor.userId}`, 120, 60_000)
+    await checkRateLimit(`mcp:${actor.userId}`, 120, 60_000)
   } catch {
     setResponseHeader(event, 'Retry-After', 60)
     setResponseStatus(event, 429)

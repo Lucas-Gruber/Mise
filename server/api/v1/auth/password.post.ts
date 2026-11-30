@@ -5,7 +5,7 @@ import { checkRateLimit } from '../../../utils/rate-limit'
 /** Changes the password, revokes all sessions and starts a fresh one for this device. */
 export default defineApiHandler(async (event) => {
   const actor = useActor(event)
-  checkRateLimit(`password:${actor.userId}`, 10, 15 * 60 * 1000)
+  await checkRateLimit(`password:${actor.userId}`, 10, 15 * 60 * 1000)
   const input = await readValidated(event, ChangePasswordInput)
   const session = await changePassword(
     actor.userId,

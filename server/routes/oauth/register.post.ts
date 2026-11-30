@@ -6,7 +6,7 @@ import { checkRateLimit } from '../../utils/rate-limit'
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
   try {
-    checkRateLimit(`oauth-register:${clientIp(event) ?? 'unknown'}`, 20, 60 * 60 * 1000)
+    await checkRateLimit(`oauth-register:${clientIp(event) ?? 'unknown'}`, 20, 60 * 60 * 1000)
   } catch {
     setResponseStatus(event, 429)
     return { error: 'invalid_request', error_description: 'Too many registrations' }

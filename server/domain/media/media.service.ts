@@ -64,7 +64,7 @@ export async function uploadMedia(
 ): Promise<MediaInfo> {
   requireKindScope(actor, input.kind)
   if (!meta.skipRateLimit)
-    checkRateLimit(`media:upload:${actor.userId}`, UPLOADS_PER_HOUR, 3600_000)
+    await checkRateLimit(`media:upload:${actor.userId}`, UPLOADS_PER_HOUR, 3600_000)
   if (!input.data.length) {
     throw validationError([{ path: ['file'], code: 'empty', message: 'The file is empty' }])
   }
@@ -145,7 +145,7 @@ export async function importMediaFromUrl(
   input: { url: string; kind: MediaKind },
 ): Promise<MediaInfo> {
   requireKindScope(actor, input.kind)
-  checkRateLimit(`media:import:${actor.userId}`, IMPORTS_PER_HOUR, 3600_000)
+  await checkRateLimit(`media:import:${actor.userId}`, IMPORTS_PER_HOUR, 3600_000)
   const file = await fetchRemoteImage(input.url, {
     maxBytes: MEDIA_MAX_BYTES,
     timeoutMs: 15_000,

@@ -34,6 +34,11 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U mise" --health-interval 5s --health-timeout 5s --health-retries 20
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -51,6 +56,7 @@ jobs:
       - run: pnpm test:integration
         env:
           TEST_DATABASE_URL: postgres://mise:mise@localhost:5432/mise_test
+          TEST_VALKEY_URL: redis://localhost:6379/15
       - name: Build (app + PWA)
         run: pnpm build
       - name: Migrations apply on an empty database

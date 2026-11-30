@@ -1,5 +1,6 @@
 import { useMiseConfig } from '../config'
 import { closeDb } from '../db/client'
+import { closeValkey } from '../utils/valkey'
 import { runMigrations } from '../db/migrate'
 import { markNotReady, markReady, readiness } from '../utils/readiness'
 
@@ -23,6 +24,7 @@ export default defineNitroPlugin((nitroApp) => {
 
   nitroApp.hooks.hook('close', async () => {
     await closeDb()
+    await closeValkey()
   })
 
   const startup = async () => {
