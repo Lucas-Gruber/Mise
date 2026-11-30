@@ -56,14 +56,17 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 5 – Alltagstauglichkeit
 
-| Bereich                            | Status | Anmerkung                                                                                                                               |
-| ---------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Kochmodus                          | ✅     | große Darstellung, Schritt-Navigation (Buttons, Wischen, Tastatur), Zutaten-Checkliste, Fortsetzen, Wake Lock                           |
-| Timer                              | ✅     | mehrere parallel, überstehen Reload/App-Wechsel/Update; Hintergrund-Benachrichtigungen auf iOS nicht zuverlässig (wird so kommuniziert) |
-| Einkaufsliste                      | ✅     | Schnelleingabe, Rezeptübernahme mit Skalierung und Zusammenfassung, Kategorien, Offline-Änderungen + Sync, Teilen per API               |
-| Teilen der Einkaufsliste in der UI | 🟡     | API vorhanden, Mitgliederverwaltung in der Oberfläche fehlt noch                                                                        |
-| Suche                              | ✅     | Volltext, Trigramm, Filter                                                                                                              |
-| Offline                            | 🟡     | besuchte Seiten, Kochmodus, Timer und Einkaufsliste offline nutzbar; kein vollständiger Offline-Datenabgleich aller Rezepte             |
+| Bereich                                      | Status | Anmerkung                                                                                                                                              |
+| -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Kochmodus                                    | ✅     | große Darstellung, Schritt-Navigation (Buttons, Wischen, Tastatur), Zutaten-Checkliste, Fortsetzen, Wake Lock                                          |
+| Timer                                        | ✅     | mehrere parallel, überstehen Reload/App-Wechsel/Update; Hintergrund-Benachrichtigungen auf iOS nicht zuverlässig (wird so kommuniziert)                |
+| Einkaufsliste                                | ✅     | Schnelleingabe, Rezeptübernahme mit Skalierung und Zusammenfassung, Kategorien, Offline-Änderungen + Sync, Teilen per API                              |
+| Teilen der Einkaufsliste in der UI           | 🟡     | API vorhanden, Mitgliederverwaltung in der Oberfläche fehlt noch                                                                                       |
+| Mehrere Rezepte auf einmal zur Einkaufsliste | ⬜     | Wunsch: mehrere Rezepte gleichzeitig übernehmen, je Rezept mit Portionen/Stückzahl; gleiche Zutaten werden addiert (Einheiten umgerechnet, wo möglich) |
+| Einkaufsliste in Bring!                      | ⬜     | Wunsch: Einträge der Mise-Einkaufsliste in eine Bring!-Liste übernehmen bzw. synchronisieren                                                           |
+| Einkaufsliste in Home Assistant              | ⬜     | Wunsch: Mise-Einkaufsliste als Home-Assistant-Liste (To-do-Entität) nutzbar machen                                                                     |
+| Suche                                        | ✅     | Volltext, Trigramm, Filter                                                                                                                             |
+| Offline                                      | 🟡     | besuchte Seiten, Kochmodus, Timer und Einkaufsliste offline nutzbar; kein vollständiger Offline-Datenabgleich aller Rezepte                            |
 
 ## Phase 6 – Produktion
 
