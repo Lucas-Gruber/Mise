@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import { useMiseConfig } from '../../config'
 import { useDb, type DbOrTx } from '../../db/client'
-import { sessions, users } from '../../db/schema'
+import { passwordCredentials, sessions, users } from '../../db/schema'
 import { generateToken, hashToken } from './tokens'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -15,6 +15,8 @@ export interface SessionUser {
   displayName: string
   email: string | null
   username: string | null
+  /** Set after an administrative password reset: only the password change is allowed. */
+  mustChangePassword: boolean
 }
 
 export async function createSession(
@@ -54,9 +56,11 @@ export async function validateSession(token: string): Promise<SessionUser | null
       username: users.username,
       lastSeenAt: sessions.lastSeenAt,
       expiresAt: sessions.expiresAt,
+      mustChange: passwordCredentials.mustChange,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
+    .leftJoin(passwordCredentials, eq(passwordCredentials.userId, users.id))
     .where(
       and(
         eq(sessions.id, id),
@@ -88,6 +92,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
     displayName: row.displayName,
     email: row.email,
     username: row.username,
+    mustChangePassword: row.mustChange === true,
   }
 }
 

@@ -58,6 +58,9 @@ export const SessionResponse = z
         email: z.string().nullable(),
         username: z.string().nullable(),
         role: z.enum(['admin', 'user']),
+        mustChangePassword: z
+          .boolean()
+          .describe('true after an administrative reset: only the password change is allowed.'),
       })
       .nullable()
       .describe('null when not signed in.'),

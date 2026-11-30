@@ -52,6 +52,8 @@ export interface SessionInfo {
     email: string | null
     username: string | null
     role: 'admin' | 'user'
+    /** After an administrative reset the user must choose a new password first. */
+    mustChangePassword: boolean
   } | null
 }
 
