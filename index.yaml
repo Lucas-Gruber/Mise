@@ -1,0 +1,27 @@
+apiVersion: v1
+entries:
+  mise:
+  - annotations:
+      catalog.cattle.io/display-name: Mise
+      catalog.cattle.io/os: linux
+    apiVersion: v2
+    appVersion: 0.1.0-rc.1
+    created: "2026-11-30T19:08:23.758367709Z"
+    description: Mise – personal recipe library with collaborative cookbooks, structured
+      recipes, PWA support and MCP integration
+    digest: 51c3d3dc9f4d02b920781d50c14d9d6f7ecaa4468f492fdf0a412fa23e39a4c4
+    home: https://github.com/Lucas-Gruber/Mise
+    keywords:
+    - recipes
+    - cookbook
+    - pwa
+    - mcp
+    kubeVersion: '>=1.25.0-0'
+    name: mise
+    sources:
+    - https://github.com/Lucas-Gruber/Mise
+    type: application
+    urls:
+    - https://github.com/Lucas-Gruber/Mise/releases/download/v0.1.0-rc.1/mise-0.1.0-rc.1.tgz
+    version: 0.1.0-rc.1
+generated: "2026-11-30T19:08:23.757052262Z"
