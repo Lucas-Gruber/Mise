@@ -14,6 +14,7 @@ import type {
 import type { MediaInfo } from '#shared/schemas/media'
 import type { ShoppingItem, ShoppingListState, ShoppingListSummary } from '#shared/schemas/shopping'
 import type { checkInvitation, InvitationInfo } from '../domain/auth/invitations'
+import type { listIdentities } from '../domain/auth/oidc'
 import type { listAuthorizedClients } from '../domain/oauth/oauth.service'
 import type {
   getRecipeUserData,
@@ -70,3 +71,4 @@ check<Documents<ShoppingListState, Out<typeof S.ShoppingListState>>>()
 check<Documents<Item<Result<typeof listShoppingListMembers>>, Out<typeof S.ShoppingMember>>>()
 check<Documents<Result<typeof addRecipesToShoppingList>, Out<typeof S.AddRecipesResult>>>()
 check<Documents<CookbookChapter, Out<typeof S.Chapter>>>()
+check<Documents<Item<Result<typeof listIdentities>>, Out<typeof S.Identity>>>()

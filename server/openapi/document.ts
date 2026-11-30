@@ -140,6 +140,59 @@ op({
   responses: { 200: { description: 'Validity', schema: S.InvitationCheckResponse } },
 })
 
+op({
+  method: 'get',
+  path: '/api/v1/auth/oidc/start',
+  tag: 'Auth',
+  summary: 'Start single sign-on (browser navigation)',
+  description:
+    'Redirects to the OpenID Connect provider (authorization code + PKCE). Errors redirect to ' +
+    '`/login?error=oidc_<code>`.',
+  auth: 'public',
+  query: z.object({ next: z.string().max(500).optional() }),
+  responses: { 302: { description: 'Redirect to the identity provider' } },
+})
+op({
+  method: 'get',
+  path: '/api/v1/auth/oidc/callback',
+  tag: 'Auth',
+  summary: 'Single sign-on callback (redirect URI)',
+  description: 'Register `<public URL>/api/v1/auth/oidc/callback` as redirect URI at the provider.',
+  auth: 'public',
+  query: z.object({
+    code: z.string().optional(),
+    state: z.string().optional(),
+    error: z.string().optional(),
+  }),
+  responses: { 302: { description: 'Redirect into the app (or to the login page on errors)' } },
+})
+op({
+  method: 'get',
+  path: '/api/v1/auth/oidc/link',
+  tag: 'Auth',
+  summary: 'Link a single sign-on identity to the signed-in account (browser navigation)',
+  auth: 'session',
+  responses: { 302: { description: 'Redirect to the identity provider' } },
+})
+op({
+  method: 'get',
+  path: '/api/v1/auth/identities',
+  tag: 'Auth',
+  summary: 'Single sign-on identities linked to your account',
+  auth: 'session',
+  responses: { 200: { description: 'Identities', schema: S.Lists.identities } },
+})
+op({
+  method: 'delete',
+  path: '/api/v1/auth/identities/{id}',
+  tag: 'Auth',
+  summary: 'Unlink an identity',
+  description: 'Refused (409, `reason: last_sign_in_method`) if it is your only way to sign in.',
+  auth: 'session',
+  conflict: true,
+  responses: { 204: noContent },
+})
+
 // ------------------------------------------------------------------ invitations
 op({
   method: 'get',

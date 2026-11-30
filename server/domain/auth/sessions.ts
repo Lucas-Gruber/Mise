@@ -17,6 +17,7 @@ export interface SessionUser {
   username: string | null
   /** Set after an administrative password reset: only the password change is allowed. */
   mustChangePassword: boolean
+  hasPassword: boolean
 }
 
 export async function createSession(
@@ -93,6 +94,7 @@ export async function validateSession(token: string): Promise<SessionUser | null
     email: row.email,
     username: row.username,
     mustChangePassword: row.mustChange === true,
+    hasPassword: row.mustChange !== null,
   }
 }
 

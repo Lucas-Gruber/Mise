@@ -9,5 +9,6 @@ export default defineApiHandler(async (): Promise<AuthConfigInfo> => {
     localAuthEnabled: config.localAuthEnabled,
     registration: config.registration,
     setupRequired: await isSetupRequired(),
+    oidc: { enabled: config.oidc.enabled, providerName: config.oidc.providerName },
   }
 })

@@ -54,6 +54,8 @@ export interface SessionInfo {
     role: 'admin' | 'user'
     /** After an administrative reset the user must choose a new password first. */
     mustChangePassword: boolean
+    /** false for accounts that only sign in via single sign-on. */
+    hasPassword: boolean
   } | null
 }
 
@@ -62,4 +64,6 @@ export interface AuthConfigInfo {
   registration: 'open' | 'invite' | 'closed'
   /** True while no account exists – the first registered user becomes administrator. */
   setupRequired: boolean
+  /** Single sign-on via OpenID Connect, if configured. */
+  oidc: { enabled: boolean; providerName: string }
 }

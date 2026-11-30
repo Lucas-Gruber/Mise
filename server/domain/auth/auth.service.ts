@@ -15,7 +15,7 @@ export interface RequestMeta {
   userAgent: string | null
 }
 
-const SETUP_LOCK = 0x4d495355 // serialises first-user bootstrap
+export const SETUP_LOCK = 0x4d495355 // serialises first-user bootstrap
 
 export async function isSetupRequired(): Promise<boolean> {
   const [row] = await useDb()

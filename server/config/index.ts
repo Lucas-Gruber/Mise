@@ -52,6 +52,27 @@ const ConfigSchema = z.object({
     .regex(/^rediss?:\/\//, 'must start with redis:// or rediss://')
     .optional(),
   valkeyPrefix: z.string().max(50).default('mise:'),
+  oidc: z.object({
+    enabled: boolish.default(false),
+    /** Issuer URL; discovery reads <issuer>/.well-known/openid-configuration. */
+    issuerUrl: z.url().optional(),
+    clientId: z.string().optional(),
+    clientSecret: z.string().optional(),
+    scopes: z.string().default('openid profile email'),
+    providerName: z.string().min(1).max(60).default('Single Sign-On'),
+    /** Create accounts for unknown identities on first sign-in. */
+    autoProvision: boolish.default(false),
+    /** Link an unknown identity to an existing account with the same, provider-verified e-mail. */
+    linkVerifiedEmail: boolish.default(false),
+    claimUsername: z.string().default('preferred_username'),
+    claimName: z.string().default('name'),
+    claimEmail: z.string().default('email'),
+    claimGroups: z.string().default('groups'),
+    /** Only members of these groups may sign in (empty = everyone the provider lets through). */
+    allowedGroups: z.array(z.string()).default([]),
+    /** Members of these groups become administrators; others are demoted (never the last admin). */
+    adminGroups: z.array(z.string()).default([]),
+  }),
   /** Multiplies all rate limits, e.g. when many users share one IP address (office, NAT). */
   rateLimitMultiplier: z.coerce.number().int().min(1).max(1000).default(1),
 })
@@ -96,6 +117,14 @@ export function valkeyUrlFromEnv(env: NodeJS.ProcessEnv): string | undefined {
   return `${tls ? 'rediss' : 'redis'}://${auth}${host}:${env.MISE_VALKEY_PORT || '6379'}${db}`
 }
 
+const list = (v: string | undefined) =>
+  v
+    ? v
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+    : undefined
+
 export type MiseConfig = z.output<typeof ConfigSchema>
 
 let cached: MiseConfig | undefined
@@ -130,7 +159,38 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MiseConfig {
     valkeyUrl: valkeyUrlFromEnv(env),
     valkeyPrefix: env.MISE_VALKEY_PREFIX || undefined,
     rateLimitMultiplier: env.MISE_RATE_LIMIT_MULTIPLIER || undefined,
+    oidc: {
+      enabled: env.MISE_OIDC_ENABLED || undefined,
+      issuerUrl: env.MISE_OIDC_ISSUER_URL || undefined,
+      clientId: env.MISE_OIDC_CLIENT_ID || undefined,
+      clientSecret: env.MISE_OIDC_CLIENT_SECRET || undefined,
+      scopes: env.MISE_OIDC_SCOPES || undefined,
+      providerName: env.MISE_OIDC_PROVIDER_NAME || undefined,
+      autoProvision: env.MISE_OIDC_AUTO_PROVISION || undefined,
+      linkVerifiedEmail: env.MISE_OIDC_LINK_VERIFIED_EMAIL || undefined,
+      claimUsername: env.MISE_OIDC_CLAIM_USERNAME || undefined,
+      claimName: env.MISE_OIDC_CLAIM_NAME || undefined,
+      claimEmail: env.MISE_OIDC_CLAIM_EMAIL || undefined,
+      claimGroups: env.MISE_OIDC_CLAIM_GROUPS || undefined,
+      allowedGroups: list(env.MISE_OIDC_ALLOWED_GROUPS),
+      adminGroups: list(env.MISE_OIDC_ADMIN_GROUPS),
+    },
   })
+  if (parsed.success) {
+    const o = parsed.data.oidc
+    const problems: string[] = []
+    if (o.enabled) {
+      if (!o.issuerUrl) problems.push('MISE_OIDC_ISSUER_URL: required when MISE_OIDC_ENABLED=true')
+      if (!o.clientId) problems.push('MISE_OIDC_CLIENT_ID: required when MISE_OIDC_ENABLED=true')
+      if (!o.scopes.split(/\s+/).includes('openid'))
+        problems.push('MISE_OIDC_SCOPES: must include "openid"')
+    }
+    // Never start without any way to sign in (recovery: MISE_AUTH_LOCAL_ENABLED=true).
+    if (!parsed.data.localAuthEnabled && !o.enabled)
+      problems.push('MISE_AUTH_LOCAL_ENABLED=false requires MISE_OIDC_ENABLED=true')
+    if (problems.length)
+      throw new Error(`Invalid Mise configuration:\n${problems.map((p) => `  - ${p}`).join('\n')}`)
+  }
   if (parsed.success && parsed.data.storage === 's3') {
     const missing = (
       [

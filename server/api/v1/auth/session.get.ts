@@ -13,6 +13,7 @@ export default defineApiHandler(async (event): Promise<SessionInfo> => {
       username: session.username,
       role: session.role,
       mustChangePassword: session.mustChangePassword,
+      hasPassword: session.hasPassword,
     },
   }
 })

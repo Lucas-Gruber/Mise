@@ -61,6 +61,7 @@ export const SessionResponse = z
         mustChangePassword: z
           .boolean()
           .describe('true after an administrative reset: only the password change is allowed.'),
+        hasPassword: z.boolean().describe('false for accounts that only use single sign-on.'),
       })
       .nullable()
       .describe('null when not signed in.'),
@@ -71,6 +72,15 @@ export const AuthConfigResponse = z.object({
   localAuthEnabled: z.boolean(),
   registration: z.enum(['open', 'invite', 'closed']),
   setupRequired: z.boolean().describe('True while no account exists (first user becomes admin).'),
+  oidc: z.object({ enabled: z.boolean(), providerName: z.string() }),
+})
+
+export const Identity = z.object({
+  id: Id,
+  provider: z.string().describe('Issuer URL of the identity provider.'),
+  email: z.string().nullable(),
+  createdAt: Timestamp,
+  lastUsedAt: NullableTimestamp,
 })
 
 export const RegisterResponse = z.object({
@@ -330,6 +340,7 @@ export const Lists = {
   chapters: items(Chapter),
   recipeCookbooks: items(z.object({ id: Id, title: z.string() })),
   invitations: items(Invitation),
+  identities: items(Identity),
   tokens: items(ApiToken),
   clients: items(AuthorizedClient),
   shoppingLists: items(ShoppingListSummary),

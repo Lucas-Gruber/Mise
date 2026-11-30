@@ -46,6 +46,26 @@ export const authIdentities = pgTable(
   ],
 )
 
+/**
+ * Pending OIDC sign-ins (authorization code + PKCE). Stored server-side so any replica can
+ * finish the flow; single use and short-lived. Keyed by the SHA-256 of the `state` value.
+ */
+export const oidcLoginStates = pgTable(
+  'oidc_login_states',
+  {
+    stateHash: text('state_hash').primaryKey(),
+    nonce: text('nonce').notNull(),
+    codeVerifier: text('code_verifier').notNull(),
+    /** login | link (link an identity to the signed-in user). */
+    mode: text('mode').notNull(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    redirectAfter: text('redirect_after'),
+    createdAt: createdAt(),
+    expiresAt: tstz('expires_at').notNull(),
+  },
+  (t) => [index('oidc_login_states_expires_idx').on(t.expiresAt)],
+)
+
 /** Server-side sessions. `id` is the SHA-256 of the session token; the raw token lives only in the cookie. */
 export const sessions = pgTable(
   'sessions',
