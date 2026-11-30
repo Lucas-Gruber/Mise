@@ -34,24 +34,25 @@ Tokens haben Scopes (_Lesen und schreiben_ oder _Nur lesen_), können ablaufen u
 
 ## Tools
 
-| Tool                                                                          | Art                    | Beschreibung                                                                                   |
-| ----------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `get_recipe_schema`                                                           | lesend                 | JSON-Schema des Rezeptdokuments + Leitfaden für Agents                                         |
-| `validate_recipe`                                                             | lesend                 | Prüft ein Dokument ohne zu speichern (Fehler und Warnungen)                                    |
-| `create_recipe`                                                               | schreibend, idempotent | Speichert ein Rezept (standardmäßig als Entwurf, „zu prüfen“), optional direkt in ein Kochbuch |
-| `get_recipe`                                                                  | lesend                 | Vollständiges Rezeptdokument inkl. `revision`                                                  |
-| `list_recipes`                                                                | lesend                 | Sichtbare Rezepte, paginiert                                                                   |
-| `search_recipes`                                                              | lesend                 | Volltext- und Tippfehler-tolerante Suche, Filter für Tags, Geräte, Zeit                        |
-| `update_recipe`                                                               | schreibend             | Teilupdate mit `expectedRevision` (Konflikterkennung)                                          |
-| `delete_recipe`                                                               | **destruktiv**         | Löscht ein eigenes Rezept                                                                      |
-| `list_cookbooks`, `search_cookbooks`, `get_cookbook`, `list_cookbook_recipes` | lesend                 | Kochbücher und deren Rezepte                                                                   |
-| `create_cookbook`, `update_cookbook`                                          | schreibend             | Kochbuch anlegen/ändern                                                                        |
-| `add_recipe_to_cookbook`                                                      | schreibend             | Rezept in ein Kochbuch legen (ohne Duplikat)                                                   |
-| `remove_recipe_from_cookbook`                                                 | **destruktiv**         | Rezept aus einem Kochbuch entfernen (Rezept bleibt erhalten)                                   |
-| `get_user_preferences`                                                        | lesend                 | Einheiten, Temperatur, bevorzugte Zubereitungsarten                                            |
-| `list_kitchen_equipment`                                                      | lesend                 | Küchengeräte des Benutzers                                                                     |
+| Tool                                                                          | Art                    | Beschreibung                                                                                                   |
+| ----------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `get_recipe_schema`                                                           | lesend                 | JSON-Schema des Rezeptdokuments + Leitfaden für Agents                                                         |
+| `validate_recipe`                                                             | lesend                 | Prüft ein Dokument ohne zu speichern (Fehler und Warnungen)                                                    |
+| `create_recipe`                                                               | schreibend, idempotent | Speichert ein Rezept (standardmäßig als Entwurf, „zu prüfen“), optional direkt in ein Kochbuch                 |
+| `get_recipe`                                                                  | lesend                 | Vollständiges Rezeptdokument inkl. `revision`                                                                  |
+| `list_recipes`                                                                | lesend                 | Sichtbare Rezepte, paginiert                                                                                   |
+| `search_recipes`                                                              | lesend                 | Volltext- und Tippfehler-tolerante Suche, Filter für Tags, Geräte, Zeit                                        |
+| `update_recipe`                                                               | schreibend             | Teilupdate mit `expectedRevision` (Konflikterkennung)                                                          |
+| `delete_recipe`                                                               | **destruktiv**         | Löscht ein eigenes Rezept                                                                                      |
+| `list_cookbooks`, `search_cookbooks`, `get_cookbook`, `list_cookbook_recipes` | lesend                 | Kochbücher und deren Rezepte                                                                                   |
+| `create_cookbook`, `update_cookbook`                                          | schreibend             | Kochbuch anlegen/ändern                                                                                        |
+| `add_recipe_to_cookbook`                                                      | schreibend             | Rezept in ein Kochbuch legen (ohne Duplikat)                                                                   |
+| `remove_recipe_from_cookbook`                                                 | **destruktiv**         | Rezept aus einem Kochbuch entfernen (Rezept bleibt erhalten)                                                   |
+| `add_recipe_to_shopping_list`                                                 | schreibend             | Zutaten eines Rezepts (skaliert auf Portionen) auf die Einkaufsliste; kompatible Mengen werden zusammengefasst |
+| `get_user_preferences`                                                        | lesend                 | Einheiten, Temperatur, bevorzugte Zubereitungsarten                                                            |
+| `list_kitchen_equipment`                                                      | lesend                 | Küchengeräte des Benutzers                                                                                     |
 
-**Noch nicht verfügbar:** `add_recipe_to_shopping_list` (die Einkaufsliste ist noch nicht implementiert) und `list_collections`.
+**Noch nicht verfügbar:** `list_collections` (Kochbücher sind das Organisationsmodell; separate Sammlungen gibt es nicht).
 
 Alle Tools nutzen dieselben Domain-Services und Berechtigungsprüfungen wie Web-App und REST-API. Fehler (z. B. Validierung, fehlende Rechte, Revisionskonflikt) werden als Tool-Fehler mit `error`, `message` und ggf. `issues` (Pfad + Meldung) zurückgegeben, damit der Agent sie korrigieren kann.
 
