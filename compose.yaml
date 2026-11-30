@@ -15,7 +15,11 @@
 # Images are stored in the "media" volume. For S3-compatible storage set MISE_STORAGE=s3 and
 # the MISE_S3_* variables in .env (see .env.example).
 #
-# Not yet part of this setup (see docs/ROADMAP.md): Valkey and OIDC.
+# Optional Valkey for rate limits shared by several Mise instances:
+#   docker compose --profile builtin-postgres --profile valkey up -d
+#   (and MISE_VALKEY_URL=redis://valkey:6379 in .env)
+#
+# Not yet part of this setup (see docs/ROADMAP.md): OIDC.
 
 name: mise
 
@@ -47,6 +51,8 @@ services:
       MISE_S3_SECRET_ACCESS_KEY: ${MISE_S3_SECRET_ACCESS_KEY:-}
       MISE_S3_FORCE_PATH_STYLE: ${MISE_S3_FORCE_PATH_STYLE:-false}
       MISE_S3_REDIRECT: ${MISE_S3_REDIRECT:-false}
+      # Optional, e.g. redis://valkey:6379 with the "valkey" profile
+      MISE_VALKEY_URL: ${MISE_VALKEY_URL:-}
       TZ: ${TZ:-Europe/Berlin}
     volumes:
       - media:/app/data/media
@@ -76,6 +82,29 @@ services:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U mise -d mise']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    profiles: ['valkey']
+    image: ${VALKEY_IMAGE:-valkey/valkey:8-alpine}
+    restart: unless-stopped
+    # Only short-lived rate-limit counters: no persistence needed.
+    command:
+      [
+        'valkey-server',
+        '--save',
+        '',
+        '--appendonly',
+        'no',
+        '--maxmemory',
+        '64mb',
+        '--maxmemory-policy',
+        'volatile-ttl',
+      ]
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
       interval: 10s
       timeout: 5s
       retries: 10
