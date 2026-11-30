@@ -11,6 +11,7 @@ const { t } = useI18n()
 const { register } = useAuth()
 
 const form = reactive({ displayName: '', email: props.email ?? '', password: '' })
+usePrehydrationInput(form, 'form[data-form="register"]')
 const error = ref<string | null>(null)
 const pending = ref(false)
 // Submitting before hydration would bypass client-side handling.
@@ -50,7 +51,7 @@ async function submit() {
 </script>
 
 <template>
-  <form class="space-y-4" novalidate @submit.prevent="submit">
+  <form class="space-y-4" data-form="register" novalidate @submit.prevent="submit">
     <UFormField :label="t('auth.displayName')" name="displayName">
       <UInput v-model="form.displayName" autocomplete="name" required size="xl" class="w-full" />
     </UFormField>

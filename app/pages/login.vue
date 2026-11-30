@@ -11,6 +11,7 @@ useHead({ title: () => t('auth.signIn') })
 if (config.value?.setupRequired) await navigateTo('/setup')
 
 const form = reactive({ identifier: '', password: '' })
+usePrehydrationInput(form, 'form[data-form="login"]')
 const error = ref<string | null>(null)
 const pending = ref(false)
 // Submitting before hydration would bypass client-side handling.
@@ -43,7 +44,7 @@ async function submit() {
       {{ t('auth.welcomeBack') }}
     </h1>
 
-    <form class="space-y-4" novalidate @submit.prevent="submit">
+    <form class="space-y-4" data-form="login" novalidate @submit.prevent="submit">
       <UFormField :label="t('auth.identifier')" name="identifier">
         <UInput
           v-model="form.identifier"

@@ -46,3 +46,20 @@ test('API rejects cross-site state-changing requests', async ({ request, baseURL
   })
   expect(ok.status()).toBe(200)
 })
+
+test('keeps credentials typed or autofilled before the app hydrated', async ({ page }) => {
+  // Hold back the app's JavaScript until the fields are filled, like a slow phone with autofill.
+  let release!: () => void
+  const released = new Promise<void>((r) => (release = r))
+  await page.route('**/_nuxt/**', async (route) => {
+    if (route.request().resourceType() === 'script') await released
+    await route.continue()
+  })
+  await page.goto('/login', { waitUntil: 'commit' })
+  await expect(page.getByLabel('E-Mail oder Benutzername')).toBeVisible()
+  await page.getByLabel('E-Mail oder Benutzername').fill(ADMIN.email)
+  await page.getByLabel('Passwort').fill(ADMIN.password)
+  release()
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+})
