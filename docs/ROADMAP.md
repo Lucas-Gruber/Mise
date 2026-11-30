@@ -54,6 +54,28 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | MCP-Auth: OAuth 2.1 + PKCE, DCR, API-Tokens | ✅     | siehe [`MCP.md`](MCP.md)                                            |
 | Doku ChatGPT-Workflow                       | ✅     | [`MCP.md`](MCP.md)                                                  |
 
-## Phase 5–6
+## Phase 5 – Alltagstauglichkeit
 
-Noch nicht begonnen: Kochmodus, Timer, Einkaufsliste, Offline-Daten/Sync, OIDC, Docker, Compose, Helm, CI/CD, Versionierung.
+| Bereich                            | Status | Anmerkung                                                                                                                               |
+| ---------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Kochmodus                          | ✅     | große Darstellung, Schritt-Navigation (Buttons, Wischen, Tastatur), Zutaten-Checkliste, Fortsetzen, Wake Lock                           |
+| Timer                              | ✅     | mehrere parallel, überstehen Reload/App-Wechsel/Update; Hintergrund-Benachrichtigungen auf iOS nicht zuverlässig (wird so kommuniziert) |
+| Einkaufsliste                      | ✅     | Schnelleingabe, Rezeptübernahme mit Skalierung und Zusammenfassung, Kategorien, Offline-Änderungen + Sync, Teilen per API               |
+| Teilen der Einkaufsliste in der UI | 🟡     | API vorhanden, Mitgliederverwaltung in der Oberfläche fehlt noch                                                                        |
+| Suche                              | ✅     | Volltext, Trigramm, Filter                                                                                                              |
+| Offline                            | 🟡     | besuchte Seiten, Kochmodus, Timer und Einkaufsliste offline nutzbar; kein vollständiger Offline-Datenabgleich aller Rezepte             |
+
+## Phase 6 – Produktion
+
+| Bereich                                       | Status | Anmerkung                                                                              |
+| --------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| Docker-Image                                  | ✅     | Multi-Stage, Non-Root, Healthcheck, amd64/arm64 im Release                             |
+| Docker Compose                                | ✅     | eingebautes oder externes PostgreSQL                                                   |
+| Helm-Chart + Rancher `questions.yml`          | ✅     | gelintet und gerendert; noch nicht in einem echten Cluster in CI installiert           |
+| CI/CD, Releases (GHCR, OCI-Chart, Helm-Index) | 🟡     | Workflows geschrieben und mit actionlint geprüft; erster echter Release-Lauf steht aus |
+| Versionierung (`pnpm release:version`)        | ✅     |                                                                                        |
+| Valkey                                        | ⬜     | Rate Limits zählen derzeit pro Instanz                                                 |
+| Medien (Local Storage / S3)                   | ⬜     |                                                                                        |
+| OIDC / SSO                                    | ⬜     |                                                                                        |
+| OpenAPI-Dokument                              | ⬜     |                                                                                        |
+| Admin-CLI (Passwort zurücksetzen)             | ⬜     |                                                                                        |

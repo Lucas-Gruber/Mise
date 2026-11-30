@@ -79,7 +79,7 @@ Bei externen Clustern die dortigen Backup-Mechanismen nutzen (z. B. CloudNativeP
 ## Updates
 
 - **Server-Update:** neues Image bzw. `helm upgrade` mit neuer Chart-Version. Ausstehende Migrationen laufen automatisch (Startup) oder im Hook-Job.
-- **Rollbacks:** Migrationen sind vorwärtsgerichtet. Ein Rollback auf eine ältere App-Version ist nur sicher, wenn die neuere Version keine inkompatiblen Schemaänderungen enthielt; im Zweifel vorher Backup einspielen. Startet eine Instanz mit einem Schema, das neuer ist als erwartet, wird das im Log gemeldet.
+- **Rollbacks:** Migrationen sind vorwärtsgerichtet. Ein Rollback auf eine ältere App-Version ist nur sicher, wenn die neuere Version keine inkompatiblen Schemaänderungen enthielt; im Zweifel vorher Backup einspielen.
 - **Fehlgeschlagenes Deployment:** `kubectl logs` des Pods bzw. Migrations-Jobs prüfen; Migrationen laufen in einer Transaktion und hinterlassen keinen halben Zustand.
 - **PWA-Update ≠ Server-Update:** Die App im Browser/auf dem iPhone zeigt nach einem Server-Update einen Hinweis und lädt die neue Oberfläche erst nach Bestätigung. Ein Frontend-Update aktualisiert niemals den Server.
 
