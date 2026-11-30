@@ -57,6 +57,8 @@ export default defineNuxtConfig({
           handler: 'NetworkFirst',
           options: {
             cacheName: 'mise-pages',
+            // Query parameters (filters, resume flags) must not hide a cached page when offline.
+            matchOptions: { ignoreSearch: true },
             networkTimeoutSeconds: 4,
             expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
             precacheFallback: { fallbackURL: 'offline' },
