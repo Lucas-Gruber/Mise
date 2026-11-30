@@ -1,0 +1,251 @@
+# Release pipeline – runs ONLY for pushed version tags: X.Y.Z, vX.Y.Z, vX.Y.Z-rc.1 …
+# Order: preflight → all quality checks → image + chart → draft release with assets → publish.
+# Re-running a failed job is safe: existing identical assets are kept, differing ones fail.
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+# Releases are serialised; a later tag never runs in parallel with an earlier one.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      image: ${{ steps.meta.outputs.image }}
+      chart_repo: ${{ steps.meta.outputs.chart_repo }}
+      owner: ${{ steps.meta.outputs.owner }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        name: Validate tag, versions and identity
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          SEMVER='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'
+          [[ "$VERSION" =~ $SEMVER ]] || { echo "::error::Tag $TAG is not a SemVer version"; exit 1; }
+          PKG=$(node -p "require('./package.json').version")
+          NAME=$(node -p "require('./package.json').name")
+          CHART_VERSION=$(grep -E '^version:' charts/mise/Chart.yaml | awk '{print $2}' | tr -d '"')
+          APP_VERSION=$(grep -E '^appVersion:' charts/mise/Chart.yaml | awk '{print $2}' | tr -d '"')
+          CHART_NAME=$(grep -E '^name:' charts/mise/Chart.yaml | awk '{print $2}')
+          ERR=0
+          [ "$PKG" = "$VERSION" ] || { echo "::error::package.json version $PKG ≠ tag $VERSION"; ERR=1; }
+          [ "$CHART_VERSION" = "$VERSION" ] || { echo "::error::Chart version $CHART_VERSION ≠ tag $VERSION"; ERR=1; }
+          [ "$APP_VERSION" = "$VERSION" ] || { echo "::error::Chart appVersion $APP_VERSION ≠ tag $VERSION"; ERR=1; }
+          [ "$NAME" = "mise" ] || { echo "::error::package name must be mise"; ERR=1; }
+          [ "$CHART_NAME" = "mise" ] || { echo "::error::chart name must be mise"; ERR=1; }
+          [ "$ERR" = 0 ] || exit 1
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          REPO=$(echo "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')
+          PRE=false; [[ "$VERSION" == *-* ]] && PRE=true
+          {
+            echo "version=$VERSION"
+            echo "prerelease=$PRE"
+            echo "owner=$OWNER"
+            echo "image=ghcr.io/$OWNER/$REPO"
+            echo "chart_repo=oci://ghcr.io/$OWNER/charts"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release $VERSION (prerelease: $PRE) → ghcr.io/$OWNER/$REPO"
+
+  checks:
+    name: Quality checks
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Container image (amd64 + arm64)
+    needs: [preflight, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: tags
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ needs.preflight.outputs.image }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ needs.preflight.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.preflight.outputs.version }},enable=${{ needs.preflight.outputs.prerelease == 'false' }}
+            type=raw,value=latest,enable=${{ needs.preflight.outputs.prerelease == 'false' }}
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          labels: ${{ steps.tags.outputs.labels }}
+          build-args: |
+            VERSION=${{ needs.preflight.outputs.version }}
+            REVISION=${{ github.sha }}
+            CREATED=${{ github.event.head_commit.timestamp }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ needs.preflight.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+  chart:
+    name: Helm chart (package + OCI)
+    needs: [preflight, checks, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          helm lint charts/mise --strict
+          helm package charts/mise --destination dist
+          cd dist && sha256sum "mise-${{ needs.preflight.outputs.version }}.tgz" > "mise-${{ needs.preflight.outputs.version }}.tgz.sha256"
+      - name: Push to GHCR (OCI)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          helm push "dist/mise-${{ needs.preflight.outputs.version }}.tgz" "${{ needs.preflight.outputs.chart_repo }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chart
+          path: dist/
+
+  release:
+    name: GitHub release
+    needs: [preflight, image, chart]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      IMAGE: ${{ needs.preflight.outputs.image }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: chart
+          path: dist
+      - name: Assemble assets
+        run: |
+          set -euo pipefail
+          # Compose file pinned to this exact image version.
+          sed "s|\${MISE_IMAGE:-ghcr.io/lucas-gruber/mise:latest}|\${MISE_IMAGE:-$IMAGE:$VERSION}|" compose.yaml > dist/compose.yaml
+          cp .env.example dist/env.example
+          printf '%s@%s\n' "$IMAGE" "$DIGEST" > dist/image-digest.txt
+          cat > dist/notes.md <<NOTES
+          ## Mise $VERSION
+
+          **Container image:** \`$IMAGE:$VERSION\` (\`$DIGEST\`)
+          **Helm chart:** \`helm install mise ${{ needs.preflight.outputs.chart_repo }}/mise --version $VERSION\`
+
+          Installation and upgrade notes: see docs/DEPLOYMENT.md. SBOM and build provenance are attached to the image in GHCR.
+          NOTES
+      - name: Create draft release (or reuse the existing one)
+        run: |
+          set -euo pipefail
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Mise $VERSION" \
+              --notes-file dist/notes.md $( [ "${{ needs.preflight.outputs.prerelease }}" = true ] && echo --prerelease )
+          fi
+      - name: Upload assets (never overwrite different bytes)
+        run: |
+          set -euo pipefail
+          existing=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
+          for f in dist/mise-$VERSION.tgz dist/mise-$VERSION.tgz.sha256 dist/compose.yaml dist/env.example dist/image-digest.txt; do
+            name=$(basename "$f")
+            if echo "$existing" | grep -qx "$name"; then
+              tmp=$(mktemp -d)
+              gh release download "$GITHUB_REF_NAME" --pattern "$name" --dir "$tmp"
+              if ! cmp -s "$f" "$tmp/$name"; then
+                echo "::error::Asset $name already exists with different content – refusing to overwrite"; exit 1
+              fi
+              echo "kept existing identical $name"
+            else
+              gh release upload "$GITHUB_REF_NAME" "$f"
+            fi
+          done
+      - name: Publish
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+  helm-repo:
+    name: Helm repository index (GitHub Pages)
+    needs: [preflight, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Serialised separately so an older, delayed release cannot overwrite a newer index:
+    # the index is merged, never replaced.
+    concurrency:
+      group: helm-repo-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+        continue-on-error: true
+        id: pages
+      - name: Initialise gh-pages branch if missing
+        if: steps.pages.outcome == 'failure'
+        run: |
+          git init -b gh-pages . && git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+      - uses: azure/setup-helm@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: chart
+          path: incoming
+      - name: Update index.yaml
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p charts
+          cp "incoming/mise-$VERSION.tgz" charts/
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          if [ -f index.yaml ]; then
+            helm repo index incoming --url "$URL" --merge index.yaml
+          else
+            helm repo index incoming --url "$URL"
+          fi
+          cp incoming/index.yaml index.yaml
+          rm -rf charts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.yaml
+          git commit -m "helm: add mise $VERSION to index" || echo "index unchanged"
+          git push origin gh-pages
