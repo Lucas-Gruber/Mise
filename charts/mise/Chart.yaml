@@ -7,6 +7,8 @@ version: 0.1.0-rc.1
 appVersion: "0.1.0-rc.1"
 kubeVersion: ">=1.25.0-0"
 home: https://github.com/Lucas-Gruber/Mise
+# Shown by Rancher, Artifact Hub and other catalogs (HEAD = the repository's default branch).
+icon: https://raw.githubusercontent.com/Lucas-Gruber/Mise/HEAD/public/icons/pwa-512x512.png
 sources:
   - https://github.com/Lucas-Gruber/Mise
 keywords:
@@ -16,4 +18,5 @@ keywords:
   - mcp
 annotations:
   catalog.cattle.io/display-name: Mise
+  catalog.cattle.io/release-name: mise
   catalog.cattle.io/os: linux
