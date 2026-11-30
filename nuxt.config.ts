@@ -77,13 +77,25 @@ export default defineNuxtConfig({
         code: 'de',
         language: 'de-DE',
         name: 'Deutsch',
-        files: ['de.json', 'recipe.de.json', 'editor.de.json'],
+        files: [
+          'de.json',
+          'recipe.de.json',
+          'editor.de.json',
+          'cooking.de.json',
+          'shopping.de.json',
+        ],
       },
       {
         code: 'en',
         language: 'en-US',
         name: 'English',
-        files: ['en.json', 'recipe.en.json', 'editor.en.json'],
+        files: [
+          'en.json',
+          'recipe.en.json',
+          'editor.en.json',
+          'cooking.en.json',
+          'shopping.en.json',
+        ],
       },
     ],
     detectBrowserLanguage: {
