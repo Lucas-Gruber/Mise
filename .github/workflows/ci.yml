@@ -107,6 +107,20 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  home-assistant:
+    name: Home Assistant integration
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/home-assistant
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements-test.txt
+      - run: python -m pytest -q
+
   chart:
     name: Helm chart
     runs-on: ubuntu-latest

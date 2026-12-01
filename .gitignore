@@ -33,3 +33,8 @@ blob-report
 
 # Local media storage
 /data
+
+# Python (Home Assistant integration)
+__pycache__/
+.venv/
+.pytest_cache/

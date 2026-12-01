@@ -1,0 +1,29 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mise verbinden",
+        "description": "Erstelle in Mise unter Profil → Integrationen → API-Tokens einen Token mit Zugriff „Lesen und schreiben“.",
+        "data": { "url": "Mise-Adresse", "token": "API-Token" },
+        "data_description": {
+          "url": "z. B. https://rezepte.example.org",
+          "token": "Beginnt mit mise_pat_"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuer API-Token für Mise",
+        "description": "Der API-Token ist nicht mehr gültig. Erstelle in Mise einen neuen.",
+        "data": { "token": "API-Token" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Mise ist unter dieser Adresse nicht erreichbar.",
+      "invalid_auth": "Der API-Token ist ungültig oder hat keinen Schreibzugriff.",
+      "invalid_url": "Die Adresse muss mit http:// oder https:// beginnen."
+    },
+    "abort": {
+      "already_configured": "Dieser Mise-Server ist bereits verbunden.",
+      "reauth_successful": "Der neue Token funktioniert."
+    }
+  }
+}
