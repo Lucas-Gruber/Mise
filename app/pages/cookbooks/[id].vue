@@ -22,6 +22,28 @@ const { data: chapters, refresh: refreshChapters } = await useFetch<{
   default: () => ({ items: [] }),
 })
 const arranging = ref(false)
+const offline = useOfflineCookbook(id)
+const offlineBusy = ref(false)
+async function saveOffline() {
+  offlineBusy.value = true
+  try {
+    const { ok, failed } = await offline.save()
+    toast.add({
+      title: t('cookbooks.offline.saved', { n: ok }, ok),
+      description: failed ? t('cookbooks.offline.failed', { n: failed }, failed) : undefined,
+      color: failed ? 'warning' : 'success',
+      icon: 'i-lucide-cloud-download',
+    })
+  } catch (e) {
+    toast.add({ title: apiErrorMessage(e, t('cookbooks.offline.error')), color: 'error' })
+  } finally {
+    offlineBusy.value = false
+  }
+}
+async function forgetOffline() {
+  await offline.forget()
+  toast.add({ title: t('cookbooks.offline.removed'), icon: 'i-lucide-cloud-off' })
+}
 async function onContentsChanged() {
   await Promise.all([refreshRecipes(), refreshChapters()])
 }
@@ -65,6 +87,30 @@ const menuItems = computed(() => {
         icon: 'i-lucide-users',
         onSelect: () => (membersOpen.value = true),
       },
+      ...(offline.supported.value
+        ? [
+            offline.state.value
+              ? {
+                  label: t('cookbooks.offline.update'),
+                  icon: 'i-lucide-refresh-cw',
+                  onSelect: saveOffline,
+                }
+              : {
+                  label: t('cookbooks.offline.save'),
+                  icon: 'i-lucide-cloud-download',
+                  onSelect: saveOffline,
+                },
+            ...(offline.state.value
+              ? [
+                  {
+                    label: t('cookbooks.offline.remove'),
+                    icon: 'i-lucide-cloud-off',
+                    onSelect: forgetOffline,
+                  },
+                ]
+              : []),
+          ]
+        : []),
     ],
     ...(c.permissions.delete
       ? [
@@ -155,6 +201,25 @@ async function onLeft() {
             </button>
           </template>
           · {{ t(`cookbooks.roles.${cookbook.role ?? 'viewer'}`) }}
+        </p>
+        <p
+          v-if="offlineBusy && offline.progress.value"
+          class="mt-2 flex items-center justify-center gap-1.5 text-sm text-toned sm:justify-start"
+          role="status"
+        >
+          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
+          {{ t('cookbooks.offline.progress', offline.progress.value) }}
+        </p>
+        <p
+          v-else-if="offline.state.value"
+          class="mt-2 flex items-center justify-center gap-1.5 text-sm text-toned sm:justify-start"
+        >
+          <UIcon name="i-lucide-cloud-check" class="size-4 text-primary" />
+          {{
+            t('cookbooks.offline.available', {
+              date: new Date(offline.state.value.savedAt).toLocaleDateString(),
+            })
+          }}
         </p>
         <p v-if="cookbook.description" class="mt-4 max-w-prose whitespace-pre-line text-toned">
           {{ cookbook.description }}

@@ -65,6 +65,21 @@ export default defineNuxtConfig({
           },
         },
         {
+          // Recipe and cookbook data for offline use: in-app navigation loads data from the API,
+          // so it needs these responses too (network first, cache as fallback). Same prefix as the
+          // page cache, so signing out clears it.
+          urlPattern: ({ url, request }) =>
+            request.method === 'GET' &&
+            /^\/api\/v1\/(recipes|cookbooks|categories)(\/|$)/.test(url.pathname),
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'mise-pages-api',
+            networkTimeoutSeconds: 4,
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 1000, maxAgeSeconds: 60 * 60 * 24 * 30 },
+          },
+        },
+        {
           // Recipe images for offline use (cooking mode). Media ids are immutable, so cached
           // renditions never go stale. The "mise-pages" prefix makes logout clear this cache.
           urlPattern: ({ url, request }) =>

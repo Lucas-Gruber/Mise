@@ -121,6 +121,17 @@
       "description": "Beschreibung (optional)",
       "deleteTitle": "Kapitel löschen?",
       "deleteDescription": "Das Kapitel „{title}“ wird gelöscht. Seine Rezepte bleiben im Kochbuch, nur ohne Kapitel."
+    },
+    "offline": {
+      "save": "Offline verfügbar machen",
+      "update": "Offline-Daten aktualisieren",
+      "remove": "Offline-Daten entfernen",
+      "saved": "{n} Rezept offline gespeichert | {n} Rezepte offline gespeichert",
+      "failed": "{n} Rezept konnte nicht gespeichert werden. | {n} Rezepte konnten nicht gespeichert werden.",
+      "error": "Offline-Speichern fehlgeschlagen.",
+      "removed": "Offline-Daten entfernt",
+      "progress": "Speichere für offline … {done} von {total}",
+      "available": "Offline verfügbar (Stand {date})"
     }
   },
   "recipes": {

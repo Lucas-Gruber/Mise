@@ -121,6 +121,17 @@
       "description": "Description (optional)",
       "deleteTitle": "Delete chapter?",
       "deleteDescription": "The chapter “{title}” will be deleted. Its recipes stay in the cookbook without a chapter."
+    },
+    "offline": {
+      "save": "Make available offline",
+      "update": "Update offline data",
+      "remove": "Remove offline data",
+      "saved": "{n} recipe saved offline | {n} recipes saved offline",
+      "failed": "{n} recipe could not be saved. | {n} recipes could not be saved.",
+      "error": "Saving for offline use failed.",
+      "removed": "Offline data removed",
+      "progress": "Saving for offline use … {done} of {total}",
+      "available": "Available offline (as of {date})"
     }
   },
   "recipes": {
