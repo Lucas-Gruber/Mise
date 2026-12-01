@@ -6,7 +6,9 @@ import {
   draftFromDocument,
   emptyEditorDraft,
   locateIssue,
+  migrateStoredDraft,
   moveDraftStep,
+  newDraftOverride,
   newDraftStep,
   newDraftTool,
   newDraftStepIngredient,
@@ -17,6 +19,8 @@ import {
   setDraftUsePhases,
   validateEditorDocument,
   applyIngredientLine,
+  cloneDraftSettings,
+  type EditorDraft,
   type EditorSourceDocument,
 } from '../../../app/composables/useRecipeEditor'
 import { cinnamonRolls } from '../recipe/fixtures'
@@ -139,6 +143,7 @@ describe('structural edits', () => {
     expect(margarine.extra.alternativeOf).toBeUndefined()
 
     removeDraftVariant(draft, 'tm')
+    expect(draft.phases.flatMap((p) => p.steps.flatMap((s) => s.overrides))).toEqual([])
     const { doc } = documentFromDraft(draft)
     expect(validateEditorDocument(doc)).toEqual([])
   })
@@ -258,5 +263,156 @@ describe('categories, tools and nutrition', () => {
     expect(issues).toEqual([
       expect.objectContaining({ uid: tool.uid, kind: 'tool', field: 'name' }),
     ])
+  })
+})
+
+describe('step overrides per variant', () => {
+  const variantDoc = {
+    title: 'Suppe',
+    variants: [
+      { id: 'classic', kind: 'manual', isBase: true },
+      { id: 'tm', kind: 'thermomix', label: 'Thermomix', equipmentKey: 'thermomix_tm6' },
+    ],
+    ingredientGroups: [
+      {
+        id: 'g',
+        ingredients: [
+          { id: 'onion', name: 'Zwiebel', quantity: { kind: 'exact', value: 1, unit: 'piece' } },
+        ],
+      },
+    ],
+    steps: [
+      {
+        id: 's1',
+        body: 'Zwiebel fein hacken.',
+        settings: { duration: { min: 120 } },
+        ingredients: [{ ingredientId: 'onion' }],
+      },
+      { id: 's2', body: 'Topf heiß werden lassen.' },
+    ],
+  }
+  const draftWithOverrides = () => {
+    const draft = toDraft(RecipeDocumentInput.parse(variantDoc))
+    const [chop, heat] = draft.steps as [DraftStepLike, DraftStepLike]
+    const tm = newDraftOverride('tm')
+    tm.title = ' Zerkleinern '
+    tm.body = 'Zwiebel in den Mixtopf geben und **5 Sek./Stufe 5** zerkleinern.'
+    tm.hasSettings = true
+    tm.settings = cloneDraftSettings(chop.settings)
+    tm.settings.duration = { min: 5, max: null, extra: {} }
+    tm.settings.appliance.equipmentKey = 'thermomix_tm6'
+    tm.settings.appliance.speed = 5
+    tm.settings.appliance.reverse = true
+    tm.settings.appliance.attachment = 'butterfly'
+    tm.settings.temperature.value = 100
+    chop.overrides.push(tm)
+    const skip = newDraftOverride('tm')
+    skip.omit = true
+    heat.overrides.push(skip)
+    return draft
+  }
+  type DraftStepLike = EditorDraft['steps'][number]
+
+  it('converts title, body, Thermomix settings and omit into the document', () => {
+    const { doc } = documentFromDraft(draftWithOverrides())
+    expect(validateEditorDocument(doc)).toEqual([])
+    const steps = doc.steps as { overrides: unknown }[]
+    expect(steps[0]!.overrides).toEqual([
+      {
+        variantId: 'tm',
+        title: 'Zerkleinern',
+        body: 'Zwiebel in den Mixtopf geben und **5 Sek./Stufe 5** zerkleinern.',
+        settings: {
+          duration: { min: 5 },
+          temperature: { value: 100, unit: 'C' },
+          appliance: {
+            equipmentKey: 'thermomix_tm6',
+            attachment: 'butterfly',
+            speed: 5,
+            reverse: true,
+          },
+        },
+        omit: false,
+      },
+    ])
+    expect(steps[1]!.overrides).toEqual([{ variantId: 'tm', omit: true }])
+  })
+
+  it('round-trips overrides exactly like step settings', () => {
+    const once = RecipeDocumentInput.parse(documentFromDraft(draftWithOverrides()).doc)
+    const draft = toDraft(once)
+    const override = draft.steps[0]!.overrides[0]!
+    expect(override).toMatchObject({ variantId: 'tm', omit: false, hasSettings: true })
+    expect(override.settings.appliance).toMatchObject({ speed: 5, reverse: true })
+    expect(override.settings.duration.min).toBe(5)
+    expect(draft.steps[0]!.extra).not.toHaveProperty('overrides')
+    expect(documentFromDraft(draft).doc).toEqual(once)
+  })
+
+  it('keeps an empty settings replacement and drops overrides that change nothing', () => {
+    const draft = toDraft(RecipeDocumentInput.parse(variantDoc))
+    const clear = newDraftOverride('tm')
+    clear.hasSettings = true
+    draft.steps[0]!.overrides.push(clear)
+    draft.steps[1]!.overrides.push(newDraftOverride('tm'))
+    const steps = documentFromDraft(draft).doc.steps as { overrides: unknown }[]
+    expect(steps[0]!.overrides).toEqual([{ variantId: 'tm', settings: {}, omit: false }])
+    expect(steps[1]!.overrides).toEqual([])
+  })
+
+  it('gives override timers their own uids and locates their errors', () => {
+    const draft = toDraft({
+      ...variantDoc,
+      steps: [
+        {
+          id: 's1',
+          body: 'x',
+          settings: { timers: [{ id: 't1', seconds: 60 }] },
+          overrides: [
+            { variantId: 'tm', settings: { timers: [{ id: 't1', seconds: 30 }] }, omit: false },
+          ],
+        },
+      ],
+    })
+    const step = draft.steps[0]!
+    const override = step.overrides[0]!
+    const timer = override.settings.timers[0]!
+    expect(timer.id).toBe('t1')
+    expect(timer.uid).not.toBe(step.settings.timers[0]!.uid)
+    timer.seconds = null
+    override.body = ' '
+    const { doc, targets } = documentFromDraft(draft)
+    const issues = validateEditorDocument(doc).map((i) => locateIssue(i, targets))
+    expect(issues).toEqual([
+      expect.objectContaining({ uid: timer.uid, kind: 'timer', field: 'seconds' }),
+    ])
+    expect(
+      locateIssue(
+        { path: ['recipe', 'steps', 0, 'overrides', 0, 'variantId'], code: 'x', message: 'm' },
+        targets,
+      ),
+    ).toMatchObject({ uid: override.uid, kind: 'override', n: 1, field: 'variantId' })
+  })
+
+  it('migrates stored drafts that kept overrides in extra', () => {
+    const draft = toDraft(parsed)
+    const filling = draft.phases[2]!.steps[0]!
+    const legacy = JSON.parse(JSON.stringify(draft)) as EditorDraft
+    legacy.phases.forEach((phase, pi) =>
+      phase.steps.forEach((step, si) => {
+        delete (step as unknown as Record<string, unknown>).overrides
+        step.extra = { ...step.extra, overrides: parsed.phases![pi]!.steps[si]!.overrides }
+      }),
+    )
+    const legacyFilling = legacy.phases[2]!.steps[0]!
+    migrateStoredDraft(legacy)
+    expect(legacyFilling.extra).not.toHaveProperty('overrides')
+    expect(legacyFilling.overrides).toHaveLength(1)
+    expect(legacyFilling.overrides[0]).toMatchObject({
+      variantId: filling.overrides[0]!.variantId,
+      body: filling.overrides[0]!.body,
+      hasSettings: true,
+    })
+    expect(documentFromDraft(legacy).doc).toEqual(parsed)
   })
 })

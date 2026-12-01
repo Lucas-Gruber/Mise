@@ -36,14 +36,14 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 3 – Kernerlebnis
 
-| Bereich                                      | Status | Anmerkung                                                                                                                                                                                                          |
-| -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                                                                                                                                    |
-| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung der Rezepte                                                                                                                                                                        |
-| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                                                    |
-| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                                     |
-| Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten, Kategorien (inkl. eigener), Utensilien, Nährwerte; Schritt-Overrides pro Variante noch nicht in der UI editierbar (bleiben beim Speichern erhalten) |
-| Bilder / Medien                              | ✅     | Upload mit Fortschritt, Verkleinerung/HEIC-Umwandlung auf dem Gerät, responsive Bilder, Vollbildansicht, Bilder im Kochmodus, Offline-Cache besuchter Bilder; Avatare noch ohne Oberfläche                         |
+| Bereich                                      | Status | Anmerkung                                                                                                                                                                                     |
+| -------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                                                                                                               |
+| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung der Rezepte                                                                                                                                                   |
+| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                               |
+| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                |
+| Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten, Kategorien (inkl. eigener), Utensilien, Nährwerte, Schritt-Abweichungen je Variante (überspringen, Titel, Text, Einstellungen) |
+| Bilder / Medien                              | ✅     | Upload mit Fortschritt, Verkleinerung/HEIC-Umwandlung auf dem Gerät, responsive Bilder, Vollbildansicht, Bilder im Kochmodus, Offline-Cache besuchter Bilder; Avatare noch ohne Oberfläche    |
 
 ## Phase 4 – Integrationen
 

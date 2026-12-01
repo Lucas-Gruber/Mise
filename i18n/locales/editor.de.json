@@ -137,8 +137,26 @@
       "bodyPlaceholder": "Was ist zu tun?",
       "menu": "Aktionen für Schritt {n}",
       "add": "Schritt hinzufügen",
-      "settings": "Einstellungen",
-      "hasOverrides": "Enthält variantenspezifische Anpassungen, die erhalten bleiben."
+      "settings": "Einstellungen"
+    },
+    "overrides": {
+      "title": "Abweichungen je Variante",
+      "hint": "Leere Felder übernehmen Titel, Text und Einstellungen des Schritts.",
+      "enable": "Abweichung für {variant}",
+      "omit": "In dieser Variante überspringen",
+      "omitHelp": "Der Schritt entfällt in „{variant}“.",
+      "altTitle": "Anderer Titel",
+      "altBody": "Anderer Text",
+      "altBodyHelp": "Ersetzt die Anleitung in dieser Variante. Markdown ist erlaubt.",
+      "bodyLabel": "Anleitung für {variant} in Schritt {n}",
+      "sameAsStep": "Wie im Schritt",
+      "ownSettings": "Eigene Einstellungen",
+      "ownSettingsHelp": "Ersetzen die Einstellungen des Schritts in dieser Variante vollständig.",
+      "chip": "Abweichung: {variant}",
+      "chipOmit": "Entfällt: {variant}",
+      "removeTitle": "Abweichung entfernen?",
+      "removeMessage": "Die Angaben für „{variant}“ gehen verloren.",
+      "remove": "Entfernen"
     },
     "stepIngredients": {
       "title": "Zutaten in diesem Schritt",
@@ -300,7 +318,8 @@
       "timer": "Timer {n}",
       "alert": "Hinweis {n}",
       "variant": "Variante {n}",
-      "tool": "Utensil {n}"
+      "tool": "Utensil {n}",
+      "override": "Abweichung in Schritt {n}"
     },
     "issues": {
       "required": "Bitte ausfüllen.",

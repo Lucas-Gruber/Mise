@@ -137,8 +137,26 @@
       "bodyPlaceholder": "What needs to be done?",
       "menu": "Actions for step {n}",
       "add": "Add step",
-      "settings": "Settings",
-      "hasOverrides": "Contains variant-specific adjustments that are kept."
+      "settings": "Settings"
+    },
+    "overrides": {
+      "title": "Variations per variant",
+      "hint": "Empty fields keep the step's title, text and settings.",
+      "enable": "Variation for {variant}",
+      "omit": "Skip in this variant",
+      "omitHelp": "The step is left out in “{variant}”.",
+      "altTitle": "Different title",
+      "altBody": "Different text",
+      "altBodyHelp": "Replaces the instructions in this variant. Markdown is allowed.",
+      "bodyLabel": "Instructions for {variant} in step {n}",
+      "sameAsStep": "Same as the step",
+      "ownSettings": "Own settings",
+      "ownSettingsHelp": "Fully replace the step's settings in this variant.",
+      "chip": "Variation: {variant}",
+      "chipOmit": "Skipped: {variant}",
+      "removeTitle": "Remove variation?",
+      "removeMessage": "The details for “{variant}” will be lost.",
+      "remove": "Remove"
     },
     "stepIngredients": {
       "title": "Ingredients in this step",
@@ -300,7 +318,8 @@
       "timer": "Timer {n}",
       "alert": "Note {n}",
       "variant": "Variant {n}",
-      "tool": "Utensil {n}"
+      "tool": "Utensil {n}",
+      "override": "Variation in step {n}"
     },
     "issues": {
       "required": "Please fill in.",

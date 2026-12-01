@@ -55,9 +55,6 @@ const variantItems = computed<EditorSelectItem<string>[]>(() => [
   })),
 ])
 const bodyError = computed(() => editor.errorFor(step.value.id, 'body'))
-const hasOverrides = computed(
-  () => Array.isArray(step.value.extra.overrides) && step.value.extra.overrides.length > 0,
-)
 </script>
 
 <template>
@@ -115,10 +112,6 @@ const hasOverrides = computed(
       >
         <RecipeEditorSelect v-model="step.variantId" :items="variantItems" />
       </UFormField>
-      <p v-if="hasOverrides" class="flex items-center gap-1.5 text-sm text-muted">
-        <UIcon name="i-lucide-git-branch" class="size-4" />
-        {{ t('editor.steps.hasOverrides') }}
-      </p>
 
       <RecipeEditorAlerts v-model="step.alerts" compact />
 
@@ -152,6 +145,8 @@ const hasOverrides = computed(
           <RecipeEditorStepImages v-model="step" :number="props.number" class="mt-4" />
         </div>
       </div>
+
+      <RecipeEditorStepOverrides v-model="step" :number="props.number" />
     </div>
   </li>
 </template>

@@ -35,11 +35,12 @@ export type NutritionBasisValue = (typeof NUTRITION_BASES)[number]
  * The first part of this file is pure and framework-free (tested in tests/unit/recipe-editor):
  * it converts a canonical recipe document into an editable draft and back. Every draft entity
  * keeps the fields the editor does not manage in `extra`, so saving an existing recipe never
- * drops data such as provenance, images or step overrides.
+ * drops data such as provenance or images.
  *
  * Normalisations when converting back (documented in the editor tests):
  * - strings are trimmed; empty optional strings, empty arrays and `null` values are omitted;
- * - completely blank ingredient rows, ingredient groups, steps and alerts are dropped;
+ * - completely blank ingredient rows, ingredient groups, steps, alerts and step overrides
+ *   (variant set, nothing changed) are dropped;
  * - a quantity's original `text` is dropped once the quantity was edited (it would be stale).
  */
 
@@ -145,6 +146,22 @@ export interface DraftAlert {
   extra: EditorExtra
 }
 
+/**
+ * Variant-specific replacement of a shared step (`StepVariantOverride`). Empty title/body keep the
+ * step's own text; `hasSettings` = the override replaces the step settings with `settings`
+ * (possibly with none at all), otherwise the step settings apply unchanged.
+ */
+export interface DraftOverride {
+  uid: string
+  variantId: string
+  omit: boolean
+  title: string
+  body: string
+  hasSettings: boolean
+  settings: DraftSettings
+  extra: EditorExtra
+}
+
 export interface DraftStep {
   id: string
   title: string
@@ -153,6 +170,7 @@ export interface DraftStep {
   ingredients: DraftStepIngredient[]
   settings: DraftSettings
   alerts: DraftAlert[]
+  overrides: DraftOverride[]
   extra: EditorExtra
 }
 
@@ -683,8 +701,35 @@ export function newDraftStep(): DraftStep {
     ingredients: [],
     settings: emptyDraftSettings(),
     alerts: [],
+    overrides: [],
     extra: {},
   }
+}
+
+export function newDraftOverride(variantId: string): DraftOverride {
+  return {
+    uid: editorLocalId('o'),
+    variantId,
+    omit: false,
+    title: '',
+    body: '',
+    hasSettings: false,
+    settings: emptyDraftSettings(),
+    extra: {},
+  }
+}
+
+/**
+ * Deep copy of step settings for an override. Timers get new ids so that every timer in the
+ * draft has a unique uid (DOM ids, error placement).
+ */
+export function cloneDraftSettings(settings: DraftSettings): DraftSettings {
+  const copy = JSON.parse(JSON.stringify(settings)) as DraftSettings
+  copy.timers = copy.timers.map((timer) => {
+    const id = editorLocalId('t')
+    return { ...timer, uid: id, id }
+  })
+  return copy
 }
 
 export function newDraftPhase(title = ''): DraftPhase {
@@ -829,7 +874,8 @@ function alertToDraft(a: AnyRecord): DraftAlert {
   }
 }
 
-function settingsToDraft(raw: unknown): DraftSettings {
+/** `uidPrefix` keeps timer uids unique when an override reuses the step's timer ids. */
+function settingsToDraft(raw: unknown, uidPrefix = ''): DraftSettings {
   const s = asRecord(raw)
   const d = emptyDraftSettings()
   const duration = asRecord(s.duration)
@@ -841,7 +887,7 @@ function settingsToDraft(raw: unknown): DraftSettings {
   d.timers = asArray(s.timers).map((t) => {
     const id = str(t.id) || editorLocalId('t')
     return {
-      uid: id,
+      uid: `${uidPrefix}${id}`,
       id,
       label: str(t.label),
       seconds: num(t.seconds),
@@ -877,6 +923,20 @@ function settingsToDraft(raw: unknown): DraftSettings {
   return d
 }
 
+function overrideToDraft(o: AnyRecord): DraftOverride {
+  const uid = editorLocalId('o')
+  return {
+    uid,
+    variantId: str(o.variantId),
+    omit: o.omit === true,
+    title: str(o.title),
+    body: str(o.body),
+    hasSettings: o.settings !== undefined && o.settings !== null,
+    settings: settingsToDraft(o.settings, `${uid}-`),
+    extra: omit(o, ['variantId', 'omit', 'title', 'body', 'settings']),
+  }
+}
+
 function stepToDraft(s: AnyRecord, locale: EditorLocale): DraftStep {
   return {
     id: str(s.id) || editorLocalId('s'),
@@ -900,7 +960,17 @@ function stepToDraft(s: AnyRecord, locale: EditorLocale): DraftStep {
     }),
     settings: settingsToDraft(s.settings),
     alerts: asArray(s.alerts).map(alertToDraft),
-    extra: omit(s, ['id', 'title', 'body', 'variantId', 'ingredients', 'settings', 'alerts']),
+    overrides: asArray(s.overrides).map(overrideToDraft),
+    extra: omit(s, [
+      'id',
+      'title',
+      'body',
+      'variantId',
+      'ingredients',
+      'settings',
+      'alerts',
+      'overrides',
+    ]),
   }
 }
 
@@ -1039,6 +1109,7 @@ export type EditorTargetKind =
   | 'alert'
   | 'variant'
   | 'tool'
+  | 'override'
 
 export interface EditorTarget {
   uid: string
@@ -1055,11 +1126,16 @@ export interface EditorBuildResult {
 
 export const isBlankIngredient = (i: DraftIngredient) => !i.line.trim() && !i.name.trim()
 
+/** An override that changes nothing (only the variant chosen) is dropped when saving. */
+export const isBlankOverride = (o: DraftOverride) =>
+  !o.omit && !o.title.trim() && !o.body.trim() && !o.hasSettings && isEmptyObject(o.extra)
+
 export const isBlankStep = (s: DraftStep) =>
   !s.body.trim() &&
   !s.title.trim() &&
   s.ingredients.length === 0 &&
   s.alerts.length === 0 &&
+  s.overrides.every(isBlankOverride) &&
   isEmptyObject(s.extra) &&
   JSON.stringify(s.settings) === JSON.stringify(emptyDraftSettings())
 
@@ -1185,6 +1261,23 @@ function stepFromDraft(
     put(ref, 'note', r.note)
     return ref
   })
+  const overrides = step.overrides
+    .filter((o) => !isBlankOverride(o))
+    .map((o, oi) => {
+      const overridePath = `${path}.overrides.${oi}`
+      targets.set(overridePath, { uid: o.uid, kind: 'override', n })
+      const override: Record<string, unknown> = { ...o.extra, variantId: o.variantId }
+      put(override, 'title', o.title)
+      put(override, 'body', o.body)
+      if (o.hasSettings) {
+        // An empty replacement is meaningful: this variant uses no settings at all.
+        override.settings = settingsFromDraft(o.settings, `${overridePath}.settings`, targets) ?? {}
+      }
+      override.omit = o.omit
+      return override
+    })
+  // `overrides` defaults to [] in the schema; emitting it keeps round trips exact.
+  out.overrides = overrides
   const alerts = alertsFromDraft(step.alerts, `${path}.alerts`, targets)
   if (alerts.length) out.alerts = alerts
   return out
@@ -1392,11 +1485,7 @@ export function removeDraftVariant(draft: EditorDraft, variantId: string) {
   }
   for (const step of allDraftSteps(draft)) {
     if (step.variantId === variantId) step.variantId = null
-    if (Array.isArray(step.extra.overrides)) {
-      step.extra.overrides = (step.extra.overrides as AnyRecord[]).filter(
-        (o) => o.variantId !== variantId,
-      )
-    }
+    step.overrides = step.overrides.filter((o) => o.variantId !== variantId)
     clearAlerts(step.alerts)
   }
   draft.phases.forEach((p) => clearAlerts(p.alerts))
@@ -1542,8 +1631,21 @@ export interface StoredEditorDraft {
 export const editorDraftStorageKey = (userId: string | null | undefined, recipeId: string | null) =>
   `mise-editor-draft:${userId ?? 'anonymous'}:${recipeId ?? 'new'}`
 
-/** Drafts stored before categories, tools and nutrition were editable keep them in `extra`. */
-function migrateStoredDraft(draft: EditorDraft) {
+/**
+ * Drafts stored before categories, tools and nutrition were editable keep them in `extra`; drafts
+ * stored before step overrides were editable keep them in `step.extra.overrides`.
+ */
+export function migrateStoredDraft(draft: EditorDraft) {
+  const steps = [
+    ...(Array.isArray(draft.steps) ? draft.steps : []),
+    ...(Array.isArray(draft.phases) ? draft.phases.flatMap((p) => p.steps ?? []) : []),
+  ]
+  for (const step of steps) {
+    if (Array.isArray(step.overrides)) continue
+    const stepExtra = asRecord(step.extra)
+    step.overrides = asArray(stepExtra.overrides).map(overrideToDraft)
+    step.extra = omit(stepExtra, ['overrides'])
+  }
   if (Array.isArray(draft.categories) && Array.isArray(draft.tools) && draft.nutrition?.values) {
     return
   }
