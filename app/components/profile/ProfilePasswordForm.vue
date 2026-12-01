@@ -7,22 +7,24 @@ const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const { user, refresh } = useAuth()
 
-const form = reactive({ current: '', next: '', confirm: '' })
+const form = reactive({ currentPassword: '', newPassword: '', confirmPassword: '' })
+// Keeps what a password manager filled in before the app hydrated.
+usePrehydrationInput(form, `form#${props.formId}`)
 const error = ref<string | null>(null)
 const pending = ref(false)
 const hydrated = useMounted()
 
 async function submit() {
   error.value = null
-  if (form.next.length < PASSWORD_MIN) {
+  if (form.newPassword.length < PASSWORD_MIN) {
     error.value = t('auth.errors.passwordTooShort', { min: PASSWORD_MIN })
     return
   }
-  if (form.next !== form.confirm) {
+  if (form.newPassword !== form.confirmPassword) {
     error.value = t('password.mismatch')
     return
   }
-  if (form.next === form.current) {
+  if (form.newPassword === form.currentPassword) {
     error.value = t('password.sameAsCurrent')
     return
   }
@@ -30,9 +32,9 @@ async function submit() {
   try {
     await $fetch('/api/v1/auth/password', {
       method: 'POST',
-      body: { currentPassword: form.current, newPassword: form.next },
+      body: { currentPassword: form.currentPassword, newPassword: form.newPassword },
     })
-    form.current = form.next = form.confirm = ''
+    form.currentPassword = form.newPassword = form.confirmPassword = ''
     // Emit first: refreshing the session may unmount this form (forced-change banner).
     emit('changed')
     await refresh()
@@ -64,7 +66,7 @@ async function submit() {
     />
     <UFormField :label="t('password.current')" name="currentPassword">
       <UInput
-        v-model="form.current"
+        v-model="form.currentPassword"
         type="password"
         autocomplete="current-password"
         required
@@ -78,7 +80,7 @@ async function submit() {
       name="newPassword"
     >
       <UInput
-        v-model="form.next"
+        v-model="form.newPassword"
         type="password"
         autocomplete="new-password"
         required
@@ -89,7 +91,7 @@ async function submit() {
     </UFormField>
     <UFormField :label="t('password.confirm')" name="confirmPassword">
       <UInput
-        v-model="form.confirm"
+        v-model="form.confirmPassword"
         type="password"
         autocomplete="new-password"
         required
