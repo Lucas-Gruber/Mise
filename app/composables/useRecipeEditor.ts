@@ -16,6 +16,7 @@ import { formatSeconds, formatTimeSpan, semanticValidate } from '#shared/recipe'
 import type { Quantity, QuantityKind, ScalingMode } from '#shared/schemas/quantity'
 import {
   RecipeDocumentInput,
+  type NUTRITION_BASES,
   type RECIPE_STATUSES,
   type RecipeDocumentInputRaw,
   type YIELD_UNITS,
@@ -26,6 +27,7 @@ import type { RecipeView, RecipeWriteResult } from './useRecipes'
 
 export type RecipeStatusValue = (typeof RECIPE_STATUSES)[number]
 export type YieldUnitValue = (typeof YIELD_UNITS)[number]
+export type NutritionBasisValue = (typeof NUTRITION_BASES)[number]
 
 /**
  * Recipe editor state (MASTERPROMPT §12–19).
@@ -33,7 +35,7 @@ export type YieldUnitValue = (typeof YIELD_UNITS)[number]
  * The first part of this file is pure and framework-free (tested in tests/unit/recipe-editor):
  * it converts a canonical recipe document into an editable draft and back. Every draft entity
  * keeps the fields the editor does not manage in `extra`, so saving an existing recipe never
- * drops data such as provenance, images, nutrition, overrides or categories.
+ * drops data such as provenance, images or step overrides.
  *
  * Normalisations when converting back (documented in the editor tests):
  * - strings are trimmed; empty optional strings, empty arrays and `null` values are omitted;
@@ -173,6 +175,40 @@ export interface DraftVariant {
   extra: EditorExtra
 }
 
+/** Category reference: an existing category (`id`) or a name the server resolves. */
+export interface DraftCategory {
+  id: string | null
+  /** Display name; `null` when the reference carried only an id. */
+  name: string | null
+}
+
+export interface DraftTool {
+  uid: string
+  name: string
+  equipmentKey: EquipmentKey | null
+  note: string
+  extra: EditorExtra
+}
+
+export const EDITOR_NUTRIENT_KEYS = [
+  'energyKcal',
+  'energyKj',
+  'protein',
+  'carbohydrates',
+  'sugar',
+  'fat',
+  'saturatedFat',
+  'fiber',
+  'salt',
+] as const
+export type EditorNutrientKey = (typeof EDITOR_NUTRIENT_KEYS)[number]
+
+export interface DraftNutrition {
+  basis: NutritionBasisValue
+  values: Record<EditorNutrientKey, number | null>
+  extra: EditorExtra
+}
+
 export const EDITOR_TIME_KEYS = ['prep', 'cook', 'bake', 'rest', 'chill', 'total'] as const
 export type EditorTimeKey = (typeof EDITOR_TIME_KEYS)[number]
 export type DraftSpan = { min: number | null; max: number | null }
@@ -192,6 +228,9 @@ export interface EditorDraft {
   times: Record<EditorTimeKey, DraftSpan>
   timesExtra: EditorExtra
   tags: string[]
+  categories: DraftCategory[]
+  tools: DraftTool[]
+  nutrition: DraftNutrition
   source: {
     type: SourceType | null
     name: string
@@ -211,7 +250,7 @@ export interface EditorDraft {
   phases: DraftPhase[]
   steps: DraftStep[]
   alerts: DraftAlert[]
-  /** Unmanaged top-level fields (language, categories, images, nutrition, provenance …). */
+  /** Unmanaged top-level fields (language, images, provenance, authorName …). */
   extra: EditorExtra
 }
 
@@ -687,6 +726,21 @@ export function newDraftVariant(kind: VariantKind = 'manual'): DraftVariant {
   return { id: editorLocalId('v'), kind, label: '', isBase: false, equipmentKey: null, extra: {} }
 }
 
+export function newDraftTool(): DraftTool {
+  return { uid: editorLocalId('u'), name: '', equipmentKey: null, note: '', extra: {} }
+}
+
+export function emptyDraftNutrition(): DraftNutrition {
+  return {
+    basis: 'per_serving',
+    values: Object.fromEntries(EDITOR_NUTRIENT_KEYS.map((k) => [k, null])) as Record<
+      EditorNutrientKey,
+      number | null
+    >,
+    extra: {},
+  }
+}
+
 function emptyTimes(): Record<EditorTimeKey, DraftSpan> {
   return Object.fromEntries(EDITOR_TIME_KEYS.map((k) => [k, { min: null, max: null }])) as Record<
     EditorTimeKey,
@@ -705,6 +759,9 @@ export function emptyEditorDraft(language?: string): EditorDraft {
     times: emptyTimes(),
     timesExtra: {},
     tags: [],
+    categories: [],
+    tools: [],
+    nutrition: emptyDraftNutrition(),
     source: { type: null, name: '', url: '', author: '', extra: {} },
     storage: { instructions: '', shelfLifeText: '', shelfLifeDays: null, extra: {} },
     variants: [],
@@ -742,6 +799,9 @@ const ROOT_MANAGED = [
   'difficulty',
   'times',
   'tags',
+  'categories',
+  'tools',
+  'nutrition',
   'source',
   'storage',
   'variants',
@@ -875,6 +935,29 @@ export function draftFromDocument(source: EditorSourceDocument, locale: EditorLo
     ? doc.tags.filter((t): t is string => typeof t === 'string')
     : []
 
+  draft.categories = (Array.isArray(doc.categories) ? (doc.categories as unknown[]) : []).flatMap(
+    (c): DraftCategory[] => {
+      if (typeof c === 'string') return c.trim() ? [{ id: null, name: c }] : []
+      const ref = asRecord(c)
+      if (typeof ref.id !== 'string') return []
+      return [{ id: ref.id, name: typeof ref.name === 'string' ? ref.name : null }]
+    },
+  )
+  draft.tools = asArray(doc.tools).map((tool) => ({
+    uid: editorLocalId('u'),
+    name: str(tool.name),
+    equipmentKey: (tool.equipmentKey as EquipmentKey) ?? null,
+    note: str(tool.note),
+    extra: omit(tool, ['name', 'equipmentKey', 'note']),
+  }))
+  const nutrition = asRecord(doc.nutrition)
+  draft.nutrition = emptyDraftNutrition()
+  if (typeof nutrition.basis === 'string') {
+    draft.nutrition.basis = nutrition.basis as NutritionBasisValue
+  }
+  for (const key of EDITOR_NUTRIENT_KEYS) draft.nutrition.values[key] = num(nutrition[key])
+  draft.nutrition.extra = omit(nutrition, ['basis', ...EDITOR_NUTRIENT_KEYS])
+
   const source_ = asRecord(doc.source)
   draft.source = {
     type: (source_.type as SourceType) ?? null,
@@ -955,6 +1038,7 @@ export type EditorTargetKind =
   | 'timer'
   | 'alert'
   | 'variant'
+  | 'tool'
 
 export interface EditorTarget {
   uid: string
@@ -978,6 +1062,9 @@ export const isBlankStep = (s: DraftStep) =>
   s.alerts.length === 0 &&
   isEmptyObject(s.extra) &&
   JSON.stringify(s.settings) === JSON.stringify(emptyDraftSettings())
+
+export const isBlankTool = (t: DraftTool) =>
+  !t.name.trim() && !t.note.trim() && t.equipmentKey === null && isEmptyObject(t.extra)
 
 export const isBlankAlert = (a: DraftAlert) => !a.title.trim() && !a.body.trim() && a.id === null
 
@@ -1132,6 +1219,35 @@ export function documentFromDraft(draft: EditorDraft): EditorBuildResult {
 
   const tags = [...new Set(draft.tags.map((t) => t.trim()).filter(Boolean))]
   if (tags.length) doc.tags = tags
+
+  const seenCategories = new Set<string>()
+  const categories = draft.categories.flatMap((c): (string | { id: string; name?: string })[] => {
+    const key = c.id ?? `name:${(c.name ?? '').trim().toLowerCase()}`
+    if (seenCategories.has(key) || (c.id === null && !c.name?.trim())) return []
+    seenCategories.add(key)
+    if (c.id === null) return [c.name!.trim()]
+    return [c.name === null ? { id: c.id } : { id: c.id, name: c.name }]
+  })
+  if (categories.length) doc.categories = categories
+
+  const tools = draft.tools
+    .filter((tool) => !isBlankTool(tool))
+    .map((tool, ti) => {
+      targets.set(`tools.${ti}`, { uid: tool.uid, kind: 'tool', n: ti + 1 })
+      const out: Record<string, unknown> = { ...tool.extra, name: tool.name.trim() }
+      if (tool.equipmentKey) out.equipmentKey = tool.equipmentKey
+      put(out, 'note', tool.note)
+      return out
+    })
+  if (tools.length) doc.tools = tools
+
+  const n = draft.nutrition
+  const nutrients = EDITOR_NUTRIENT_KEYS.filter((k) => n.values[k] !== null)
+  if (nutrients.length || !isEmptyObject(n.extra)) {
+    const out: Record<string, unknown> = { ...n.extra, basis: n.basis }
+    for (const key of nutrients) out[key] = n.values[key]
+    doc.nutrition = out
+  }
 
   const src: Record<string, unknown> = { ...draft.source.extra }
   if (draft.source.type) src.type = draft.source.type
@@ -1426,6 +1542,26 @@ export interface StoredEditorDraft {
 export const editorDraftStorageKey = (userId: string | null | undefined, recipeId: string | null) =>
   `mise-editor-draft:${userId ?? 'anonymous'}:${recipeId ?? 'new'}`
 
+/** Drafts stored before categories, tools and nutrition were editable keep them in `extra`. */
+function migrateStoredDraft(draft: EditorDraft) {
+  if (Array.isArray(draft.categories) && Array.isArray(draft.tools) && draft.nutrition?.values) {
+    return
+  }
+  const extra = asRecord(draft.extra)
+  const managed = draftFromDocument(
+    {
+      categories: extra.categories,
+      tools: extra.tools,
+      nutrition: extra.nutrition,
+    } as EditorSourceDocument,
+    'de',
+  )
+  draft.categories = Array.isArray(draft.categories) ? draft.categories : managed.categories
+  draft.tools = Array.isArray(draft.tools) ? draft.tools : managed.tools
+  draft.nutrition = draft.nutrition?.values ? draft.nutrition : managed.nutrition
+  draft.extra = omit(extra, ['categories', 'tools', 'nutrition'])
+}
+
 export function readStoredEditorDraft(key: string): StoredEditorDraft | null {
   try {
     const raw = globalThis.localStorage?.getItem(key)
@@ -1433,6 +1569,7 @@ export function readStoredEditorDraft(key: string): StoredEditorDraft | null {
     const value = JSON.parse(raw) as StoredEditorDraft
     if (value?.version !== 1 || typeof value.draft?.title !== 'string') return null
     if (!Array.isArray(value.draft.ingredientGroups)) return null
+    migrateStoredDraft(value.draft)
     return value
   } catch {
     return null

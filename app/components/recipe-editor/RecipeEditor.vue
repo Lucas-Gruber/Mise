@@ -132,6 +132,7 @@ const restoredAt = computed(() =>
         <div class="contents lg:flex lg:flex-col lg:gap-8">
           <RecipeEditorBasics class="order-1" />
           <RecipeEditorIngredients class="order-3" />
+          <RecipeEditorTools class="order-3" />
           <RecipeEditorSteps class="order-4" />
           <RecipeEditorGallery class="order-4" />
           <RecipeEditorSection
@@ -145,8 +146,10 @@ const restoredAt = computed(() =>
         </div>
         <div class="contents lg:flex lg:flex-col lg:gap-8">
           <RecipeEditorDetails class="order-2" />
+          <RecipeEditorCategories class="order-6" />
           <RecipeEditorVariants class="order-6" />
           <RecipeEditorMore class="order-7" />
+          <RecipeEditorNutrition class="order-7" />
         </div>
       </div>
       <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />

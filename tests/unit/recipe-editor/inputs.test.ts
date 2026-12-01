@@ -8,6 +8,8 @@ import {
   editorParseNumberRange,
   editorDraftStorageKey,
   readStoredEditorDraft,
+  emptyEditorDraft,
+  type EditorDraft,
 } from '../../../app/composables/useRecipeEditor'
 
 describe('editorParseDuration (minutes)', () => {
@@ -99,5 +101,38 @@ describe('local draft storage', () => {
 
   it('tolerates missing storage', () => {
     expect(readStoredEditorDraft('missing')).toBeNull()
+  })
+})
+
+describe('stored drafts from before categories, tools and nutrition were editable', () => {
+  it('moves them from `extra` into the managed fields', () => {
+    const store = new Map<string, string>()
+    const original = globalThis.localStorage
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: { getItem: (k: string) => store.get(k) ?? null },
+    })
+    try {
+      const draft = emptyEditorDraft('de') as Partial<EditorDraft>
+      delete draft.categories
+      delete draft.tools
+      delete draft.nutrition
+      draft.extra = {
+        language: 'de',
+        categories: [{ id: '7f1c1d0e-3b1a-4f3e-9a55-0d1f7e9f2a13', name: 'Suppe' }],
+        tools: [{ name: 'Topf' }],
+        nutrition: { basis: 'per_serving', energyKcal: 200 },
+      }
+      store.set('old', JSON.stringify({ version: 1, savedAt: '', baseRevision: 1, draft }))
+      const stored = readStoredEditorDraft('old')!
+      expect(stored.draft.categories).toEqual([
+        { id: '7f1c1d0e-3b1a-4f3e-9a55-0d1f7e9f2a13', name: 'Suppe' },
+      ])
+      expect(stored.draft.tools.map((t) => t.name)).toEqual(['Topf'])
+      expect(stored.draft.nutrition.values.energyKcal).toBe(200)
+      expect(stored.draft.extra).toEqual({ language: 'de' })
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original })
+    }
   })
 })

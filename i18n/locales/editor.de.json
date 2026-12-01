@@ -18,7 +18,10 @@
       "steps": "Zubereitung",
       "alerts": "Hinweise zum Rezept",
       "variants": "Varianten",
-      "more": "Weitere Angaben"
+      "more": "Weitere Angaben",
+      "categories": "Kategorien",
+      "tools": "Utensilien",
+      "nutrition": "Nährwerte"
     },
     "fields": {
       "title": "Titel",
@@ -34,7 +37,10 @@
       "ingredientGroups": "Zutaten",
       "steps": "Zubereitung",
       "phases": "Phasen",
-      "alerts": "Hinweise"
+      "alerts": "Hinweise",
+      "categories": "Kategorien",
+      "tools": "Utensilien",
+      "nutrition": "Nährwerte"
     },
     "basics": {
       "titlePlaceholder": "z. B. Fluffige Zimtschnecken",
@@ -293,7 +299,8 @@
       "stepIngredient": "Zutat {n} im Schritt",
       "timer": "Timer {n}",
       "alert": "Hinweis {n}",
-      "variant": "Variante {n}"
+      "variant": "Variante {n}",
+      "tool": "Utensil {n}"
     },
     "issues": {
       "required": "Bitte ausfüllen.",
@@ -328,6 +335,34 @@
       "no_steps": "Das Rezept hat noch keine Zubereitungsschritte.",
       "media_not_accessible": "Ein Bild ist nicht verfügbar und wurde nicht übernommen.",
       "image_url_not_imported": "Ein Bild-Link wurde noch nicht importiert."
+    },
+    "categories": {
+      "hint": "Hilft beim Finden und Filtern in deiner Bibliothek.",
+      "new": "Neue Kategorie …",
+      "newLabel": "Name der neuen Kategorie",
+      "newPlaceholder": "z. B. Grillen oder Meal Prep",
+      "create": "Anlegen",
+      "nameRequired": "Bitte einen Namen angeben.",
+      "taken": "Diese Kategorie gibt es schon.",
+      "created": "Kategorie „{name}“ angelegt und ausgewählt",
+      "selectedExisting": "„{name}“ gibt es schon – ausgewählt",
+      "manage": "Eigene verwalten",
+      "unknown": "Unbekannte Kategorie"
+    },
+    "tools": {
+      "hint": "Was du außer den üblichen Küchenhelfern brauchst.",
+      "name": "Utensil {n}",
+      "namePlaceholder": "z. B. Springform (26 cm)",
+      "note": "Hinweis",
+      "notePlaceholder": "z. B. gefettet",
+      "equipment": "Gerät (optional)",
+      "menu": "Aktionen für Utensil {n}",
+      "add": "Utensil hinzufügen"
+    },
+    "nutrition": {
+      "hint": "Optional. Nur Werte eintragen, die du kennst.",
+      "basis": "Bezug",
+      "estimated": "Diese Nährwerte sind als geschätzt markiert."
     }
   }
 }

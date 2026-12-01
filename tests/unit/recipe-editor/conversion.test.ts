@@ -8,6 +8,7 @@ import {
   locateIssue,
   moveDraftStep,
   newDraftStep,
+  newDraftTool,
   newDraftStepIngredient,
   newDraftVariant,
   removeDraftIngredient,
@@ -37,7 +38,7 @@ describe('draft ⇄ document round trip', () => {
     expect(twice).toEqual(once)
   })
 
-  it('keeps unmanaged data: provenance, nutrition, images, overrides, categories as ids', () => {
+  it('keeps provenance, nutrition, images, overrides and categories as ids', () => {
     const server = {
       ...parsed,
       id: '7f1c1d0e-3b1a-4f3e-9a55-0d1f7e9f2a11',
@@ -199,5 +200,63 @@ describe('validation issues', () => {
     const { doc, targets } = documentFromDraft(draft)
     const issues = validateEditorDocument(doc).map((i) => locateIssue(i, targets))
     expect(issues[0]).toMatchObject({ kind: 'stepIngredient', code: 'unknown_ingredient' })
+  })
+})
+
+describe('categories, tools and nutrition', () => {
+  const catId = '7f1c1d0e-3b1a-4f3e-9a55-0d1f7e9f2a13'
+
+  it('edits them as managed draft fields', () => {
+    const draft = toDraft(parsed)
+    expect(draft.categories).toEqual([
+      { id: null, name: 'Backen' },
+      { id: null, name: 'Süßes' },
+    ])
+    expect(draft.tools.map((t) => [t.name, t.equipmentKey])).toEqual([
+      ['Nudelholz', null],
+      ['Backblech', 'oven'],
+    ])
+    expect(draft.nutrition.basis).toBe('per_piece')
+    expect(draft.nutrition.values.energyKcal).toBe(310)
+    expect(draft.extra).not.toHaveProperty('categories')
+    expect(draft.extra).not.toHaveProperty('nutrition')
+    // Provenance stays untouched in `extra`.
+    expect(draft.extra.provenance).toEqual(parsed.provenance)
+  })
+
+  it('round-trips server references, id-only references and names', () => {
+    const doc = documentFromDraft(
+      toDraft({ title: 'x', categories: [{ id: catId, name: 'Suppe' }, { id: catId }, 'Neu'] }),
+    ).doc
+    // Duplicate ids collapse into one reference.
+    expect(doc.categories).toEqual([{ id: catId, name: 'Suppe' }, 'Neu'])
+  })
+
+  it('drops blank tools, trims values and omits empty nutrition', () => {
+    const draft = emptyEditorDraft('de')
+    draft.title = 'x'
+    draft.yield.amount = null
+    draft.tools = [{ ...newDraftTool(), name: '  Spritzbeutel ', note: ' ' }, newDraftTool()]
+    draft.nutrition.basis = 'per_100g'
+    expect(documentFromDraft(draft).doc).toEqual({
+      language: 'de',
+      title: 'x',
+      status: 'draft',
+      tools: [{ name: 'Spritzbeutel' }],
+    })
+    draft.nutrition.values.fat = 3.5
+    expect(documentFromDraft(draft).doc.nutrition).toEqual({ basis: 'per_100g', fat: 3.5 })
+  })
+
+  it('locates a missing tool name on the tool row', () => {
+    const draft = emptyEditorDraft('de')
+    draft.title = 'x'
+    const tool = { ...newDraftTool(), note: 'gefettet' }
+    draft.tools = [tool]
+    const { doc, targets } = documentFromDraft(draft)
+    const issues = validateEditorDocument(doc).map((i) => locateIssue(i, targets))
+    expect(issues).toEqual([
+      expect.objectContaining({ uid: tool.uid, kind: 'tool', field: 'name' }),
+    ])
   })
 })

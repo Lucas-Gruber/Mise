@@ -18,7 +18,10 @@
       "steps": "Preparation",
       "alerts": "Recipe notes",
       "variants": "Variants",
-      "more": "More details"
+      "more": "More details",
+      "categories": "Categories",
+      "tools": "Utensils",
+      "nutrition": "Nutrition"
     },
     "fields": {
       "title": "Title",
@@ -34,7 +37,10 @@
       "ingredientGroups": "Ingredients",
       "steps": "Preparation",
       "phases": "Phases",
-      "alerts": "Notes"
+      "alerts": "Notes",
+      "categories": "Categories",
+      "tools": "Utensils",
+      "nutrition": "Nutrition"
     },
     "basics": {
       "titlePlaceholder": "e.g. Fluffy cinnamon rolls",
@@ -293,7 +299,8 @@
       "stepIngredient": "Ingredient {n} in step",
       "timer": "Timer {n}",
       "alert": "Note {n}",
-      "variant": "Variant {n}"
+      "variant": "Variant {n}",
+      "tool": "Utensil {n}"
     },
     "issues": {
       "required": "Please fill in.",
@@ -328,6 +335,34 @@
       "no_steps": "The recipe has no preparation steps yet.",
       "media_not_accessible": "An image is not available and was skipped.",
       "image_url_not_imported": "An image link has not been imported yet."
+    },
+    "categories": {
+      "hint": "Helps you find and filter recipes in your library.",
+      "new": "New category …",
+      "newLabel": "Name of the new category",
+      "newPlaceholder": "e.g. Barbecue or Meal prep",
+      "create": "Create",
+      "nameRequired": "Please enter a name.",
+      "taken": "This category already exists.",
+      "created": "Category “{name}” created and selected",
+      "selectedExisting": "“{name}” already exists – selected",
+      "manage": "Manage yours",
+      "unknown": "Unknown category"
+    },
+    "tools": {
+      "hint": "What you need beyond the usual kitchen basics.",
+      "name": "Utensil {n}",
+      "namePlaceholder": "e.g. Springform pan (26 cm)",
+      "note": "Note",
+      "notePlaceholder": "e.g. greased",
+      "equipment": "Appliance (optional)",
+      "menu": "Actions for utensil {n}",
+      "add": "Add utensil"
+    },
+    "nutrition": {
+      "hint": "Optional. Only enter values you know.",
+      "basis": "Basis",
+      "estimated": "These nutrition facts are marked as estimated."
     }
   }
 }
