@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { waitForHydration } from './fixtures'
 
 test.use({ locale: 'de-DE' })
 
 test('admin invites a person who registers via the link', async ({ page, browser }) => {
   test.skip(test.info().project.name !== 'desktop', 'run once')
   await page.goto('/profile')
+  await waitForHydration(page)
   await page.getByRole('button', { name: 'Person einladen' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Einladungslink erstellen' }).click()
   const link = (await page.getByRole('dialog').locator('code').textContent())!.trim()
