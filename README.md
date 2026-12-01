@@ -6,17 +6,18 @@ Personal recipe library with collaborative cookbooks, structured recipes, PWA su
 
 ## Documentation
 
-| Document                                       | Content                               |
-| ---------------------------------------------- | ------------------------------------- |
-| [`docs/MASTERPROMPT.md`](docs/MASTERPROMPT.md) | Complete product specification        |
-| [`AGENTS.md`](AGENTS.md)                       | Rules for contributors and AI agents  |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, data model, permissions |
-| [`docs/DESIGN.md`](docs/DESIGN.md)             | Themes, design tokens, typography     |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md)           | What is done, partial and open        |
-| [`docs/API.md`](docs/API.md)                   | REST API, OpenAPI document, errors    |
-| [`docs/MCP.md`](docs/MCP.md)                   | MCP server and ChatGPT setup          |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)     | Docker, Compose, Helm, backups        |
-| [`docs/RELEASE.md`](docs/RELEASE.md)           | Versioning and releases               |
+| Document                                                     | Content                                                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------- |
+| [`docs/MASTERPROMPT.md`](docs/MASTERPROMPT.md)               | Complete product specification                             |
+| [`AGENTS.md`](AGENTS.md)                                     | Rules for contributors and AI agents                       |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)               | Architecture, data model, permissions                      |
+| [`docs/DESIGN.md`](docs/DESIGN.md)                           | Themes, design tokens, typography                          |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md)                         | What is done, partial and open                             |
+| [`docs/API.md`](docs/API.md)                                 | REST API, OpenAPI document, errors                         |
+| [`docs/MCP.md`](docs/MCP.md)                                 | MCP server and ChatGPT setup                               |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)                   | Docker, Compose, Helm, backups                             |
+| [`docs/RELEASE.md`](docs/RELEASE.md)                         | Versioning and releases                                    |
+| [`integrations/home-assistant`](integrations/home-assistant) | Home Assistant integration (shopping lists as to-do lists) |
 
 ## Local development
 
