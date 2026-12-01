@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm'
 import { generateKeyBetween } from 'fractional-indexing'
 import { uuidv7 } from 'uuidv7'
 import {
+  parseQuantity,
   addQuantities,
   mergeGroup,
   normalizeNameKey,
@@ -374,13 +375,22 @@ export async function applyShoppingOps(
             .where(eq(shoppingListItems.id, item.id))
           // Ids are client-generated: never let an op touch an item of another list.
           if (existing && existing.listId !== listId) continue
-          const quantity = item.quantity as Quantity | undefined
+          let name = item.name
+          let quantity = item.quantity as Quantity | undefined
+          if (item.parse && !quantity) {
+            const parsed = parseQuantity(item.name, 'de')
+            const found = !(parsed.quantity.kind === 'unspecified' && !parsed.quantity.unit)
+            if (found && parsed.rest.trim()) {
+              quantity = parsed.quantity as Quantity
+              name = parsed.rest.trim()
+            }
+          }
           const values = {
-            name: item.name,
-            nameKey: normalizeNameKey(item.name),
+            name,
+            nameKey: normalizeNameKey(name),
             ...toColumns(quantity),
             mergeGroup: quantity ? mergeGroup(quantity) : 'free:none',
-            category: item.category ?? categorize(item.name),
+            category: item.category ?? categorize(name),
             note: item.note ?? null,
             checked: item.checked ?? false,
             checkedAt: item.checked ? now : null,

@@ -12,6 +12,8 @@ export const ShoppingItemInput = z.object({
   note: z.string().max(300).nullish(),
   checked: z.boolean().optional(),
   sortKey: z.string().max(100).optional(),
+  /** Read an amount from the start of `name` ("2 l Milch" → 2 l + "Milch"), like the app's quick entry. */
+  parse: z.boolean().optional(),
 })
 export type ShoppingItemInput = z.input<typeof ShoppingItemInput>
 

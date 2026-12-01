@@ -190,6 +190,22 @@ describe('shopping lists', () => {
     expect((await getShoppingListState(bob, list!.id)).changeSeq).toBe(before)
   })
 
+  it('can read an amount from the item text (e.g. from Home Assistant)', async () => {
+    const paula = await createActor('Paula')
+    const [list] = await listShoppingLists(paula)
+    const id = uuidv7()
+    const plain = uuidv7()
+    const state = await applyShoppingOps(paula, list!.id, [
+      { type: 'upsert', item: { id, name: '2 l Hafermilch', parse: true } },
+      { type: 'upsert', item: { id: plain, name: 'Brot', parse: true } },
+    ])
+    expect(state.items.find((i) => i.id === id)).toMatchObject({
+      name: 'Hafermilch',
+      quantity: { kind: 'exact', value: 2, unit: 'l' },
+    })
+    expect(state.items.find((i) => i.id === plain)).toMatchObject({ name: 'Brot', quantity: null })
+  })
+
   it('shares lists and enforces membership', async () => {
     await expect(getShoppingListState(bob, listId)).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await addShoppingListMember(ada, listId, bob.email)
