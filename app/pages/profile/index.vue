@@ -106,6 +106,7 @@ const currentLocale = computed({
           >
             {{ t('password.title') }}
           </UButton>
+          <AppInstallHint variant="row" />
           <UButton
             variant="ghost"
             color="error"

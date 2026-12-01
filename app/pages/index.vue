@@ -50,6 +50,7 @@ const empty = computed(
         <AppPageHeader :title="t('home.greetingDay')" :subtitle="t('app.tagline')" />
       </template>
     </ClientOnly>
+    <AppInstallHint />
 
     <NuxtLink
       v-if="review.items.length"

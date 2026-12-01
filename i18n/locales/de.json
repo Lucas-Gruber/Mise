@@ -285,5 +285,17 @@
     "requiredTitle": "Bitte wähle ein neues Passwort",
     "requiredBody": "Dein Passwort wurde von einem Administrator zurückgesetzt. Gib das erhaltene Passwort als aktuelles Passwort ein und lege ein eigenes fest, um Mise weiter zu nutzen.",
     "otherDevicesHint": "Danach wirst du auf allen anderen Geräten abgemeldet."
+  },
+  "install": {
+    "title": "Mise als App installieren",
+    "description": "Schneller Start vom Home-Bildschirm, Vollbild und offline nutzbar.",
+    "action": "Installieren",
+    "dismiss": "Hinweis ausblenden",
+    "iosTitle": "Zum Home-Bildschirm hinzufügen",
+    "iosStep1": "Tippe in Safari unten auf „Teilen“",
+    "iosStep2": "Wähle „Zum Home-Bildschirm“ (ggf. nach unten scrollen).",
+    "iosStep3": "Tippe auf „Hinzufügen“. Mise erscheint danach als App auf deinem Home-Bildschirm.",
+    "iosNote": "Auf iPhone und iPad funktioniert das in Safari. Benachrichtigungen für Timer im Hintergrund sind auf iOS nur eingeschränkt möglich.",
+    "shareIcon": "Teilen-Symbol"
   }
 }

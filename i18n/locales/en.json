@@ -285,5 +285,17 @@
     "requiredTitle": "Please choose a new password",
     "requiredBody": "An administrator reset your password. Enter the password you received as the current password and choose your own to continue using Mise.",
     "otherDevicesHint": "You will be signed out on all other devices."
+  },
+  "install": {
+    "title": "Install Mise as an app",
+    "description": "Start from your home screen, full screen and offline.",
+    "action": "Install",
+    "dismiss": "Hide hint",
+    "iosTitle": "Add to Home Screen",
+    "iosStep1": "In Safari, tap “Share” at the bottom",
+    "iosStep2": "Choose “Add to Home Screen” (scroll down if needed).",
+    "iosStep3": "Tap “Add”. Mise then appears as an app on your home screen.",
+    "iosNote": "On iPhone and iPad this works in Safari. Background timer notifications are limited on iOS.",
+    "shareIcon": "Share icon"
   }
 }
