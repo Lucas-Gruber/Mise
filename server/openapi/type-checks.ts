@@ -12,6 +12,7 @@ import type {
   CookbookSummary,
 } from '#shared/schemas/cookbook'
 import type { MediaInfo } from '#shared/schemas/media'
+import type { CategoryInfo } from '#shared/schemas/recipe-api'
 import type { ShoppingItem, ShoppingListState, ShoppingListSummary } from '#shared/schemas/shopping'
 import type { checkInvitation, InvitationInfo } from '../domain/auth/invitations'
 import type { listIdentities } from '../domain/auth/oidc'
@@ -72,3 +73,4 @@ check<Documents<Item<Result<typeof listShoppingListMembers>>, Out<typeof S.Shopp
 check<Documents<Result<typeof addRecipesToShoppingList>, Out<typeof S.AddRecipesResult>>>()
 check<Documents<CookbookChapter, Out<typeof S.Chapter>>>()
 check<Documents<Item<Result<typeof listIdentities>>, Out<typeof S.Identity>>>()
+check<Documents<CategoryInfo, Out<typeof S.Category>>>()

@@ -17,6 +17,7 @@ import {
 import { MEDIA_RENDITIONS, MediaImportInput, MediaKind } from '#shared/schemas/media'
 import {
   AddCookbookRecipeBody,
+  CategoryInput,
   RecipeListQuery,
   RecipePatchBody,
   RecipeUserDataPatch,
@@ -489,6 +490,44 @@ op({
   responses: {
     200: { description: 'JSON Schema (draft 2020-12)', schema: z.record(z.string(), z.unknown()) },
   },
+})
+
+op({
+  method: 'get',
+  path: '/api/v1/categories',
+  tag: 'Recipes',
+  summary: 'Categories (built-in and your own)',
+  description: 'Use `id` or `name` in `recipe.categories`, or `?category=<id>` to filter recipes.',
+  auth: 'recipes:read',
+  responses: { 200: { description: 'Categories', schema: S.Lists.categories } },
+})
+op({
+  method: 'post',
+  path: '/api/v1/categories',
+  tag: 'Recipes',
+  summary: 'Create an own category',
+  auth: 'recipes:write',
+  body: CategoryInput,
+  conflict: true,
+  responses: { 201: { description: 'Category', schema: S.Category } },
+})
+op({
+  method: 'patch',
+  path: '/api/v1/categories/{id}',
+  tag: 'Recipes',
+  summary: 'Rename an own category',
+  auth: 'recipes:write',
+  body: CategoryInput.partial(),
+  conflict: true,
+  responses: { 200: { description: 'Category', schema: S.Category } },
+})
+op({
+  method: 'delete',
+  path: '/api/v1/categories/{id}',
+  tag: 'Recipes',
+  summary: 'Delete an own category',
+  auth: 'recipes:write',
+  responses: { 204: noContent },
 })
 
 // ------------------------------------------------------------------ media

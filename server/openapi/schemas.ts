@@ -266,6 +266,16 @@ export const RecipeUserData = z
   })
   .meta({ id: 'RecipeUserData' })
 
+export const Category = z
+  .object({
+    id: Id,
+    name: z.string(),
+    slug: z.string().nullable().describe('Key of built-in categories; null for own ones.'),
+    icon: z.string().nullable(),
+    own: z.boolean(),
+  })
+  .meta({ id: 'Category' })
+
 // ---------------------------------------------------------------- media
 
 export const MediaInfo = z
@@ -341,6 +351,7 @@ export const Lists = {
   recipeCookbooks: items(z.object({ id: Id, title: z.string() })),
   invitations: items(Invitation),
   identities: items(Identity),
+  categories: items(Category),
   tokens: items(ApiToken),
   clients: items(AuthorizedClient),
   shoppingLists: items(ShoppingListSummary),

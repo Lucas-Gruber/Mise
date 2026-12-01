@@ -721,6 +721,7 @@ async function resolveImagesForCopy(tx: Tx, sourceId: string, doc: RecipeDocumen
 }
 
 export interface RecipeListQuery {
+  category?: string
   q?: string
   cookbookId?: string
   favorites?: boolean
@@ -784,6 +785,10 @@ export async function listRecipes(actor: ActorContext, query: RecipeListQuery = 
       sql`exists(select 1 from cookbook_recipes cr where cr.recipe_id = "recipes"."id" and cr.cookbook_id = ${query.cookbookId})`,
     )
   }
+  if (query.category)
+    filters.push(
+      sql`exists(select 1 from recipe_categories rc where rc.recipe_id = "recipes"."id" and rc.category_id = ${query.category})`,
+    )
   if (query.tags?.length)
     filters.push(sql`${recipes.tags} @> ${query.tags.map((t) => t.toLowerCase())}::text[]`)
   if (query.equipment?.length)

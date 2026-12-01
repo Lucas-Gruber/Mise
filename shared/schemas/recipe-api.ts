@@ -16,6 +16,7 @@ export const RecipePatchBody = z.object({
 export const RecipeListQuery = z.object({
   q: z.string().max(200).optional(),
   cookbookId: Uuid.optional(),
+  category: Uuid.optional().describe('Only recipes in this category.'),
   favorites: z.stringbool().optional(),
   opened: z.stringbool().optional(),
   tags: z
@@ -49,3 +50,18 @@ export const AddCookbookRecipeBody = z.object({
   recipeId: Uuid,
   chapterId: Uuid.nullish(),
 })
+
+export const CategoryInput = z.object({
+  name: z.string().trim().min(1).max(80),
+  icon: z.string().max(60).nullish(),
+})
+
+export interface CategoryInfo {
+  id: string
+  name: string
+  /** Stable key of built-in categories (translated in the app); null for own categories. */
+  slug: string | null
+  icon: string | null
+  /** true for categories created by the user (editable), false for built-in ones. */
+  own: boolean
+}

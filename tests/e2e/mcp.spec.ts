@@ -61,6 +61,7 @@ test('MCP: agent imports a structured recipe into a cookbook', async ({ request,
     'move_recipe_in_cookbook',
     'remove_recipe_from_cookbook',
     'list_cookbook_recipes',
+    'list_categories',
     'get_user_preferences',
     'list_kitchen_equipment',
   ]) {

@@ -17,6 +17,7 @@ import {
   moveCookbookRecipe,
 } from '../domain/cookbooks/chapters.service'
 import { DomainError } from '../domain/errors'
+import { listCategories } from '../domain/recipes/categories.service'
 import {
   addRecipeToCookbook,
   createRecipe,
@@ -612,6 +613,19 @@ export function createMcpServer(actor: ActorContext, version: string, baseUrl = 
         return { listId, ...(await addRecipesToShoppingList(actor, listId, a.recipes)) }
       },
     ),
+  )
+
+  server.registerTool(
+    'list_categories',
+    {
+      title: 'List categories',
+      description:
+        "Built-in and the user's own recipe categories (e.g. Hauptgericht, Dessert). Use their " +
+        'names or ids in recipe.categories instead of inventing new ones; put other keywords ' +
+        'into tags.',
+      annotations: read,
+    },
+    run(() => listCategories(actor)),
   )
 
   // ----------------------------------------------------------- user context
