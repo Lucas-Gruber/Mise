@@ -52,9 +52,6 @@
     "storage": "Aufbewahrung",
     "shelfLife": "Haltbarkeit",
     "nutrition": "Nährwerte",
-    "protein": "Eiweiß",
-    "carbs": "Kohlenhydrate",
-    "fat": "Fett",
     "nutritionBasis": {
       "per_serving": "pro Portion",
       "per_piece": "pro Stück",
@@ -63,6 +60,61 @@
     },
     "source": "Quelle",
     "inCookbooks": "In Kochbüchern",
-    "tags": "Tags"
+    "tags": "Tags",
+    "categories": "Kategorien",
+    "nutrients": {
+      "energyKcal": "Energie (kcal)",
+      "energyKj": "Energie (kJ)",
+      "protein": "Eiweiß",
+      "carbohydrates": "Kohlenhydrate",
+      "sugar": "davon Zucker",
+      "fat": "Fett",
+      "saturatedFat": "davon gesättigte Fettsäuren",
+      "fiber": "Ballaststoffe",
+      "salt": "Salz"
+    },
+    "nutrientUnits": {
+      "energyKcal": "kcal",
+      "energyKj": "kJ",
+      "protein": "g",
+      "carbohydrates": "g",
+      "sugar": "g",
+      "fat": "g",
+      "saturatedFat": "g",
+      "fiber": "g",
+      "salt": "g"
+    },
+    "nutritionNutrient": "Nährwert",
+    "nutritionAmount": "Menge",
+    "estimated": "geschätzt",
+    "nutritionEstimated": "Die Nährwerte sind geschätzt, nicht aus der Quelle übernommen."
+  },
+  "categories": {
+    "builtin": {
+      "breakfast": "Frühstück",
+      "starter": "Vorspeise",
+      "soup": "Suppe",
+      "salad": "Salat",
+      "main": "Hauptgericht",
+      "vegetarian": "Vegetarisch",
+      "seafood": "Fisch & Meeresfrüchte",
+      "side": "Beilage",
+      "sauce": "Saucen & Dips",
+      "snack": "Snack",
+      "dessert": "Dessert",
+      "cake": "Kuchen & Torten",
+      "cookies": "Gebäck & Plätzchen",
+      "bread": "Brot & Brötchen",
+      "drink": "Getränk"
+    },
+    "manageTitle": "Eigene Kategorien",
+    "manageDescription": "Umbenennen oder löschen. Rezepte bleiben beim Löschen erhalten.",
+    "noOwn": "Du hast noch keine eigenen Kategorien.",
+    "rename": "„{name}“ umbenennen",
+    "renameLabel": "Neuer Name für „{name}“",
+    "renamed": "Kategorie umbenannt",
+    "delete": "„{name}“ löschen",
+    "deleteConfirm": "Kategorie „{name}“ löschen? Die Rezepte bleiben erhalten.",
+    "deleted": "Kategorie „{name}“ gelöscht"
   }
 }

@@ -48,6 +48,7 @@ export interface RecipeWriteResult {
 export interface RecipeListParams {
   q?: string
   cookbookId?: string
+  category?: string
   favorites?: boolean
   opened?: boolean
   tags?: string

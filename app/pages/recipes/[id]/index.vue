@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { RecipeUserData } from '~/composables/useRecipes'
-import { DIFFICULTY_LABELS, SOURCE_TYPE_LABELS, VARIANT_KIND_LABELS } from '#shared/constants'
+import {
+  DIFFICULTY_LABELS,
+  EQUIPMENT,
+  SOURCE_TYPE_LABELS,
+  VARIANT_KIND_LABELS,
+} from '#shared/constants'
 import { formatDuration, formatTimeSpan } from '#shared/recipe'
 import {
   defaultVariantId,
@@ -122,6 +127,44 @@ const timeItems = computed(() => {
 const total = computed(() =>
   recipe.value?.totalTimeMinutes ? formatDuration(recipe.value.totalTimeMinutes, loc.value) : null,
 )
+
+// ---- categories & nutrition -----------------------------------------------
+const { byId: categoriesById, categoryLabel } = useCategories()
+const recipeCategories = computed(() =>
+  (recipe.value?.categories ?? []).map((c) => ({
+    id: c.id,
+    label: categoryLabel(c),
+    icon: categoryIcon(categoriesById.value.get(c.id)),
+  })),
+)
+
+const NUTRIENTS = [
+  'energyKcal',
+  'energyKj',
+  'protein',
+  'carbohydrates',
+  'sugar',
+  'fat',
+  'saturatedFat',
+  'fiber',
+  'salt',
+] as const
+/** Indented sub-values ("davon Zucker"). */
+const SUB_NUTRIENTS = new Set<string>(['sugar', 'saturatedFat'])
+const isEstimated = (path: string) => recipe.value?.provenance?.[path]?.status === 'estimated'
+const nutritionEstimated = computed(() => isEstimated('nutrition'))
+const nutritionRows = computed(() => {
+  const n = recipe.value?.nutrition
+  if (!n) return []
+  const format = new Intl.NumberFormat(loc.value, { maximumFractionDigits: 1 })
+  return NUTRIENTS.filter((key) => n[key] !== undefined && n[key] !== null).map((key) => ({
+    key,
+    label: t(`recipe.nutrients.${key}`),
+    value: `${format.format(n[key]!)} ${t(`recipe.nutrientUnits.${key}`)}`,
+    sub: SUB_NUTRIENTS.has(key),
+    estimated: !nutritionEstimated.value && isEstimated(`nutrition.${key}`),
+  }))
+})
 
 // ---- actions ---------------------------------------------------------------
 const addOpen = ref(false)
@@ -323,6 +366,22 @@ const gallery = computed(() =>
           </dd>
         </div>
       </dl>
+
+      <ul
+        v-if="recipeCategories.length"
+        class="mt-5 flex flex-wrap gap-2"
+        :aria-label="t('recipe.categories')"
+        data-testid="recipe-categories"
+      >
+        <li v-for="c in recipeCategories" :key="c.id">
+          <NuxtLink
+            :to="{ path: '/recipes', query: { category: c.id } }"
+            class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary-subtle px-3 text-sm font-medium text-highlighted hover:bg-hover"
+          >
+            <UIcon :name="c.icon" class="size-4 shrink-0 text-primary" />{{ c.label }}
+          </NuxtLink>
+        </li>
+      </ul>
     </header>
 
     <div
@@ -417,9 +476,18 @@ const gallery = computed(() =>
           <h3 class="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">
             {{ t('recipe.tools') }}
           </h3>
-          <ul class="space-y-1 text-toned">
-            <li v-for="(tool, i) in recipe.tools" :key="i">
-              {{ tool.name }}<span v-if="tool.note" class="text-muted"> – {{ tool.note }}</span>
+          <ul class="space-y-1.5 text-toned" data-testid="recipe-tools">
+            <li v-for="(tool, i) in recipe.tools" :key="i" class="flex gap-2">
+              <UIcon name="i-lucide-utensils" class="mt-1 size-4 shrink-0 text-muted" />
+              <span>
+                {{ tool.name
+                }}<span
+                  v-if="tool.equipmentKey && EQUIPMENT[tool.equipmentKey].labels[loc] !== tool.name"
+                  class="text-muted"
+                >
+                  ({{ EQUIPMENT[tool.equipmentKey].labels[loc] }})</span
+                ><span v-if="tool.note" class="text-muted"> – {{ tool.note }}</span>
+              </span>
             </li>
           </ul>
         </div>
@@ -518,25 +586,48 @@ const gallery = computed(() =>
             {{ t('recipe.shelfLife') }}: {{ recipe.storage.shelfLifeText }}
           </p>
         </div>
-        <div v-if="recipe.nutrition">
-          <h2 class="mb-1 font-semibold text-highlighted">{{ t('recipe.nutrition') }}</h2>
-          <p class="text-toned">
-            <template v-if="recipe.nutrition.energyKcal !== undefined"
-              >{{ recipe.nutrition.energyKcal }} kcal ·
-            </template>
-            <template v-if="recipe.nutrition.protein !== undefined"
-              >{{ t('recipe.protein') }} {{ recipe.nutrition.protein }} g ·
-            </template>
-            <template v-if="recipe.nutrition.carbohydrates !== undefined"
-              >{{ t('recipe.carbs') }} {{ recipe.nutrition.carbohydrates }} g ·
-            </template>
-            <template v-if="recipe.nutrition.fat !== undefined"
-              >{{ t('recipe.fat') }} {{ recipe.nutrition.fat }} g</template
+        <div v-if="recipe.nutrition && nutritionRows.length" data-testid="recipe-nutrition">
+          <h2 id="nutrition-heading" class="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-semibold text-highlighted">{{ t('recipe.nutrition') }}</span>
+            <span class="text-muted">{{
+              t(`recipe.nutritionBasis.${recipe.nutrition.basis}`)
+            }}</span>
+            <UBadge
+              v-if="nutritionEstimated"
+              color="neutral"
+              variant="subtle"
+              icon="i-lucide-sparkles"
+              :title="recipe.provenance?.nutrition?.note ?? t('recipe.nutritionEstimated')"
             >
-            <span class="text-muted">
-              ({{ t(`recipe.nutritionBasis.${recipe.nutrition.basis}`) }})</span
-            >
-          </p>
+              {{ t('recipe.estimated') }}
+            </UBadge>
+          </h2>
+          <p v-if="nutritionEstimated" class="sr-only">{{ t('recipe.nutritionEstimated') }}</p>
+          <table class="w-full max-w-sm text-toned" aria-labelledby="nutrition-heading">
+            <thead class="sr-only">
+              <tr>
+                <th scope="col">{{ t('recipe.nutritionNutrient') }}</th>
+                <th scope="col">{{ t('recipe.nutritionAmount') }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-(--ui-border-muted)">
+              <tr v-for="row in nutritionRows" :key="row.key">
+                <th
+                  scope="row"
+                  class="py-1.5 pr-3 text-left font-normal"
+                  :class="row.sub ? 'pl-4 text-muted' : ''"
+                >
+                  {{ row.label }}
+                </th>
+                <td class="py-1.5 text-right font-medium text-highlighted tabular-nums">
+                  {{ row.value
+                  }}<span v-if="row.estimated" class="ml-1 font-normal text-muted"
+                    >({{ t('recipe.estimated') }})</span
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <div v-if="recipe.source || recipe.authorName || recipe.origin">
           <h2 class="mb-1 font-semibold text-highlighted">{{ t('recipe.source') }}</h2>

@@ -36,14 +36,14 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 
 ## Phase 3 – Kernerlebnis
 
-| Bereich                                      | Status | Anmerkung                                                                                                                                                                                             |
-| -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                                                                                                                       |
-| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung der Rezepte                                                                                                                                                           |
-| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                                       |
-| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                        |
-| Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten; Schritt-Overrides pro Variante, Utensilien, Nährwerte und Kategorien noch nicht in der UI editierbar (bleiben beim Speichern erhalten) |
-| Bilder / Medien                              | ✅     | Upload mit Fortschritt, Verkleinerung/HEIC-Umwandlung auf dem Gerät, responsive Bilder, Vollbildansicht, Bilder im Kochmodus, Offline-Cache besuchter Bilder; Avatare noch ohne Oberfläche            |
+| Bereich                                      | Status | Anmerkung                                                                                                                                                                                                          |
+| -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Startseite                                   | ✅     | Begrüßung, zuletzt geöffnet, Kochbücher, Favoriten, Prüfhinweis                                                                                                                                                    |
+| Kochbuchbibliothek & Rezepte im Kochbuch     | ✅     | Kapitel und manuelle Sortierung der Rezepte                                                                                                                                                                        |
+| Rezeptbibliothek (Suche, Filter, Sortierung) | ✅     |                                                                                                                                                                                                                    |
+| Rezeptdetailansicht                          | ✅     | Portionen, Varianten, Teilmengen, Alerts, Geräte-/Ofenangaben, private Notiz/Bewertung/Favorit                                                                                                                     |
+| Rezept-Editor                                | ✅     | Schnelleingabe, Phasen, Teilmengen, Geräte, Alerts, Varianten, Kategorien (inkl. eigener), Utensilien, Nährwerte; Schritt-Overrides pro Variante noch nicht in der UI editierbar (bleiben beim Speichern erhalten) |
+| Bilder / Medien                              | ✅     | Upload mit Fortschritt, Verkleinerung/HEIC-Umwandlung auf dem Gerät, responsive Bilder, Vollbildansicht, Bilder im Kochmodus, Offline-Cache besuchter Bilder; Avatare noch ohne Oberfläche                         |
 
 ## Phase 4 – Integrationen
 
@@ -65,7 +65,7 @@ Ehrlicher Stand der Umsetzung. Legende: ✅ fertig · 🟡 teilweise · ⬜ offe
 | Mehrere Rezepte auf einmal zur Einkaufsliste | ✅     | Dialog „Rezepte hinzufügen“ auf der Einkaufsliste, REST (`recipes: [...]`) und MCP (`add_recipes_to_shopping_list`); Portionen bzw. Stück je Rezept, gleiche Zutaten werden addiert (g/kg, ml/l umgerechnet) |
 | Einkaufsliste in Bring!                      | ⬜     | Wunsch: Einträge der Mise-Einkaufsliste in eine Bring!-Liste übernehmen bzw. synchronisieren                                                                                                                 |
 | Einkaufsliste in Home Assistant              | ⬜     | Wunsch: Mise-Einkaufsliste als Home-Assistant-Liste (To-do-Entität) nutzbar machen                                                                                                                           |
-| Suche                                        | ✅     | Volltext, Trigramm, Filter                                                                                                                                                                                   |
+| Suche                                        | ✅     | Volltext, Trigramm, Filter (inkl. Kategorie)                                                                                                                                                                 |
 | Offline                                      | 🟡     | besuchte Seiten, Kochmodus, Timer und Einkaufsliste offline nutzbar; kein vollständiger Offline-Datenabgleich aller Rezepte                                                                                  |
 
 ## Phase 6 – Produktion

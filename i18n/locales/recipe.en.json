@@ -52,9 +52,6 @@
     "storage": "Storage",
     "shelfLife": "Keeps",
     "nutrition": "Nutrition",
-    "protein": "Protein",
-    "carbs": "Carbohydrates",
-    "fat": "Fat",
     "nutritionBasis": {
       "per_serving": "per serving",
       "per_piece": "per piece",
@@ -63,6 +60,61 @@
     },
     "source": "Source",
     "inCookbooks": "In cookbooks",
-    "tags": "Tags"
+    "tags": "Tags",
+    "categories": "Categories",
+    "nutrients": {
+      "energyKcal": "Energy (kcal)",
+      "energyKj": "Energy (kJ)",
+      "protein": "Protein",
+      "carbohydrates": "Carbohydrates",
+      "sugar": "of which sugars",
+      "fat": "Fat",
+      "saturatedFat": "of which saturates",
+      "fiber": "Fibre",
+      "salt": "Salt"
+    },
+    "nutrientUnits": {
+      "energyKcal": "kcal",
+      "energyKj": "kJ",
+      "protein": "g",
+      "carbohydrates": "g",
+      "sugar": "g",
+      "fat": "g",
+      "saturatedFat": "g",
+      "fiber": "g",
+      "salt": "g"
+    },
+    "nutritionNutrient": "Nutrient",
+    "nutritionAmount": "Amount",
+    "estimated": "estimated",
+    "nutritionEstimated": "These nutrition facts are estimated, not taken from the source."
+  },
+  "categories": {
+    "builtin": {
+      "breakfast": "Breakfast",
+      "starter": "Starter",
+      "soup": "Soup",
+      "salad": "Salad",
+      "main": "Main course",
+      "vegetarian": "Vegetarian",
+      "seafood": "Fish & seafood",
+      "side": "Side dish",
+      "sauce": "Sauces & dips",
+      "snack": "Snack",
+      "dessert": "Dessert",
+      "cake": "Cakes & tarts",
+      "cookies": "Pastries & cookies",
+      "bread": "Bread & rolls",
+      "drink": "Drink"
+    },
+    "manageTitle": "Your categories",
+    "manageDescription": "Rename or delete. Deleting a category keeps its recipes.",
+    "noOwn": "You don't have any categories of your own yet.",
+    "rename": "Rename “{name}”",
+    "renameLabel": "New name for “{name}”",
+    "renamed": "Category renamed",
+    "delete": "Delete “{name}”",
+    "deleteConfirm": "Delete the category “{name}”? Its recipes are kept.",
+    "deleted": "Category “{name}” deleted"
   }
 }

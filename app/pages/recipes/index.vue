@@ -12,6 +12,12 @@ const filter = ref<Filter>(
   (['all', 'favorites', 'drafts', 'review'] as const).find((f) => f === route.query.filter) ??
     'all',
 )
+const ALL_CATEGORIES = 'all'
+const category = ref<string>(
+  typeof route.query.category === 'string' && route.query.category
+    ? route.query.category
+    : ALL_CATEGORIES,
+)
 const sort = ref<NonNullable<RecipeListParams['sort']>>('updated')
 const debounced = refDebounced(search, 250)
 
@@ -20,18 +26,27 @@ const params = computed<RecipeListParams>(() => ({
   favorites: filter.value === 'favorites' || undefined,
   status: filter.value === 'drafts' ? 'draft' : undefined,
   needsReview: filter.value === 'review' || undefined,
+  category: category.value !== ALL_CATEGORIES ? category.value : undefined,
   sort: sort.value,
   limit: 30,
 }))
 
-watch([debounced, filter], () => {
+watch([debounced, filter, category], () => {
   router.replace({
     query: {
       ...(debounced.value ? { q: debounced.value } : {}),
       ...(filter.value !== 'all' ? { filter: filter.value } : {}),
+      ...(category.value !== ALL_CATEGORIES ? { category: category.value } : {}),
     },
   })
 })
+// Category links on the recipe page navigate here with a new query.
+watch(
+  () => route.query.category,
+  (value) => {
+    category.value = typeof value === 'string' && value ? value : ALL_CATEGORIES
+  },
+)
 
 const { data, status } = await useRecipeList(params)
 const extra = ref<RecipeSummary[]>([])
@@ -76,7 +91,17 @@ const sortOptions = computed(() =>
     label: t(`recipes.sort.${value}`),
   })),
 )
-const filtered = computed(() => Boolean(params.value.q) || filter.value !== 'all')
+const { categories, categoryLabel } = useCategories()
+const categoryOptions = computed(() => [
+  { value: ALL_CATEGORIES, label: t('recipes.allCategories'), icon: 'i-lucide-shapes' },
+  ...categories.value.map((c) => ({ value: c.id, label: categoryLabel(c), icon: categoryIcon(c) })),
+])
+const categoryIconName = computed(
+  () => categoryOptions.value.find((o) => o.value === category.value)?.icon ?? 'i-lucide-shapes',
+)
+const filtered = computed(
+  () => Boolean(params.value.q) || filter.value !== 'all' || category.value !== ALL_CATEGORIES,
+)
 </script>
 
 <template>
@@ -106,6 +131,21 @@ const filtered = computed(() => Boolean(params.value.q) || filter.value !== 'all
         role="radiogroup"
         :aria-label="t('recipes.filter')"
       >
+        <USelect
+          v-model="category"
+          :items="categoryOptions"
+          :icon="categoryIconName"
+          :aria-label="t('recipes.category')"
+          variant="none"
+          class="min-h-9 max-w-56 shrink-0 rounded-full text-sm font-medium"
+          :class="
+            category === ALL_CATEGORIES
+              ? 'border border-default text-toned hover:bg-hover'
+              : 'border border-primary bg-primary-subtle text-highlighted'
+          "
+          :content="{ align: 'start' }"
+          data-testid="category-filter"
+        />
         <button
           v-for="f in filters"
           :key="f.value"
