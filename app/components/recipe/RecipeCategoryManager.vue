@@ -8,14 +8,16 @@ const own = computed(() => categories.value.filter((c) => c.own))
 
 const editingId = ref<string | null>(null)
 const editName = ref('')
+const editIcon = ref<string | null>(null)
 const editError = ref<string | null>(null)
 const confirmId = ref<string | null>(null)
 const busy = ref(false)
 
-async function startRename(id: string, name: string) {
+async function startRename(id: string, name: string, icon: string | null = null) {
   confirmId.value = null
   editingId.value = id
   editName.value = name
+  editIcon.value = icon
   editError.value = null
   await nextTick()
   document.getElementById(`category-rename-${id}`)?.focus()
@@ -34,7 +36,7 @@ async function rename(id: string) {
   }
   busy.value = true
   try {
-    await categoryApi.update(id, { name })
+    await categoryApi.update(id, { name, icon: editIcon.value })
     await refresh()
     editingId.value = null
     toast.add({ title: t('categories.renamed'), color: 'success', icon: 'i-lucide-check' })
@@ -92,6 +94,7 @@ async function remove(id: string, name: string) {
               @keydown.esc.prevent="cancelRename"
             />
           </UFormField>
+          <RecipeCategoryIconPicker v-model="editIcon" />
           <div class="flex gap-2">
             <UButton type="submit" class="min-h-11" :loading="busy">
               {{ t('common.save') }}
@@ -121,7 +124,7 @@ async function remove(id: string, name: string) {
             icon="i-lucide-pencil"
             class="size-11 shrink-0 justify-center"
             :aria-label="t('categories.rename', { name: c.name })"
-            @click="startRename(c.id, c.name)"
+            @click="startRename(c.id, c.name, c.icon)"
           />
           <UButton
             variant="ghost"

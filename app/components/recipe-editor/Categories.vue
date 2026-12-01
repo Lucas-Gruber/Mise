@@ -38,6 +38,7 @@ function removeRef(item: DraftCategory) {
 // ---- create ------------------------------------------------------------------------------------
 const creating = ref(false)
 const newName = ref('')
+const newIcon = ref<string | null>(null)
 const createError = ref<string | null>(null)
 const busy = ref(false)
 const inputId = useId()
@@ -52,6 +53,7 @@ async function openCreate() {
 function closeCreate() {
   creating.value = false
   newName.value = ''
+  newIcon.value = null
   createError.value = null
 }
 
@@ -78,7 +80,7 @@ async function create() {
   }
   busy.value = true
   try {
-    const category = await categoryApi.create({ name })
+    const category = await categoryApi.create({ name, icon: newIcon.value })
     await refresh()
     select(category)
     toast.add({
@@ -177,6 +179,7 @@ const err = computed(() => editor.errorFor('recipe', 'categories'))
             </UButton>
           </div>
         </UFormField>
+        <RecipeCategoryIconPicker v-model="newIcon" />
         <UButton variant="ghost" color="neutral" class="min-h-11" @click="closeCreate">
           {{ t('common.cancel') }}
         </UButton>

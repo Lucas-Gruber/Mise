@@ -115,6 +115,36 @@
     "renamed": "Category renamed",
     "delete": "Delete “{name}”",
     "deleteConfirm": "Delete the category “{name}”? Its recipes are kept.",
-    "deleted": "Category “{name}” deleted"
+    "deleted": "Category “{name}” deleted",
+    "icons": {
+      "heart": "Heart",
+      "star": "Star",
+      "flame": "Flame",
+      "chef-hat": "Chef hat",
+      "cooking-pot": "Cooking pot",
+      "wheat": "Wheat",
+      "leafy-green": "Leafy greens",
+      "vegan": "Vegan",
+      "apple": "Apple",
+      "cherry": "Cherry",
+      "citrus": "Citrus",
+      "grape": "Grape",
+      "pizza": "Pizza",
+      "drumstick": "Poultry",
+      "ham": "Ham",
+      "egg": "Egg",
+      "milk": "Milk",
+      "candy": "Candy",
+      "popcorn": "Popcorn",
+      "wine": "Wine",
+      "beer": "Beer",
+      "baby": "Kids",
+      "party-popper": "Party",
+      "gift": "Gift",
+      "sun": "Summer",
+      "snowflake": "Winter"
+    },
+    "iconLabel": "Icon",
+    "noIcon": "No icon"
   }
 }

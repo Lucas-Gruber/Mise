@@ -30,11 +30,20 @@ test('categories, utensils and nutrition: edit, show and filter', async ({ page,
   const newName = page.getByLabel('Name der neuen Kategorie')
   await expect(newName).toBeFocused()
   await newName.fill(own)
+  const iconChoice = page.getByRole('radiogroup', { name: 'Symbol' })
+  await iconChoice.getByRole('radio', { name: 'Herz' }).click()
+  await expect(iconChoice.getByRole('radio', { name: 'Herz' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
   await page.getByRole('button', { name: 'Anlegen' }).click()
   await expect(page.getByRole('button', { name: own, exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
+  // The chosen icon is stored with the category.
+  const stored = await (await page.request.get('/api/v1/categories')).json()
+  expect(stored.items.find((c: { name: string }) => c.name === own)?.icon).toBe('heart')
 
   // Creating it again selects the existing category instead of failing.
   await page.getByRole('button', { name: own, exact: true }).click()

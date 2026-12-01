@@ -115,6 +115,36 @@
     "renamed": "Kategorie umbenannt",
     "delete": "„{name}“ löschen",
     "deleteConfirm": "Kategorie „{name}“ löschen? Die Rezepte bleiben erhalten.",
-    "deleted": "Kategorie „{name}“ gelöscht"
+    "deleted": "Kategorie „{name}“ gelöscht",
+    "icons": {
+      "heart": "Herz",
+      "star": "Stern",
+      "flame": "Flamme",
+      "chef-hat": "Kochmütze",
+      "cooking-pot": "Kochtopf",
+      "wheat": "Getreide",
+      "leafy-green": "Blattgemüse",
+      "vegan": "Vegan",
+      "apple": "Apfel",
+      "cherry": "Kirsche",
+      "citrus": "Zitrus",
+      "grape": "Traube",
+      "pizza": "Pizza",
+      "drumstick": "Geflügel",
+      "ham": "Schinken",
+      "egg": "Ei",
+      "milk": "Milch",
+      "candy": "Süßigkeit",
+      "popcorn": "Popcorn",
+      "wine": "Wein",
+      "beer": "Bier",
+      "baby": "Kinder",
+      "party-popper": "Party",
+      "gift": "Geschenk",
+      "sun": "Sommer",
+      "snowflake": "Winter"
+    },
+    "iconLabel": "Symbol",
+    "noIcon": "Ohne Symbol"
   }
 }
