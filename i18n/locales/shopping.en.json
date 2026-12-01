@@ -64,6 +64,12 @@
     "save": "Save",
     "deleteConfirm": "Delete “{name}” with all items? This affects all members.",
     "deleted": "List deleted",
-    "left": "You left the list"
+    "left": "You left the list",
+    "export": {
+      "action": "Send as text (e.g. to Bring!)",
+      "copied": "List copied to the clipboard – paste it e.g. into Bring!.",
+      "empty": "The list has no open items.",
+      "failed": "The list could not be copied."
+    }
   }
 }

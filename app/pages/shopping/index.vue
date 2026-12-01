@@ -135,6 +135,30 @@ async function onLeft() {
   await reloadLists(null)
 }
 
+async function exportList() {
+  const text = shoppingListText(items.value, locale.value === 'en' ? 'en' : 'de')
+  if (!text) {
+    toast.add({ title: t('shoppingList.export.empty'), icon: 'i-lucide-info' })
+    return
+  }
+  const title = currentSummary.value?.name ?? t('nav.shopping')
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text })
+      return
+    }
+  } catch (e) {
+    // The user closed the share sheet.
+    if ((e as Error).name === 'AbortError') return
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    toast.add({ title: t('shoppingList.export.copied'), icon: 'i-lucide-clipboard-check' })
+  } catch {
+    toast.add({ title: t('shoppingList.export.failed'), color: 'error' })
+  }
+}
+
 const menuItems = computed(() => {
   const current = currentSummary.value
   return [
@@ -145,6 +169,11 @@ const menuItems = computed(() => {
               label: t('shoppingList.share'),
               icon: 'i-lucide-users',
               onSelect: () => (membersOpen.value = true),
+            },
+            {
+              label: t('shoppingList.export.action'),
+              icon: 'i-lucide-share',
+              onSelect: exportList,
             },
             {
               label: t('shoppingList.rename'),

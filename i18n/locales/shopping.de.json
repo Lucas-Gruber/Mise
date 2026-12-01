@@ -64,6 +64,12 @@
     "save": "Speichern",
     "deleteConfirm": "„{name}“ mit allen Einträgen löschen? Das betrifft auch alle Mitglieder.",
     "deleted": "Liste gelöscht",
-    "left": "Du hast die Liste verlassen"
+    "left": "Du hast die Liste verlassen",
+    "export": {
+      "action": "Als Text senden (z. B. an Bring!)",
+      "copied": "Liste in die Zwischenablage kopiert – z. B. in Bring! einfügen.",
+      "empty": "Die Liste hat keine offenen Einträge.",
+      "failed": "Die Liste konnte nicht kopiert werden."
+    }
   }
 }
