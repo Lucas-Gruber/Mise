@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { waitForHydration } from './fixtures'
 import { cinnamonRolls } from '../unit/recipe/fixtures'
 
 test.use({ locale: 'de-DE' })
@@ -16,6 +17,7 @@ test('recipe library: search, filters and home sections', async ({ page, baseURL
   const { recipe } = await res.json()
 
   await page.goto('/recipes')
+  await waitForHydration(page)
   await page.getByRole('searchbox', { name: 'Suchen' }).fill(unique)
   const link = page.getByRole('link', { name: new RegExp(unique) })
   await expect(link).toBeVisible()

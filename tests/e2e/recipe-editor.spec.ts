@@ -13,6 +13,7 @@ test('create a recipe with fast entry and edit it again', async ({ page }) => {
 
   await page.goto('/recipes/new')
   await expect(page.getByRole('heading', { level: 1, name: 'Neues Rezept' })).toBeVisible()
+  await expect(page.getByLabel('Bilddatei für Titelbild auswählen')).toBeEnabled()
 
   await page.getByLabel('Titel', { exact: true }).fill(title)
 
@@ -87,6 +88,8 @@ test('create a recipe with fast entry and edit it again', async ({ page }) => {
 
 test('shows validation errors next to the fields', async ({ page }) => {
   await page.goto('/recipes/new')
+  // Wait for hydration (the image picker is enabled once mounted): earlier input gets reset.
+  await expect(page.getByLabel('Bilddatei für Titelbild auswählen')).toBeEnabled()
   await page.getByLabel('Zutat 1', { exact: true }).fill('250 g')
   await page.getByRole('button', { name: 'Speichern' }).click()
   const summary = page.getByRole('alert').filter({ hasText: 'Bitte prüfe' })
@@ -106,6 +109,7 @@ test('new recipe from a cookbook lands in that cookbook', async ({ page, baseURL
   await page.goto(`/cookbooks/${cb.id}`)
   await page.getByRole('link', { name: 'Neues Rezept' }).first().click()
   await expect(page).toHaveURL(new RegExp(`/recipes/new\\?cookbook=${cb.id}`))
+  await expect(page.getByLabel('Bilddatei für Titelbild auswählen')).toBeEnabled()
   await page.getByLabel('Titel', { exact: true }).fill(`Aus dem Kochbuch ${Date.now()}`)
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/)
