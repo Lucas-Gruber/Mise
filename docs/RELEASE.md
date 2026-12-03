@@ -29,7 +29,7 @@ Nur das Pushen eines gültigen Versionstags (`X.Y.Z`, `vX.Y.Z`, `vX.Y.Z-rc.1` �
 
 1. **Preflight:** Tag ist SemVer; Tag = `package.json` = Chart-`version` = Chart-`appVersion`; Projektidentität (`mise`).
 2. **Qualitätsprüfungen** (gleicher Workflow wie CI): eingefrorene Lockfile-Installation, Formatierung, Linting, TypeScript, Unit- und Integrationstests (PostgreSQL), App-/PWA-Build, Migrationen auf leerer DB, Schema-Drift, End-to-End-Tests (iPhone + Desktop), Docker-Build, Helm-Lint/-Rendering aller Beispiele und Rancher-Defaults, Konsistenz von `questions.yml`.
-3. **Container-Image** `ghcr.io/<owner>/<repo>:<version>` für linux/amd64 + linux/arm64 mit OCI-Labels, SBOM und Build-Provenance (Attestation). `latest` und `<major>.<minor>` werden **nur bei stabilen Releases** gesetzt.
+3. **Container-Image** `ghcr.io/<owner>/<repo>:<version>` für linux/amd64 + linux/arm64 (jede Plattform nativ auf eigenem Runner gebaut, keine Emulation, danach zu einem Multi-Arch-Manifest zusammengeführt) mit OCI-Labels, SBOM und Build-Provenance (Attestation). `latest` und `<major>.<minor>` werden **nur bei stabilen Releases** gesetzt.
 4. **Helm-Chart:** `helm package`, SHA-256-Prüfsumme, Push nach `oci://ghcr.io/<owner>/charts/mise`.
 5. **GitHub-Release** als Entwurf mit Assets (`mise-<version>.tgz`, `.sha256`, `compose.yaml` mit fest gepinnter Image-Version, `env.example`, Image-Digest); veröffentlicht wird erst, wenn alle Schritte erfolgreich waren. Vorabversionen werden als Pre-Release markiert.
 6. **Helm-Repository** (`index.yaml` im Branch `gh-pages`) für Rancher und klassische `helm repo add`-Nutzung; der Index wird zusammengeführt, nie ersetzt.
