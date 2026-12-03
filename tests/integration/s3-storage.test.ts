@@ -69,7 +69,9 @@ describe.skipIf(!endpoint)('S3 storage against a real server', () => {
     }
     await admin.fetch(bucketUrl(), { method: 'DELETE' })
     for (const name of Object.keys(process.env)) {
-      if (name.startsWith('MISE_S3_') || name === 'MISE_STORAGE') delete process.env[name]
+      if (name.startsWith('MISE_S3_') || name === 'MISE_STORAGE') {
+        Reflect.deleteProperty(process.env, name)
+      }
     }
     setStorageForTests(undefined)
     await closeDb()
