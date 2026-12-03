@@ -162,5 +162,14 @@ jobs:
           context: .
           platforms: linux/amd64
           push: false
+          load: true
+          tags: mise:smoke
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Docker Compose stack (PostgreSQL, Valkey, registration, recipe, image, restart)
+        run: node scripts/compose-smoke.mjs
+        env:
+          MISE_IMAGE: mise:smoke
