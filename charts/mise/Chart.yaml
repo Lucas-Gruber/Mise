@@ -3,8 +3,8 @@ name: mise
 description: Mise – personal recipe library with collaborative cookbooks, structured recipes, PWA support and MCP integration
 type: application
 # Chart and app are versioned together (see docs/RELEASE.md).
-version: 0.1.0-rc.1
-appVersion: "0.1.0-rc.1"
+version: 0.1.0-rc.2
+appVersion: "0.1.0-rc.2"
 kubeVersion: ">=1.25.0-0"
 home: https://github.com/Lucas-Gruber/Mise
 # Shown by Rancher, Artifact Hub and other catalogs (HEAD = the repository's default branch).
