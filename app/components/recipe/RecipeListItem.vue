@@ -68,9 +68,14 @@ const initial = computed(() => props.recipe.title.trim().slice(0, 1).toUpperCase
         <UBadge v-if="recipe.status === 'draft'" color="neutral" variant="subtle" size="sm">{{
           t('recipe.draft')
         }}</UBadge>
-        <UBadge v-if="recipe.needsReview" color="secondary" variant="subtle" size="sm">{{
-          t('recipes.toReview')
-        }}</UBadge>
+        <UBadge
+          v-if="recipe.needsReview"
+          color="secondary"
+          variant="subtle"
+          size="sm"
+          class="text-secondary-text"
+          >{{ t('recipes.toReview') }}</UBadge
+        >
       </span>
     </span>
     <UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />

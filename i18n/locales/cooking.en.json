@@ -47,7 +47,6 @@
     "timers": {
       "title": "Timers",
       "start": "Start timer",
-      "startLabel": "Start timer “{label}”, {duration}",
       "pause": "Pause",
       "resume": "Resume",
       "addMinute": "+1 min",

@@ -16,7 +16,7 @@ const { items, isActive } = useMainNavigation()
     <aside
       class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-default bg-default px-4 py-6 lg:flex"
     >
-      <NuxtLink to="/" class="mb-8 flex items-center gap-2.5 px-2" :aria-label="t('nav.home')">
+      <NuxtLink to="/" class="mb-8 flex items-center gap-2.5 px-2" :aria-label="t('nav.brandHome')">
         <BrandMiseMark :size="32" decorative />
         <BrandMiseWordmark size="md" />
       </NuxtLink>

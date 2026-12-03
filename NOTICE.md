@@ -15,3 +15,6 @@ Third-party components keep their own licenses, which are not affected by the li
   [`public/licenses/`](public/licenses/).
 - npm dependencies (Nuxt, Vue, Nuxt UI, Drizzle ORM, Zod, Workbox and others) under their
   respective licenses, as listed in each package in `node_modules` / `pnpm-lock.yaml`.
+- Test-only development dependency `@axe-core/playwright` (axe-core) under the Mozilla Public
+  License 2.0. It is used only by the automated accessibility tests and is not part of the
+  built application or the Docker image.

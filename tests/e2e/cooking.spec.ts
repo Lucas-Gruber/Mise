@@ -56,7 +56,7 @@ test('cooking mode: steps, timers across reloads, resume and finish', async ({ p
   await expect(progress).toHaveText('Schritt 2 von 6')
 
   // Start the timer of the rising step.
-  await page.getByRole('button', { name: /Timer „Teig gehen lassen“ starten/ }).click()
+  await page.getByRole('button', { name: /Timer starten\s*Teig gehen lassen/ }).click()
   const card = page.locator('[data-timer-status]').filter({ hasText: 'Teig gehen lassen' })
   await expect(card).toHaveAttribute('data-timer-status', 'running')
   const clock = card.getByRole('timer')
@@ -91,7 +91,7 @@ test('cooking mode: steps, timers across reloads, resume and finish', async ({ p
   await expect(card).toHaveCount(0)
 
   // A started timer on another step stays reachable in the tray.
-  await page.getByRole('button', { name: /Timer „Teig gehen lassen“ starten/ }).click()
+  await page.getByRole('button', { name: /Timer starten\s*Teig gehen lassen/ }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(progress).toHaveText('Schritt 3 von 6')
   const tray = page.getByRole('region', { name: 'Laufende Timer' })
@@ -173,7 +173,7 @@ test('cooking mode works offline for a recipe opened before', async ({
   await expect(page.getByTestId('cook-progress')).toHaveText('Schritt 1 von 6')
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByTestId('cook-progress')).toHaveText('Schritt 2 von 6')
-  await page.getByRole('button', { name: /Timer „Teig gehen lassen“ starten/ }).click()
+  await page.getByRole('button', { name: /Timer starten\s*Teig gehen lassen/ }).click()
   await expect(page.locator('[data-timer-status="running"]')).toBeVisible()
   await context.setOffline(false)
 })

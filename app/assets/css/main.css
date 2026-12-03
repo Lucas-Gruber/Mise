@@ -92,7 +92,7 @@
   --ui-text: #242923;
   --ui-text-toned: #5d665b;
   /* Spec value #777C72 fails 4.5:1 on the background; darkened slightly for AA */
-  --ui-text-muted: #6b7066;
+  --ui-text-muted: #64695f;
   --ui-text-dimmed: #777c72;
   --ui-text-inverted: #ffffff;
 

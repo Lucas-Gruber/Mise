@@ -51,9 +51,6 @@ function start(spec: StepTimerSpec) {
         v-else
         type="button"
         class="flex min-h-16 w-full items-center gap-4 rounded-lg border-2 border-dashed border-accented bg-surface px-4 py-3 text-left transition-colors hover:border-primary hover:bg-primary-subtle"
-        :aria-label="
-          t('cooking.timers.startLabel', { label: item.spec.label, duration: item.duration })
-        "
         @click="start(item.spec)"
       >
         <span

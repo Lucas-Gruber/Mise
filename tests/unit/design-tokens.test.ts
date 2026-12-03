@@ -45,6 +45,7 @@ describe.each([
     ['--ui-text-toned', '--mise-surface'],
     ['--ui-text-muted', '--ui-bg'],
     ['--ui-text-muted', '--mise-surface'],
+    ['--ui-text-muted', '--ui-bg-muted'],
     ['--ui-primary', '--ui-bg'],
     ['--mise-on-primary', '--ui-primary'],
     ['--mise-secondary-text', '--ui-bg'],

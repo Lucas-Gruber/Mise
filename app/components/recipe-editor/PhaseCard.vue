@@ -126,7 +126,7 @@ const titleError = computed(() => editor.errorFor(phase.value.id, 'title'))
             @remove="removeDraftStep(editor.draft.value, step.id)"
           />
         </ol>
-        <UButton variant="soft" icon="i-lucide-plus" class="min-h-11" @click="addStep">
+        <UButton variant="outline" icon="i-lucide-plus" class="min-h-11" @click="addStep">
           {{ t('editor.steps.add') }}
         </UButton>
       </div>
